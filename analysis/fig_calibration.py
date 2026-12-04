@@ -2,7 +2,8 @@
 pre-registered equivalence bands. Counts are read from the run records; text uses STIX (Times-compatible, bundled with
 matplotlib), matching the article's Times font.
 
-  python analysis/fig_calibration.py --out fig2_calibration.pdf      (needs matplotlib)
+  python analysis/fig_calibration.py --out fig2_calibration.pdf [--root DIR]      (needs matplotlib)
+--root is the folder that holds runs/ and external/ (default: the folder above this script).
 
 The script fails if any two labels, or a label and a data point, overlap.
 """
@@ -19,15 +20,17 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
-ORIGINAL = ROOT / "external/who-should-own-the-loop/results"
 N_TASKS = 180
-GROUPS = [  # label, directory, run-directory pattern, y position, published?, registered margin (pp)
-    ("E4B published", ORIGINAL, "swebench-verified-easy_miniswe50_gemma4-e4b_*", 4.9, True, 5),
-    ("E4B replication", ROOT / "runs/p1", "*_p1-a-r*", 3.9, False, 5),
-    ("E2B published", ORIGINAL, "swebench-verified-easy_miniswe50_gemma4-e2b_*", 2.0, True, 3),
-    ("E2B replication", ROOT / "runs/v2e2b", "*_v2e2b-a-r*", 1.0, False, 3),
-]
+
+
+def groups(root):  # label, directory, run-directory pattern, y position, published?, registered margin (pp)
+    original = root / "external/who-should-own-the-loop/results"
+    return [
+        ("E4B published", original, "swebench-verified-easy_miniswe50_gemma4-e4b_*", 4.9, True, 5),
+        ("E4B replication", root / "runs/p1", "*_p1-a-r*", 3.9, False, 5),
+        ("E2B published", original, "swebench-verified-easy_miniswe50_gemma4-e2b_*", 2.0, True, 3),
+        ("E2B replication", root / "runs/v2e2b", "*_v2e2b-a-r*", 1.0, False, 3),
+    ]
 BLUE, GREY_BAND = "#2C5D8F", "0.87"
 
 
@@ -66,7 +69,9 @@ def overlaps(fig, ax, texts, points, bands):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="fig2_calibration.pdf")
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = ap.parse_args()
+    GROUPS = groups(args.root.resolve())
     plt.rcParams.update({
         "font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix", "font.size": 9,
         "pdf.fonttype": 42,
@@ -87,7 +92,7 @@ def main():
             bands.append(band)
         for i, p in enumerate(pct):  # equal results are stacked vertically so that every run stays visible
             same = [j for j, q in enumerate(pct) if q == p]
-            yy = y + (same.index(i) - (len(same) - 1) / 2) * 0.24
+            yy = y + (same.index(i) - (len(same) - 1) / 2) * 0.30
             ax.plot(p, yy, "o", ms=5.5, mec="black" if published else BLUE, mfc="white" if published else BLUE,
                     mew=0.9, zorder=3)
             points.append((p, yy, 4))

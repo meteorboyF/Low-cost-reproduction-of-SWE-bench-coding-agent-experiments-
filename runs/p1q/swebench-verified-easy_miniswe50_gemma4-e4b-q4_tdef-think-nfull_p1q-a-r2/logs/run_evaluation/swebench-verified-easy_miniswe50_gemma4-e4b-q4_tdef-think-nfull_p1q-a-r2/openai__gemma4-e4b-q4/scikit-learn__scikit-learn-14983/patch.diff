@@ -1,0 +1,20 @@
+diff --git a/sklearn/model_selection/_split.py b/sklearn/model_selection/_split.py
+index c49a3ce6a..292020bc2 100755
+--- a/sklearn/model_selection/_split.py
++++ b/sklearn/model_selection/_split.py
+@@ -2149,6 +2149,15 @@ def _build_repr(self):
+                        if p.name != 'self' and p.kind != p.VAR_KEYWORD])
+     class_name = self.__class__.__name__
+     params = dict()
++    # Add known parameters that might be missed by initial introspection
++    for key in ["n_repeats", "n_splits", "random_state"]:
++        if key not in params:
++            try:
++                value = getattr(self, key, None)
++                params[key] = value
++            except AttributeError:
++                continue
++    for key in args:
+     for key in args:
+         # We need deprecation warnings to always be on in order to
+         # catch deprecated param values.

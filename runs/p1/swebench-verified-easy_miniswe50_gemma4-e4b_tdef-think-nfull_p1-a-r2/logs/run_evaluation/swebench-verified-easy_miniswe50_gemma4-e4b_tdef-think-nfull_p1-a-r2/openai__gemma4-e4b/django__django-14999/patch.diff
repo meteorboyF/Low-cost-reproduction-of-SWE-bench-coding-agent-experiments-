@@ -1,0 +1,13 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 97977d72ef..d656a5e7fc 100755
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -498,6 +498,8 @@ class MigrationAutodetector:
+                                     )
+                             self.add_operation(
+                                 app_label,
++    if not (hasattr(rem_model_state, "db_table") and rem_model_state.db_table is not None) and not (hasattr(model_state, "db_table") and model_state.db_table is not None):
++        operations.RenameModel(
+                                 operations.RenameModel(
+                                     old_name=rem_model_state.name,
+                                     new_name=model_state.name,

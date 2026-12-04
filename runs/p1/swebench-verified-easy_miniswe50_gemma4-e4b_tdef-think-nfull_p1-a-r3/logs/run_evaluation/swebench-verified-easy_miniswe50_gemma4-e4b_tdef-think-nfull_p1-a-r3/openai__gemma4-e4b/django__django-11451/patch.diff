@@ -1,0 +1,40 @@
+diff --git a/django/contrib/auth/backends.py b/django/contrib/auth/backends.py
+index f4b1722757..530e3878fa 100644
+--- a/django/contrib/auth/backends.py
++++ b/django/contrib/auth/backends.py
+@@ -39,6 +39,8 @@ class ModelBackend(BaseBackend):
+     def authenticate(self, request, username=None, password=None, **kwargs):
+         if username is None:
+             username = kwargs.get(UserModel.USERNAME_FIELD)
++        if username is None or password is None:
++        return
+         try:
+             user = UserModel._default_manager.get_by_natural_key(username)
+         except UserModel.DoesNotExist:
+@@ -118,6 +120,8 @@ class ModelBackend(BaseBackend):
+         )
+ 
+     def get_user(self, user_id):
++        if username is None or password is None:
++        return
+         try:
+             user = UserModel._default_manager.get(pk=user_id)
+         except UserModel.DoesNotExist:
+@@ -168,6 +172,8 @@ class RemoteUserBackend(ModelBackend):
+             })
+             if created:
+                 args = (request, user)
++        if username is None or password is None:
++        return
+                 try:
+                     inspect.getcallargs(self.configure_user, request, user)
+                 except TypeError:
+@@ -179,6 +185,8 @@ class RemoteUserBackend(ModelBackend):
+                     )
+                 user = self.configure_user(*args)
+         else:
++        if username is None or password is None:
++        return
+             try:
+                 user = UserModel._default_manager.get_by_natural_key(username)
+             except UserModel.DoesNotExist:

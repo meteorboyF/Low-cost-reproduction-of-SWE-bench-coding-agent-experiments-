@@ -1,0 +1,21 @@
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index 44ab024698..1b56bcdd78 100644
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -29,6 +29,7 @@ import numpy as np
+ 
+ import matplotlib as mpl
+ from matplotlib import _api, docstring, colors, offsetbox
++from matplotlib.figure import FigureBase
+ from matplotlib.artist import Artist, allow_rasterization
+ from matplotlib.cbook import silent_list
+ from matplotlib.font_manager import FontProperties
+@@ -438,7 +439,7 @@ class Legend(Artist):
+             self.isaxes = False
+             self.set_figure(parent)
+         else:
+-            raise TypeError("Legend needs either Axes or Figure as parent")
++            if isinstance(parent, FigureBase): self.isaxes = False; self.set_figure(parent) else: raise TypeError("Legend needs either Axes or Figure as parent")
+         self.parent = parent
+ 
+         self._loc_used_default = loc is None

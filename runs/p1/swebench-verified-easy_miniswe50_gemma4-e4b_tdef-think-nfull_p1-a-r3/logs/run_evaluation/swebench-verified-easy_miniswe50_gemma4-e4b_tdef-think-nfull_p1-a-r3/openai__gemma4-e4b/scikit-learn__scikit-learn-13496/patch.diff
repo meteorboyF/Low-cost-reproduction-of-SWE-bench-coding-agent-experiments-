@@ -1,0 +1,24 @@
+diff --git a/sklearn/ensemble/iforest.py b/sklearn/ensemble/iforest.py
+index 8a1bd3625..8441aa793 100755
+--- a/sklearn/ensemble/iforest.py
++++ b/sklearn/ensemble/iforest.py
+@@ -53,6 +53,10 @@ class IsolationForest(BaseBagging, OutlierMixin):
+     Parameters
+     ----------
+     n_estimators : int, optional (default=100)
++    warm_start : bool, optional (default=False)
++        When set to ``True``, reuse the solution of the previous call to fit
++        and add more estimators to the ensemble, otherwise, just fit a whole
++        new forest. See :term:`the Glossary <warm_start>`.
+         The number of base estimators in the ensemble.
+ 
+     max_samples : int or float, optional (default="auto")
+@@ -179,7 +183,7 @@ class IsolationForest(BaseBagging, OutlierMixin):
+                 max_features=1,
+                 splitter='random',
+                 random_state=random_state),
+-            # here above max_features has no links with self.max_features
++            warm_start=warm_start, # here above max_features has no links with self.max_features
+             bootstrap=bootstrap,
+             bootstrap_features=False,
+             n_estimators=n_estimators,

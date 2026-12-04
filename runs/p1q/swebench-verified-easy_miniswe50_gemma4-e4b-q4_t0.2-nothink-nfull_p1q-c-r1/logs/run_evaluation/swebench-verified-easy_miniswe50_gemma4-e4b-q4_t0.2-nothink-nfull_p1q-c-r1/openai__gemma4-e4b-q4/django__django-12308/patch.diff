@@ -1,0 +1,21 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..f1fd24ce5f 100755
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -1,3 +1,7 @@
++from django.db.models.fields import JSONField
++from django.db.models.fields.json import prepare_value
++from django.db.models.fields import JSONField
++from django.db.models.fields.json import prepare_value
+ import datetime
+ import decimal
+ from collections import defaultdict
+@@ -378,6 +382,8 @@ def help_text_for_field(name, model):
+ 
+ 
+ def display_for_field(value, field, empty_value_display):
++    if isinstance(field, JSONField) and value is not None:
++        value = prepare_value(value)
+     from django.contrib.admin.templatetags.admin_list import _boolean_icon
+ 
+     if getattr(field, 'flatchoices', None):

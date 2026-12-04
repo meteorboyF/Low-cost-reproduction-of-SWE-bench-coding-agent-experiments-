@@ -1,0 +1,14 @@
+diff --git a/django/core/files/uploadedfile.py b/django/core/files/uploadedfile.py
+old mode 100755
+new mode 100644
+index 48007b8682..339ac0dede
+--- a/django/core/files/uploadedfile.py
++++ b/django/core/files/uploadedfile.py
+@@ -59,6 +59,7 @@ class TemporaryUploadedFile(UploadedFile):
+     def __init__(self, name, content_type, size, charset, content_type_extra=None):
+         _, ext = os.path.splitext(name)
+         file = tempfile.NamedTemporaryFile(suffix='.upload' + ext, dir=settings.FILE_UPLOAD_TEMP_DIR)
++        os.chmod(file.name, 0o644)
+         super().__init__(file, name, content_type, size, charset, content_type_extra)
+ 
+     def temporary_file_path(self):

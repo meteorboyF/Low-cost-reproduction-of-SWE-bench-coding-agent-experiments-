@@ -1,0 +1,4918 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0fd69059ee..98e0015ec5 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1,2456 +1,4913 @@
++f isinstance(value, dict):
+ import collections.abc
++f isinstance(value, dict):
+ import copy
++f isinstance(value, dict):
+ import datetime
++f isinstance(value, dict):
+ import decimal
++f isinstance(value, dict):
+ import operator
++f isinstance(value, dict):
+ import uuid
++f isinstance(value, dict):
+ import warnings
++f isinstance(value, dict):
+ from base64 import b64decode, b64encode
++f isinstance(value, dict):
+ from functools import partialmethod, total_ordering
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ from django import forms
++f isinstance(value, dict):
+ from django.apps import apps
++f isinstance(value, dict):
+ from django.conf import settings
++f isinstance(value, dict):
+ from django.core import checks, exceptions, validators
++f isinstance(value, dict):
+ from django.db import connection, connections, router
++f isinstance(value, dict):
+ from django.db.models.constants import LOOKUP_SEP
++f isinstance(value, dict):
+ from django.db.models.query_utils import DeferredAttribute, RegisterLookupMixin
++f isinstance(value, dict):
+ from django.utils import timezone
++f isinstance(value, dict):
+ from django.utils.datastructures import DictWrapper
++f isinstance(value, dict):
+ from django.utils.dateparse import (
++f isinstance(value, dict):
+     parse_date, parse_datetime, parse_duration, parse_time,
++f isinstance(value, dict):
+ )
++f isinstance(value, dict):
+ from django.utils.duration import duration_microseconds, duration_string
++f isinstance(value, dict):
+ from django.utils.functional import Promise, cached_property
++f isinstance(value, dict):
+ from django.utils.ipv6 import clean_ipv6_address
++f isinstance(value, dict):
+ from django.utils.itercompat import is_iterable
++f isinstance(value, dict):
+ from django.utils.text import capfirst
++f isinstance(value, dict):
+ from django.utils.translation import gettext_lazy as _
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ __all__ = [
++f isinstance(value, dict):
+     'AutoField', 'BLANK_CHOICE_DASH', 'BigAutoField', 'BigIntegerField',
++f isinstance(value, dict):
+     'BinaryField', 'BooleanField', 'CharField', 'CommaSeparatedIntegerField',
++f isinstance(value, dict):
+     'DateField', 'DateTimeField', 'DecimalField', 'DurationField',
++f isinstance(value, dict):
+     'EmailField', 'Empty', 'Field', 'FilePathField', 'FloatField',
++f isinstance(value, dict):
+     'GenericIPAddressField', 'IPAddressField', 'IntegerField', 'NOT_PROVIDED',
++f isinstance(value, dict):
+     'NullBooleanField', 'PositiveBigIntegerField', 'PositiveIntegerField',
++f isinstance(value, dict):
+     'PositiveSmallIntegerField', 'SlugField', 'SmallAutoField',
++f isinstance(value, dict):
+     'SmallIntegerField', 'TextField', 'TimeField', 'URLField', 'UUIDField',
++f isinstance(value, dict):
+ ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class Empty:
++f isinstance(value, dict):
+     pass
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class NOT_PROVIDED:
++f isinstance(value, dict):
+     pass
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ # The values to use for "blank" in SelectFields. Will be appended to the start
++f isinstance(value, dict):
+ # of most "choices" lists.
++f isinstance(value, dict):
+ BLANK_CHOICE_DASH = [("", "---------")]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ def _load_field(app_label, model_name, field_name):
++f isinstance(value, dict):
+     return apps.get_model(app_label, model_name)._meta.get_field(field_name)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ # A guide to Field parameters:
++f isinstance(value, dict):
+ #
++f isinstance(value, dict):
+ #   * name:      The name of the field specified in the model.
++f isinstance(value, dict):
+ #   * attname:   The attribute to use on the model object. This is the same as
++f isinstance(value, dict):
+ #                "name", except in the case of ForeignKeys, where "_id" is
++f isinstance(value, dict):
+ #                appended.
++f isinstance(value, dict):
+ #   * db_column: The db_column specified in the model (or None).
++f isinstance(value, dict):
+ #   * column:    The database column for this field. This is the same as
++f isinstance(value, dict):
+ #                "attname", except if db_column is specified.
++f isinstance(value, dict):
+ #
++f isinstance(value, dict):
+ # Code that introspects values, or does other dynamic things, should use
++f isinstance(value, dict):
+ # attname. For example, this gets the primary key value of object "obj":
++f isinstance(value, dict):
+ #
++f isinstance(value, dict):
+ #     getattr(obj, opts.pk.attname)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ def _empty(of_cls):
++f isinstance(value, dict):
+     new = Empty()
++f isinstance(value, dict):
+     new.__class__ = of_cls
++f isinstance(value, dict):
+     return new
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ def return_None():
++f isinstance(value, dict):
+     return None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ @total_ordering
++f isinstance(value, dict):
+ class Field(RegisterLookupMixin):
++f isinstance(value, dict):
+     """Base class for all field types"""
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # Designates whether empty strings fundamentally are allowed at the
++f isinstance(value, dict):
+     # database level.
++f isinstance(value, dict):
+     empty_strings_allowed = True
++f isinstance(value, dict):
+     empty_values = list(validators.EMPTY_VALUES)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # These track each time a Field instance is created. Used to retain order.
++f isinstance(value, dict):
+     # The auto_creation_counter is used for fields that Django implicitly
++f isinstance(value, dict):
+     # creates, creation_counter is used for all user-specified fields.
++f isinstance(value, dict):
+     creation_counter = 0
++f isinstance(value, dict):
+     auto_creation_counter = -1
++f isinstance(value, dict):
+     default_validators = []  # Default set of validators
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid_choice': _('Value %(value)r is not a valid choice.'),
++f isinstance(value, dict):
+         'null': _('This field cannot be null.'),
++f isinstance(value, dict):
+         'blank': _('This field cannot be blank.'),
++f isinstance(value, dict):
+         'unique': _('%(model_name)s with this %(field_label)s '
++f isinstance(value, dict):
+                     'already exists.'),
++f isinstance(value, dict):
+         # Translators: The 'lookup_type' is one of 'date', 'year' or 'month'.
++f isinstance(value, dict):
+         # Eg: "Title must be unique for pub_date year"
++f isinstance(value, dict):
+         'unique_for_date': _("%(field_label)s must be unique for "
++f isinstance(value, dict):
+                              "%(date_field_label)s %(lookup_type)s."),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     system_check_deprecated_details = None
++f isinstance(value, dict):
+     system_check_removed_details = None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # Field flags
++f isinstance(value, dict):
+     hidden = False
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     many_to_many = None
++f isinstance(value, dict):
+     many_to_one = None
++f isinstance(value, dict):
+     one_to_many = None
++f isinstance(value, dict):
+     one_to_one = None
++f isinstance(value, dict):
+     related_model = None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     descriptor_class = DeferredAttribute
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # Generic field type description, usually overridden by subclasses
++f isinstance(value, dict):
+     def _description(self):
++f isinstance(value, dict):
+         return _('Field of type: %(field_type)s') % {
++f isinstance(value, dict):
+             'field_type': self.__class__.__name__
++f isinstance(value, dict):
+         }
++f isinstance(value, dict):
+     description = property(_description)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, primary_key=False,
++f isinstance(value, dict):
+                  max_length=None, unique=False, blank=False, null=False,
++f isinstance(value, dict):
+                  db_index=False, rel=None, default=NOT_PROVIDED, editable=True,
++f isinstance(value, dict):
+                  serialize=True, unique_for_date=None, unique_for_month=None,
++f isinstance(value, dict):
+                  unique_for_year=None, choices=None, help_text='', db_column=None,
++f isinstance(value, dict):
+                  db_tablespace=None, auto_created=False, validators=(),
++f isinstance(value, dict):
+                  error_messages=None):
++f isinstance(value, dict):
+         self.name = name
++f isinstance(value, dict):
+         self.verbose_name = verbose_name  # May be set by set_attributes_from_name
++f isinstance(value, dict):
+         self._verbose_name = verbose_name  # Store original for deconstruction
++f isinstance(value, dict):
+         self.primary_key = primary_key
++f isinstance(value, dict):
+         self.max_length, self._unique = max_length, unique
++f isinstance(value, dict):
+         self.blank, self.null = blank, null
++f isinstance(value, dict):
+         self.remote_field = rel
++f isinstance(value, dict):
+         self.is_relation = self.remote_field is not None
++f isinstance(value, dict):
+         self.default = default
++f isinstance(value, dict):
+         self.editable = editable
++f isinstance(value, dict):
+         self.serialize = serialize
++f isinstance(value, dict):
+         self.unique_for_date = unique_for_date
++f isinstance(value, dict):
+         self.unique_for_month = unique_for_month
++f isinstance(value, dict):
+         self.unique_for_year = unique_for_year
++f isinstance(value, dict):
+         if isinstance(choices, collections.abc.Iterator):
++f isinstance(value, dict):
+             choices = list(choices)
++f isinstance(value, dict):
+         self.choices = choices
++f isinstance(value, dict):
+         self.help_text = help_text
++f isinstance(value, dict):
+         self.db_index = db_index
++f isinstance(value, dict):
+         self.db_column = db_column
++f isinstance(value, dict):
+         self._db_tablespace = db_tablespace
++f isinstance(value, dict):
+         self.auto_created = auto_created
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         # Adjust the appropriate creation counter, and save our local copy.
++f isinstance(value, dict):
+         if auto_created:
++f isinstance(value, dict):
+             self.creation_counter = Field.auto_creation_counter
++f isinstance(value, dict):
+             Field.auto_creation_counter -= 1
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             self.creation_counter = Field.creation_counter
++f isinstance(value, dict):
+             Field.creation_counter += 1
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         self._validators = list(validators)  # Store for deconstruction later
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         messages = {}
++f isinstance(value, dict):
+         for c in reversed(self.__class__.__mro__):
++f isinstance(value, dict):
+             messages.update(getattr(c, 'default_error_messages', {}))
++f isinstance(value, dict):
+         messages.update(error_messages or {})
++f isinstance(value, dict):
+         self._error_messages = error_messages  # Store for deconstruction later
++f isinstance(value, dict):
+         self.error_messages = messages
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __str__(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return "app_label.model_label.field_name" for fields attached to
++f isinstance(value, dict):
+         models.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not hasattr(self, 'model'):
++f isinstance(value, dict):
+             return super().__str__()
++f isinstance(value, dict):
+         model = self.model
++f isinstance(value, dict):
+         app = model._meta.app_label
++f isinstance(value, dict):
+         return '%s.%s.%s' % (app, model._meta.object_name, self.name)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __repr__(self):
++f isinstance(value, dict):
+         """Display the module, class, and name of the field."""
++f isinstance(value, dict):
+         path = '%s.%s' % (self.__class__.__module__, self.__class__.__qualname__)
++f isinstance(value, dict):
+         name = getattr(self, 'name', None)
++f isinstance(value, dict):
+         if name is not None:
++f isinstance(value, dict):
+             return '<%s: %s>' % (path, name)
++f isinstance(value, dict):
+         return '<%s>' % path
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *self._check_field_name(),
++f isinstance(value, dict):
+             *self._check_choices(),
++f isinstance(value, dict):
+             *self._check_db_index(),
++f isinstance(value, dict):
+             *self._check_null_allowed_for_primary_keys(),
++f isinstance(value, dict):
+             *self._check_backend_specific_checks(**kwargs),
++f isinstance(value, dict):
+             *self._check_validators(),
++f isinstance(value, dict):
+             *self._check_deprecation_details(),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_field_name(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Check if field name is valid, i.e. 1) does not end with an
++f isinstance(value, dict):
+         underscore, 2) does not contain "__" and 3) is not "pk".
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if self.name.endswith('_'):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     'Field names must not end with an underscore.',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E001',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         elif LOOKUP_SEP in self.name:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     'Field names must not contain "%s".' % LOOKUP_SEP,
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E002',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         elif self.name == 'pk':
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'pk' is a reserved word that cannot be used as a field name.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E003',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @classmethod
++f isinstance(value, dict):
+     def _choices_is_value(cls, value):
++f isinstance(value, dict):
+         return isinstance(value, (str, Promise)) or not is_iterable(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_choices(self):
++f isinstance(value, dict):
+         if not self.choices:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if not is_iterable(self.choices) or isinstance(self.choices, str):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'choices' must be an iterable (e.g., a list or tuple).",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E004',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         choice_max_length = 0
++f isinstance(value, dict):
+         # Expect [group_name, [value, display]]
++f isinstance(value, dict):
+         for choices_group in self.choices:
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 group_name, group_choices = choices_group
++f isinstance(value, dict):
+             except (TypeError, ValueError):
++f isinstance(value, dict):
+                 # Containing non-pairs
++f isinstance(value, dict):
+                 break
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 if not all(
++f isinstance(value, dict):
+                     self._choices_is_value(value) and self._choices_is_value(human_name)
++f isinstance(value, dict):
+                     for value, human_name in group_choices
++f isinstance(value, dict):
+                 ):
++f isinstance(value, dict):
+                     break
++f isinstance(value, dict):
+                 if self.max_length is not None and group_choices:
++f isinstance(value, dict):
+                     choice_max_length = max([
++f isinstance(value, dict):
+                         choice_max_length,
++f isinstance(value, dict):
+                         *(len(value) for value, _ in group_choices if isinstance(value, str)),
++f isinstance(value, dict):
+                     ])
++f isinstance(value, dict):
+             except (TypeError, ValueError):
++f isinstance(value, dict):
+                 # No groups, choices in the form [value, display]
++f isinstance(value, dict):
+                 value, human_name = group_name, group_choices
++f isinstance(value, dict):
+                 if not self._choices_is_value(value) or not self._choices_is_value(human_name):
++f isinstance(value, dict):
+                     break
++f isinstance(value, dict):
+                 if self.max_length is not None and isinstance(value, str):
++f isinstance(value, dict):
+                     choice_max_length = max(choice_max_length, len(value))
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+             # Special case: choices=['ab']
++f isinstance(value, dict):
+             if isinstance(choices_group, str):
++f isinstance(value, dict):
+                 break
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             if self.max_length is not None and choice_max_length > self.max_length:
++f isinstance(value, dict):
+                 return [
++f isinstance(value, dict):
+                     checks.Error(
++f isinstance(value, dict):
+                         "'max_length' is too small to fit the longest value "
++f isinstance(value, dict):
+                         "in 'choices' (%d characters)." % choice_max_length,
++f isinstance(value, dict):
+                         obj=self,
++f isinstance(value, dict):
+                         id='fields.E009',
++f isinstance(value, dict):
+                     ),
++f isinstance(value, dict):
+                 ]
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             checks.Error(
++f isinstance(value, dict):
+                 "'choices' must be an iterable containing "
++f isinstance(value, dict):
+                 "(actual value, human readable name) tuples.",
++f isinstance(value, dict):
+                 obj=self,
++f isinstance(value, dict):
+                 id='fields.E005',
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_db_index(self):
++f isinstance(value, dict):
+         if self.db_index not in (None, True, False):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'db_index' must be None, True or False.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E006',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_null_allowed_for_primary_keys(self):
++f isinstance(value, dict):
+         if (self.primary_key and self.null and
++f isinstance(value, dict):
+                 not connection.features.interprets_empty_strings_as_nulls):
++f isinstance(value, dict):
+             # We cannot reliably check this for backends like Oracle which
++f isinstance(value, dict):
+             # consider NULL and '' to be equal (and thus set up
++f isinstance(value, dict):
+             # character-based fields a little differently).
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     'Primary keys must not have null=True.',
++f isinstance(value, dict):
+                     hint=('Set null=False on the field, or '
++f isinstance(value, dict):
+                           'remove primary_key=True argument.'),
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E007',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_backend_specific_checks(self, databases=None, **kwargs):
++f isinstance(value, dict):
+         if databases is None:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+         app_label = self.model._meta.app_label
++f isinstance(value, dict):
+         errors = []
++f isinstance(value, dict):
+         for alias in databases:
++f isinstance(value, dict):
+             if router.allow_migrate(alias, app_label, model_name=self.model._meta.model_name):
++f isinstance(value, dict):
+                 errors.extend(connections[alias].validation.check_field(self, **kwargs))
++f isinstance(value, dict):
+         return errors
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_validators(self):
++f isinstance(value, dict):
+         errors = []
++f isinstance(value, dict):
+         for i, validator in enumerate(self.validators):
++f isinstance(value, dict):
+             if not callable(validator):
++f isinstance(value, dict):
+                 errors.append(
++f isinstance(value, dict):
+                     checks.Error(
++f isinstance(value, dict):
+                         "All 'validators' must be callable.",
++f isinstance(value, dict):
+                         hint=(
++f isinstance(value, dict):
+                             "validators[{i}] ({repr}) isn't a function or "
++f isinstance(value, dict):
+                             "instance of a validator class.".format(
++f isinstance(value, dict):
+                                 i=i, repr=repr(validator),
++f isinstance(value, dict):
+                             )
++f isinstance(value, dict):
+                         ),
++f isinstance(value, dict):
+                         obj=self,
++f isinstance(value, dict):
+                         id='fields.E008',
++f isinstance(value, dict):
+                     )
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+         return errors
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_deprecation_details(self):
++f isinstance(value, dict):
+         if self.system_check_removed_details is not None:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     self.system_check_removed_details.get(
++f isinstance(value, dict):
+                         'msg',
++f isinstance(value, dict):
+                         '%s has been removed except for support in historical '
++f isinstance(value, dict):
+                         'migrations.' % self.__class__.__name__
++f isinstance(value, dict):
+                     ),
++f isinstance(value, dict):
+                     hint=self.system_check_removed_details.get('hint'),
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id=self.system_check_removed_details.get('id', 'fields.EXXX'),
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         elif self.system_check_deprecated_details is not None:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Warning(
++f isinstance(value, dict):
+                     self.system_check_deprecated_details.get(
++f isinstance(value, dict):
+                         'msg',
++f isinstance(value, dict):
+                         '%s has been deprecated.' % self.__class__.__name__
++f isinstance(value, dict):
+                     ),
++f isinstance(value, dict):
+                     hint=self.system_check_deprecated_details.get('hint'),
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id=self.system_check_deprecated_details.get('id', 'fields.WXXX'),
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_col(self, alias, output_field=None):
++f isinstance(value, dict):
+         if output_field is None:
++f isinstance(value, dict):
+             output_field = self
++f isinstance(value, dict):
+         if alias != self.model._meta.db_table or output_field != self:
++f isinstance(value, dict):
+             from django.db.models.expressions import Col
++f isinstance(value, dict):
+             return Col(alias, self, output_field)
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return self.cached_col
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def cached_col(self):
++f isinstance(value, dict):
+         from django.db.models.expressions import Col
++f isinstance(value, dict):
+         return Col(self.model._meta.db_table, self)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def select_format(self, compiler, sql, params):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Custom format for select clauses. For example, GIS columns need to be
++f isinstance(value, dict):
+         selected as AsText(table.col) on MySQL as the table.col data can't be
++f isinstance(value, dict):
+         used by Django.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return sql, params
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return enough information to recreate the field as a 4-tuple:
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+          * The name of the field on the model, if contribute_to_class() has
++f isinstance(value, dict):
+            been run.
++f isinstance(value, dict):
+          * The import path of the field, including the class:e.g.
++f isinstance(value, dict):
+            django.db.models.IntegerField This should be the most portable
++f isinstance(value, dict):
+            version, so less specific may be better.
++f isinstance(value, dict):
+          * A list of positional arguments.
++f isinstance(value, dict):
+          * A dict of keyword arguments.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         Note that the positional or keyword arguments must contain values of
++f isinstance(value, dict):
+         the following types (including inner values of collection types):
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+          * None, bool, str, int, float, complex, set, frozenset, list, tuple,
++f isinstance(value, dict):
+            dict
++f isinstance(value, dict):
+          * UUID
++f isinstance(value, dict):
+          * datetime.datetime (naive), datetime.date
++f isinstance(value, dict):
+          * top-level classes, top-level functions - will be referenced by their
++f isinstance(value, dict):
+            full import path
++f isinstance(value, dict):
+          * Storage instances - these have their own deconstruct() method
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         This is because the values here must be serialized into a text format
++f isinstance(value, dict):
+         (possibly new Python code, possibly JSON) and these are the only types
++f isinstance(value, dict):
+         with encoding handlers defined.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         There's no need to return the exact way the field was instantiated this
++f isinstance(value, dict):
+         time, just ensure that the resulting field is the same - prefer keyword
++f isinstance(value, dict):
+         arguments over positional ones, and omit parameters with their default
++f isinstance(value, dict):
+         values.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         # Short-form way of fetching all the default parameters
++f isinstance(value, dict):
+         keywords = {}
++f isinstance(value, dict):
+         possibles = {
++f isinstance(value, dict):
+             "verbose_name": None,
++f isinstance(value, dict):
+             "primary_key": False,
++f isinstance(value, dict):
+             "max_length": None,
++f isinstance(value, dict):
+             "unique": False,
++f isinstance(value, dict):
+             "blank": False,
++f isinstance(value, dict):
+             "null": False,
++f isinstance(value, dict):
+             "db_index": False,
++f isinstance(value, dict):
+             "default": NOT_PROVIDED,
++f isinstance(value, dict):
+             "editable": True,
++f isinstance(value, dict):
+             "serialize": True,
++f isinstance(value, dict):
+             "unique_for_date": None,
++f isinstance(value, dict):
+             "unique_for_month": None,
++f isinstance(value, dict):
+             "unique_for_year": None,
++f isinstance(value, dict):
+             "choices": None,
++f isinstance(value, dict):
+             "help_text": '',
++f isinstance(value, dict):
+             "db_column": None,
++f isinstance(value, dict):
+             "db_tablespace": None,
++f isinstance(value, dict):
+             "auto_created": False,
++f isinstance(value, dict):
+             "validators": [],
++f isinstance(value, dict):
+             "error_messages": None,
++f isinstance(value, dict):
+         }
++f isinstance(value, dict):
+         attr_overrides = {
++f isinstance(value, dict):
+             "unique": "_unique",
++f isinstance(value, dict):
+             "error_messages": "_error_messages",
++f isinstance(value, dict):
+             "validators": "_validators",
++f isinstance(value, dict):
+             "verbose_name": "_verbose_name",
++f isinstance(value, dict):
+             "db_tablespace": "_db_tablespace",
++f isinstance(value, dict):
+         }
++f isinstance(value, dict):
+         equals_comparison = {"choices", "validators"}
++f isinstance(value, dict):
+         for name, default in possibles.items():
++f isinstance(value, dict):
+             value = getattr(self, attr_overrides.get(name, name))
++f isinstance(value, dict):
+             # Unroll anything iterable for choices into a concrete list
++f isinstance(value, dict):
+             if name == "choices" and isinstance(value, collections.abc.Iterable):
++f isinstance(value, dict):
+                 value = list(value)
++f isinstance(value, dict):
+             # Do correct kind of comparison
++f isinstance(value, dict):
+             if name in equals_comparison:
++f isinstance(value, dict):
+                 if value != default:
++f isinstance(value, dict):
+                     keywords[name] = value
++f isinstance(value, dict):
+             else:
++f isinstance(value, dict):
+                 if value is not default:
++f isinstance(value, dict):
+                     keywords[name] = value
++f isinstance(value, dict):
+         # Work out path - we shorten it for known Django core fields
++f isinstance(value, dict):
+         path = "%s.%s" % (self.__class__.__module__, self.__class__.__qualname__)
++f isinstance(value, dict):
+         if path.startswith("django.db.models.fields.related"):
++f isinstance(value, dict):
+             path = path.replace("django.db.models.fields.related", "django.db.models")
++f isinstance(value, dict):
+         elif path.startswith("django.db.models.fields.files"):
++f isinstance(value, dict):
+             path = path.replace("django.db.models.fields.files", "django.db.models")
++f isinstance(value, dict):
+         elif path.startswith('django.db.models.fields.json'):
++f isinstance(value, dict):
+             path = path.replace('django.db.models.fields.json', 'django.db.models')
++f isinstance(value, dict):
+         elif path.startswith("django.db.models.fields.proxy"):
++f isinstance(value, dict):
+             path = path.replace("django.db.models.fields.proxy", "django.db.models")
++f isinstance(value, dict):
+         elif path.startswith("django.db.models.fields"):
++f isinstance(value, dict):
+             path = path.replace("django.db.models.fields", "django.db.models")
++f isinstance(value, dict):
+         # Return basic info - other fields should override this.
++f isinstance(value, dict):
+         return (self.name, path, [], keywords)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def clone(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Uses deconstruct() to clone a new copy of this Field.
++f isinstance(value, dict):
+         Will not preserve any class attachments/attribute names.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         name, path, args, kwargs = self.deconstruct()
++f isinstance(value, dict):
+         return self.__class__(*args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __eq__(self, other):
++f isinstance(value, dict):
+         # Needed for @total_ordering
++f isinstance(value, dict):
+         if isinstance(other, Field):
++f isinstance(value, dict):
+             return self.creation_counter == other.creation_counter
++f isinstance(value, dict):
+         return NotImplemented
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __lt__(self, other):
++f isinstance(value, dict):
+         # This is needed because bisect does not take a comparison function.
++f isinstance(value, dict):
+         if isinstance(other, Field):
++f isinstance(value, dict):
+             return self.creation_counter < other.creation_counter
++f isinstance(value, dict):
+         return NotImplemented
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __hash__(self):
++f isinstance(value, dict):
+         return hash(self.creation_counter)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __deepcopy__(self, memodict):
++f isinstance(value, dict):
+         # We don't have to deepcopy very much here, since most things are not
++f isinstance(value, dict):
+         # intended to be altered after initial creation.
++f isinstance(value, dict):
+         obj = copy.copy(self)
++f isinstance(value, dict):
+         if self.remote_field:
++f isinstance(value, dict):
+             obj.remote_field = copy.copy(self.remote_field)
++f isinstance(value, dict):
+             if hasattr(self.remote_field, 'field') and self.remote_field.field is self:
++f isinstance(value, dict):
+                 obj.remote_field.field = obj
++f isinstance(value, dict):
+         memodict[id(self)] = obj
++f isinstance(value, dict):
+         return obj
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __copy__(self):
++f isinstance(value, dict):
+         # We need to avoid hitting __reduce__, so define this
++f isinstance(value, dict):
+         # slightly weird copy construct.
++f isinstance(value, dict):
+         obj = Empty()
++f isinstance(value, dict):
+         obj.__class__ = self.__class__
++f isinstance(value, dict):
+         obj.__dict__ = self.__dict__.copy()
++f isinstance(value, dict):
+         return obj
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __reduce__(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Pickling should return the model._meta.fields instance of the field,
++f isinstance(value, dict):
+         not a new copy of that field. So, use the app registry to load the
++f isinstance(value, dict):
+         model and then the field back.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not hasattr(self, 'model'):
++f isinstance(value, dict):
+             # Fields are sometimes used without attaching them to models (for
++f isinstance(value, dict):
+             # example in aggregation). In this case give back a plain field
++f isinstance(value, dict):
+             # instance. The code below will create a new empty instance of
++f isinstance(value, dict):
+             # class self.__class__, then update its dict with self.__dict__
++f isinstance(value, dict):
+             # values - so, this is very close to normal pickle.
++f isinstance(value, dict):
+             state = self.__dict__.copy()
++f isinstance(value, dict):
+             # The _get_default cached_property can't be pickled due to lambda
++f isinstance(value, dict):
+             # usage.
++f isinstance(value, dict):
+             state.pop('_get_default', None)
++f isinstance(value, dict):
+             return _empty, (self.__class__,), state
++f isinstance(value, dict):
+         return _load_field, (self.model._meta.app_label, self.model._meta.object_name,
++f isinstance(value, dict):
+                              self.name)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_pk_value_on_save(self, instance):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Hook to generate new PK values on save. This method is called when
++f isinstance(value, dict):
+         saving instances with no primary key value set. If this method returns
++f isinstance(value, dict):
+         something else than None, then the returned value is used when saving
++f isinstance(value, dict):
+         the new instance.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if self.default:
++f isinstance(value, dict):
+             return self.get_default()
++f isinstance(value, dict):
+         return None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Convert the input value into the expected Python data type, raising
++f isinstance(value, dict):
+         django.core.exceptions.ValidationError if the data can't be converted.
++f isinstance(value, dict):
+         Return the converted value. Subclasses should override this.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def validators(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Some validators can't be created at field initialization time.
++f isinstance(value, dict):
+         This method provides a way to delay their creation until required.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return [*self.default_validators, *self._validators]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def run_validators(self, value):
++f isinstance(value, dict):
+         if value in self.empty_values:
++f isinstance(value, dict):
+             return
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         errors = []
++f isinstance(value, dict):
+         for v in self.validators:
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 v(value)
++f isinstance(value, dict):
+             except exceptions.ValidationError as e:
++f isinstance(value, dict):
+                 if hasattr(e, 'code') and e.code in self.error_messages:
++f isinstance(value, dict):
+                     e.message = self.error_messages[e.code]
++f isinstance(value, dict):
+                 errors.extend(e.error_list)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if errors:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(errors)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def validate(self, value, model_instance):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Validate value and raise ValidationError if necessary. Subclasses
++f isinstance(value, dict):
+         should override this to provide validation logic.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not self.editable:
++f isinstance(value, dict):
+             # Skip validation for non-editable fields.
++f isinstance(value, dict):
+             return
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if self.choices is not None and value not in self.empty_values:
++f isinstance(value, dict):
+             for option_key, option_value in self.choices:
++f isinstance(value, dict):
+                 if isinstance(option_value, (list, tuple)):
++f isinstance(value, dict):
+                     # This is an optgroup, so look inside the group for
++f isinstance(value, dict):
+                     # options.
++f isinstance(value, dict):
+                     for optgroup_key, optgroup_value in option_value:
++f isinstance(value, dict):
+                         if value == optgroup_key:
++f isinstance(value, dict):
+                             return
++f isinstance(value, dict):
+                 elif value == option_key:
++f isinstance(value, dict):
+                     return
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid_choice'],
++f isinstance(value, dict):
+                 code='invalid_choice',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if value is None and not self.null:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(self.error_messages['null'], code='null')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if not self.blank and value in self.empty_values:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(self.error_messages['blank'], code='blank')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def clean(self, value, model_instance):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Convert the value's type and run validation. Validation errors
++f isinstance(value, dict):
+         from to_python() and validate() are propagated. Return the correct
++f isinstance(value, dict):
+         value if no error is raised.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         value = self.to_python(value)
++f isinstance(value, dict):
+         self.validate(value, model_instance)
++f isinstance(value, dict):
+         self.run_validators(value)
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def db_type_parameters(self, connection):
++f isinstance(value, dict):
+         return DictWrapper(self.__dict__, connection.ops.quote_name, 'qn_')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def db_check(self, connection):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return the database column check constraint for this field, for the
++f isinstance(value, dict):
+         provided connection. Works the same way as db_type() for the case that
++f isinstance(value, dict):
+         get_internal_type() does not map to a preexisting model field.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         data = self.db_type_parameters(connection)
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return connection.data_type_check_constraints[self.get_internal_type()] % data
++f isinstance(value, dict):
+         except KeyError:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def db_type(self, connection):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return the database column data type for this field, for the provided
++f isinstance(value, dict):
+         connection.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         # The default implementation of this method looks at the
++f isinstance(value, dict):
+         # backend-specific data_types dictionary, looking up the field by its
++f isinstance(value, dict):
+         # "internal type".
++f isinstance(value, dict):
+         #
++f isinstance(value, dict):
+         # A Field class can implement the get_internal_type() method to specify
++f isinstance(value, dict):
+         # which *preexisting* Django Field class it's most similar to -- i.e.,
++f isinstance(value, dict):
+         # a custom field might be represented by a TEXT column type, which is
++f isinstance(value, dict):
+         # the same as the TextField Django field type, which means the custom
++f isinstance(value, dict):
+         # field's get_internal_type() returns 'TextField'.
++f isinstance(value, dict):
+         #
++f isinstance(value, dict):
+         # But the limitation of the get_internal_type() / data_types approach
++f isinstance(value, dict):
+         # is that it cannot handle database column types that aren't already
++f isinstance(value, dict):
+         # mapped to one of the built-in Django field types. In this case, you
++f isinstance(value, dict):
+         # can implement db_type() instead of get_internal_type() to specify
++f isinstance(value, dict):
+         # exactly which wacky database column type you want to use.
++f isinstance(value, dict):
+         data = self.db_type_parameters(connection)
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return connection.data_types[self.get_internal_type()] % data
++f isinstance(value, dict):
+         except KeyError:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def rel_db_type(self, connection):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return the data type that a related field pointing to this field should
++f isinstance(value, dict):
+         use. For example, this method is called by ForeignKey and OneToOneField
++f isinstance(value, dict):
+         to determine its data type.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return self.db_type(connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def cast_db_type(self, connection):
++f isinstance(value, dict):
+         """Return the data type to use in the Cast() function."""
++f isinstance(value, dict):
+         db_type = connection.ops.cast_data_types.get(self.get_internal_type())
++f isinstance(value, dict):
+         if db_type:
++f isinstance(value, dict):
+             return db_type % self.db_type_parameters(connection)
++f isinstance(value, dict):
+         return self.db_type(connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def db_parameters(self, connection):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Extension of db_type(), providing a range of different return values
++f isinstance(value, dict):
+         (type, checks). This will look at db_type(), allowing custom model
++f isinstance(value, dict):
+         fields to override it.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         type_string = self.db_type(connection)
++f isinstance(value, dict):
+         check_string = self.db_check(connection)
++f isinstance(value, dict):
+         return {
++f isinstance(value, dict):
+             "type": type_string,
++f isinstance(value, dict):
+             "check": check_string,
++f isinstance(value, dict):
+         }
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def db_type_suffix(self, connection):
++f isinstance(value, dict):
+         return connection.data_types_suffix.get(self.get_internal_type())
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_converters(self, connection):
++f isinstance(value, dict):
+         if hasattr(self, 'from_db_value'):
++f isinstance(value, dict):
+             return [self.from_db_value]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @property
++f isinstance(value, dict):
+     def unique(self):
++f isinstance(value, dict):
+         return self._unique or self.primary_key
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @property
++f isinstance(value, dict):
+     def db_tablespace(self):
++f isinstance(value, dict):
+         return self._db_tablespace or settings.DEFAULT_INDEX_TABLESPACE
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @property
++f isinstance(value, dict):
+     def db_returning(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Private API intended only to be used by Django itself. Currently only
++f isinstance(value, dict):
+         the PostgreSQL backend supports returning multiple fields on a model.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return False
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def set_attributes_from_name(self, name):
++f isinstance(value, dict):
+         self.name = self.name or name
++f isinstance(value, dict):
+         self.attname, self.column = self.get_attname_column()
++f isinstance(value, dict):
+         self.concrete = self.column is not None
++f isinstance(value, dict):
+         if self.verbose_name is None and self.name:
++f isinstance(value, dict):
+             self.verbose_name = self.name.replace('_', ' ')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def contribute_to_class(self, cls, name, private_only=False):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Register the field with the model class it belongs to.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         If private_only is True, create a separate instance of this field
++f isinstance(value, dict):
+         for every subclass of cls, even if cls is not an abstract model.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         self.set_attributes_from_name(name)
++f isinstance(value, dict):
+         self.model = cls
++f isinstance(value, dict):
+         cls._meta.add_field(self, private=private_only)
++f isinstance(value, dict):
+         if self.column:
++f isinstance(value, dict):
+             # Don't override classmethods with the descriptor. This means that
++f isinstance(value, dict):
+             # if you have a classmethod and a field with the same name, then
++f isinstance(value, dict):
+             # such fields can't be deferred (we don't have a check for this).
++f isinstance(value, dict):
+             if not getattr(cls, self.attname, None):
++f isinstance(value, dict):
+                 setattr(cls, self.attname, self.descriptor_class(self))
++f isinstance(value, dict):
+         if self.choices is not None:
++f isinstance(value, dict):
+             # Don't override a get_FOO_display() method defined explicitly on
++f isinstance(value, dict):
+             # this class, but don't check methods derived from inheritance, to
++f isinstance(value, dict):
+             # allow overriding inherited choices. For more complex inheritance
++f isinstance(value, dict):
+             # structures users should override contribute_to_class().
++f isinstance(value, dict):
+             if 'get_%s_display' % self.name not in cls.__dict__:
++f isinstance(value, dict):
+                 setattr(
++f isinstance(value, dict):
+                     cls,
++f isinstance(value, dict):
+                     'get_%s_display' % self.name,
++f isinstance(value, dict):
+                     partialmethod(cls._get_FIELD_display, field=self),
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_filter_kwargs_for_object(self, obj):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return a dict that when passed as kwargs to self.model.filter(), would
++f isinstance(value, dict):
+         yield all instances having the same value for this field as obj has.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return {self.name: getattr(obj, self.attname)}
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_attname(self):
++f isinstance(value, dict):
+         return self.name
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_attname_column(self):
++f isinstance(value, dict):
+         attname = self.get_attname()
++f isinstance(value, dict):
+         column = self.db_column or attname
++f isinstance(value, dict):
+         return attname, column
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return self.__class__.__name__
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def pre_save(self, model_instance, add):
++f isinstance(value, dict):
+         """Return field's value just before saving."""
++f isinstance(value, dict):
+         return getattr(model_instance, self.attname)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         """Perform preliminary non-db specific value checks and conversions."""
++f isinstance(value, dict):
+         if isinstance(value, Promise):
++f isinstance(value, dict):
+             value = value._proxy____cast()
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return field's value prepared for interacting with the database backend.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         Used by the default implementations of get_db_prep_save().
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_save(self, value, connection):
++f isinstance(value, dict):
+         """Return field's value prepared for saving into a database."""
++f isinstance(value, dict):
+         return self.get_db_prep_value(value, connection=connection, prepared=False)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def has_default(self):
++f isinstance(value, dict):
+         """Return a boolean of whether this field has a default value."""
++f isinstance(value, dict):
+         return self.default is not NOT_PROVIDED
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_default(self):
++f isinstance(value, dict):
+         """Return the default value for this field."""
++f isinstance(value, dict):
+         return self._get_default()
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def _get_default(self):
++f isinstance(value, dict):
+         if self.has_default():
++f isinstance(value, dict):
+             if callable(self.default):
++f isinstance(value, dict):
+                 return self.default
++f isinstance(value, dict):
+             return lambda: self.default
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if not self.empty_strings_allowed or self.null and not connection.features.interprets_empty_strings_as_nulls:
++f isinstance(value, dict):
+             return return_None
++f isinstance(value, dict):
+         return str  # return empty string
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_choices(self, include_blank=True, blank_choice=BLANK_CHOICE_DASH, limit_choices_to=None, ordering=()):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return choices with a default blank choices included, for use
++f isinstance(value, dict):
+         as <select> choices for this field.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if self.choices is not None:
++f isinstance(value, dict):
+             choices = list(self.choices)
++f isinstance(value, dict):
+             if include_blank:
++f isinstance(value, dict):
+                 blank_defined = any(choice in ('', None) for choice, _ in self.flatchoices)
++f isinstance(value, dict):
+                 if not blank_defined:
++f isinstance(value, dict):
+                     choices = blank_choice + choices
++f isinstance(value, dict):
+             return choices
++f isinstance(value, dict):
+         rel_model = self.remote_field.model
++f isinstance(value, dict):
+         limit_choices_to = limit_choices_to or self.get_limit_choices_to()
++f isinstance(value, dict):
+         choice_func = operator.attrgetter(
++f isinstance(value, dict):
+             self.remote_field.get_related_field().attname
++f isinstance(value, dict):
+             if hasattr(self.remote_field, 'get_related_field')
++f isinstance(value, dict):
+             else 'pk'
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+         qs = rel_model._default_manager.complex_filter(limit_choices_to)
++f isinstance(value, dict):
+         if ordering:
++f isinstance(value, dict):
+             qs = qs.order_by(*ordering)
++f isinstance(value, dict):
+         return (blank_choice if include_blank else []) + [
++f isinstance(value, dict):
+             (choice_func(x), str(x)) for x in qs
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return a string value of this field from the passed obj.
++f isinstance(value, dict):
+         This is used by the serialization framework.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         return str(self.value_from_object(obj))
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _get_flatchoices(self):
++f isinstance(value, dict):
+         """Flattened version of choices tuple."""
++f isinstance(value, dict):
+         if self.choices is None:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+         flat = []
++f isinstance(value, dict):
+         for choice, value in self.choices:
++f isinstance(value, dict):
+             if isinstance(value, (list, tuple)):
++f isinstance(value, dict):
+                 flat.extend(value)
++f isinstance(value, dict):
+             else:
++f isinstance(value, dict):
+                 flat.append((choice, value))
++f isinstance(value, dict):
+         return flat
++f isinstance(value, dict):
+     flatchoices = property(_get_flatchoices)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def save_form_data(self, instance, data):
++f isinstance(value, dict):
+         setattr(instance, self.name, data)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, form_class=None, choices_form_class=None, **kwargs):
++f isinstance(value, dict):
+         """Return a django.forms.Field instance for this field."""
++f isinstance(value, dict):
+         defaults = {
++f isinstance(value, dict):
+             'required': not self.blank,
++f isinstance(value, dict):
+             'label': capfirst(self.verbose_name),
++f isinstance(value, dict):
+             'help_text': self.help_text,
++f isinstance(value, dict):
+         }
++f isinstance(value, dict):
+         if self.has_default():
++f isinstance(value, dict):
+             if callable(self.default):
++f isinstance(value, dict):
+                 defaults['initial'] = self.default
++f isinstance(value, dict):
+                 defaults['show_hidden_initial'] = True
++f isinstance(value, dict):
+             else:
++f isinstance(value, dict):
+                 defaults['initial'] = self.get_default()
++f isinstance(value, dict):
+         if self.choices is not None:
++f isinstance(value, dict):
+             # Fields with choices get special treatment.
++f isinstance(value, dict):
+             include_blank = (self.blank or
++f isinstance(value, dict):
+                              not (self.has_default() or 'initial' in kwargs))
++f isinstance(value, dict):
+             defaults['choices'] = self.get_choices(include_blank=include_blank)
++f isinstance(value, dict):
+             defaults['coerce'] = self.to_python
++f isinstance(value, dict):
+             if self.null:
++f isinstance(value, dict):
+                 defaults['empty_value'] = None
++f isinstance(value, dict):
+             if choices_form_class is not None:
++f isinstance(value, dict):
+                 form_class = choices_form_class
++f isinstance(value, dict):
+             else:
++f isinstance(value, dict):
+                 form_class = forms.TypedChoiceField
++f isinstance(value, dict):
+             # Many of the subclass-specific formfield arguments (min_value,
++f isinstance(value, dict):
+             # max_value) don't apply for choice fields, so be sure to only pass
++f isinstance(value, dict):
+             # the values that TypedChoiceField will understand.
++f isinstance(value, dict):
+             for k in list(kwargs):
++f isinstance(value, dict):
+                 if k not in ('coerce', 'empty_value', 'choices', 'required',
++f isinstance(value, dict):
+                              'widget', 'label', 'initial', 'help_text',
++f isinstance(value, dict):
+                              'error_messages', 'show_hidden_initial', 'disabled'):
++f isinstance(value, dict):
+                     del kwargs[k]
++f isinstance(value, dict):
+         defaults.update(kwargs)
++f isinstance(value, dict):
+         if form_class is None:
++f isinstance(value, dict):
+             form_class = forms.CharField
++f isinstance(value, dict):
+         return form_class(**defaults)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_from_object(self, obj):
++f isinstance(value, dict):
+         """Return the value of this field in the given model instance."""
++f isinstance(value, dict):
+         return getattr(obj, self.attname)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class BooleanField(Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value must be either True or False.'),
++f isinstance(value, dict):
+         'invalid_nullable': _('“%(value)s” value must be either True, False, or None.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Boolean (Either True or False)")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "BooleanField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if self.null and value in self.empty_values:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         if value in (True, False):
++f isinstance(value, dict):
+             # 1/0 are equal to True/False. bool() converts former to latter.
++f isinstance(value, dict):
+             return bool(value)
++f isinstance(value, dict):
+         if value in ('t', 'True', '1'):
++f isinstance(value, dict):
+             return True
++f isinstance(value, dict):
+         if value in ('f', 'False', '0'):
++f isinstance(value, dict):
+             return False
++f isinstance(value, dict):
+         raise exceptions.ValidationError(
++f isinstance(value, dict):
+             self.error_messages['invalid_nullable' if self.null else 'invalid'],
++f isinstance(value, dict):
+             code='invalid',
++f isinstance(value, dict):
+             params={'value': value},
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         if self.choices is not None:
++f isinstance(value, dict):
+             include_blank = not (self.has_default() or 'initial' in kwargs)
++f isinstance(value, dict):
+             defaults = {'choices': self.get_choices(include_blank=include_blank)}
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             form_class = forms.NullBooleanField if self.null else forms.BooleanField
++f isinstance(value, dict):
+             # In HTML checkboxes, 'required' means "must be checked" which is
++f isinstance(value, dict):
+             # different from the choices case ("must select some value").
++f isinstance(value, dict):
+             # required=False allows unchecked checkboxes.
++f isinstance(value, dict):
+             defaults = {'form_class': form_class, 'required': False}
++f isinstance(value, dict):
+         return super().formfield(**{**defaults, **kwargs})
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class CharField(Field):
++f isinstance(value, dict):
+     description = _("String (up to %(max_length)s)")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+         self.validators.append(validators.MaxLengthValidator(self.max_length))
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_max_length_attribute(**kwargs),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_max_length_attribute(self, **kwargs):
++f isinstance(value, dict):
+         if self.max_length is None:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "CharFields must define a 'max_length' attribute.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E120',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         elif (not isinstance(self.max_length, int) or isinstance(self.max_length, bool) or
++f isinstance(value, dict):
+                 self.max_length <= 0):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'max_length' must be a positive integer.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E121',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def cast_db_type(self, connection):
++f isinstance(value, dict):
+         if self.max_length is None:
++f isinstance(value, dict):
+             return connection.ops.cast_char_field_without_max_length
++f isinstance(value, dict):
+         return super().cast_db_type(connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "CharField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if isinstance(value, str) or value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         return str(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         # Passing max_length to forms.CharField means that the value's length
++f isinstance(value, dict):
+         # will be validated twice. This is considered acceptable since we want
++f isinstance(value, dict):
+         # the value in the form field (to pass into widget for example).
++f isinstance(value, dict):
+         defaults = {'max_length': self.max_length}
++f isinstance(value, dict):
+         # TODO: Handle multiple backends with different feature flags.
++f isinstance(value, dict):
+         if self.null and not connection.features.interprets_empty_strings_as_nulls:
++f isinstance(value, dict):
+             defaults['empty_value'] = None
++f isinstance(value, dict):
+         defaults.update(kwargs)
++f isinstance(value, dict):
+         return super().formfield(**defaults)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class CommaSeparatedIntegerField(CharField):
++f isinstance(value, dict):
+     default_validators = [validators.validate_comma_separated_integer_list]
++f isinstance(value, dict):
+     description = _("Comma-separated integers")
++f isinstance(value, dict):
+     system_check_removed_details = {
++f isinstance(value, dict):
+         'msg': (
++f isinstance(value, dict):
+             'CommaSeparatedIntegerField is removed except for support in '
++f isinstance(value, dict):
+             'historical migrations.'
++f isinstance(value, dict):
+         ),
++f isinstance(value, dict):
+         'hint': (
++f isinstance(value, dict):
+             'Use CharField(validators=[validate_comma_separated_integer_list]) '
++f isinstance(value, dict):
+             'instead.'
++f isinstance(value, dict):
+         ),
++f isinstance(value, dict):
+         'id': 'fields.E901',
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class DateTimeCheckMixin:
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_mutually_exclusive_options(),
++f isinstance(value, dict):
+             *self._check_fix_default_value(),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_mutually_exclusive_options(self):
++f isinstance(value, dict):
+         # auto_now, auto_now_add, and default are mutually exclusive
++f isinstance(value, dict):
+         # options. The use of more than one of these options together
++f isinstance(value, dict):
+         # will trigger an Error
++f isinstance(value, dict):
+         mutually_exclusive_options = [self.auto_now_add, self.auto_now, self.has_default()]
++f isinstance(value, dict):
+         enabled_options = [option not in (None, False) for option in mutually_exclusive_options].count(True)
++f isinstance(value, dict):
+         if enabled_options > 1:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "The options auto_now, auto_now_add, and default "
++f isinstance(value, dict):
+                     "are mutually exclusive. Only one of these options "
++f isinstance(value, dict):
+                     "may be present.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E160',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_fix_default_value(self):
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class DateField(DateTimeCheckMixin, Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value has an invalid date format. It must be '
++f isinstance(value, dict):
+                      'in YYYY-MM-DD format.'),
++f isinstance(value, dict):
+         'invalid_date': _('“%(value)s” value has the correct format (YYYY-MM-DD) '
++f isinstance(value, dict):
+                           'but it is an invalid date.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Date (without time)")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, auto_now=False,
++f isinstance(value, dict):
+                  auto_now_add=False, **kwargs):
++f isinstance(value, dict):
+         self.auto_now, self.auto_now_add = auto_now, auto_now_add
++f isinstance(value, dict):
+         if auto_now or auto_now_add:
++f isinstance(value, dict):
+             kwargs['editable'] = False
++f isinstance(value, dict):
+             kwargs['blank'] = True
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_fix_default_value(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Warn that using an actual date or datetime value is probably wrong;
++f isinstance(value, dict):
+         it's only evaluated on server startup.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not self.has_default():
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         now = timezone.now()
++f isinstance(value, dict):
+         if not timezone.is_naive(now):
++f isinstance(value, dict):
+             now = timezone.make_naive(now, timezone.utc)
++f isinstance(value, dict):
+         value = self.default
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             if not timezone.is_naive(value):
++f isinstance(value, dict):
+                 value = timezone.make_naive(value, timezone.utc)
++f isinstance(value, dict):
+             value = value.date()
++f isinstance(value, dict):
+         elif isinstance(value, datetime.date):
++f isinstance(value, dict):
+             # Nothing to do, as dates don't have tz information
++f isinstance(value, dict):
+             pass
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             # No explicit date / datetime value -- no checks necessary
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+         offset = datetime.timedelta(days=1)
++f isinstance(value, dict):
+         lower = (now - offset).date()
++f isinstance(value, dict):
+         upper = (now + offset).date()
++f isinstance(value, dict):
+         if lower <= value <= upper:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Warning(
++f isinstance(value, dict):
+                     'Fixed default value provided.',
++f isinstance(value, dict):
+                     hint='It seems you set a fixed date / time / datetime '
++f isinstance(value, dict):
+                          'value as default for this field. This may not be '
++f isinstance(value, dict):
+                          'what you want. If you want to have the current date '
++f isinstance(value, dict):
+                          'as default, use `django.utils.timezone.now`',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.W161',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.auto_now:
++f isinstance(value, dict):
+             kwargs['auto_now'] = True
++f isinstance(value, dict):
+         if self.auto_now_add:
++f isinstance(value, dict):
+             kwargs['auto_now_add'] = True
++f isinstance(value, dict):
+         if self.auto_now or self.auto_now_add:
++f isinstance(value, dict):
+             del kwargs['editable']
++f isinstance(value, dict):
+             del kwargs['blank']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "DateField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             if settings.USE_TZ and timezone.is_aware(value):
++f isinstance(value, dict):
+                 # Convert aware datetimes to the default time zone
++f isinstance(value, dict):
+                 # before casting them to dates (#17742).
++f isinstance(value, dict):
+                 default_timezone = timezone.get_default_timezone()
++f isinstance(value, dict):
+                 value = timezone.make_naive(value, default_timezone)
++f isinstance(value, dict):
+             return value.date()
++f isinstance(value, dict):
+         if isinstance(value, datetime.date):
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             parsed = parse_date(value)
++f isinstance(value, dict):
+             if parsed is not None:
++f isinstance(value, dict):
+                 return parsed
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid_date'],
++f isinstance(value, dict):
+                 code='invalid_date',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         raise exceptions.ValidationError(
++f isinstance(value, dict):
+             self.error_messages['invalid'],
++f isinstance(value, dict):
+             code='invalid',
++f isinstance(value, dict):
+             params={'value': value},
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def pre_save(self, model_instance, add):
++f isinstance(value, dict):
+         if self.auto_now or (self.auto_now_add and add):
++f isinstance(value, dict):
+             value = datetime.date.today()
++f isinstance(value, dict):
+             setattr(model_instance, self.attname, value)
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return super().pre_save(model_instance, add)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def contribute_to_class(self, cls, name, **kwargs):
++f isinstance(value, dict):
+         super().contribute_to_class(cls, name, **kwargs)
++f isinstance(value, dict):
+         if not self.null:
++f isinstance(value, dict):
+             setattr(
++f isinstance(value, dict):
+                 cls, 'get_next_by_%s' % self.name,
++f isinstance(value, dict):
+                 partialmethod(cls._get_next_or_previous_by_FIELD, field=self, is_next=True)
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+             setattr(
++f isinstance(value, dict):
+                 cls, 'get_previous_by_%s' % self.name,
++f isinstance(value, dict):
+                 partialmethod(cls._get_next_or_previous_by_FIELD, field=self, is_next=False)
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         # Casts dates into the format expected by the backend
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+         return connection.ops.adapt_datefield_value(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         val = self.value_from_object(obj)
++f isinstance(value, dict):
+         return '' if val is None else val.isoformat()
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.DateField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class DateTimeField(DateField):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value has an invalid format. It must be in '
++f isinstance(value, dict):
+                      'YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ] format.'),
++f isinstance(value, dict):
+         'invalid_date': _("“%(value)s” value has the correct format "
++f isinstance(value, dict):
+                           "(YYYY-MM-DD) but it is an invalid date."),
++f isinstance(value, dict):
+         'invalid_datetime': _('“%(value)s” value has the correct format '
++f isinstance(value, dict):
+                               '(YYYY-MM-DD HH:MM[:ss[.uuuuuu]][TZ]) '
++f isinstance(value, dict):
+                               'but it is an invalid date/time.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Date (with time)")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # __init__ is inherited from DateField
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_fix_default_value(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Warn that using an actual date or datetime value is probably wrong;
++f isinstance(value, dict):
+         it's only evaluated on server startup.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not self.has_default():
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         now = timezone.now()
++f isinstance(value, dict):
+         if not timezone.is_naive(now):
++f isinstance(value, dict):
+             now = timezone.make_naive(now, timezone.utc)
++f isinstance(value, dict):
+         value = self.default
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             second_offset = datetime.timedelta(seconds=10)
++f isinstance(value, dict):
+             lower = now - second_offset
++f isinstance(value, dict):
+             upper = now + second_offset
++f isinstance(value, dict):
+             if timezone.is_aware(value):
++f isinstance(value, dict):
+                 value = timezone.make_naive(value, timezone.utc)
++f isinstance(value, dict):
+         elif isinstance(value, datetime.date):
++f isinstance(value, dict):
+             second_offset = datetime.timedelta(seconds=10)
++f isinstance(value, dict):
+             lower = now - second_offset
++f isinstance(value, dict):
+             lower = datetime.datetime(lower.year, lower.month, lower.day)
++f isinstance(value, dict):
+             upper = now + second_offset
++f isinstance(value, dict):
+             upper = datetime.datetime(upper.year, upper.month, upper.day)
++f isinstance(value, dict):
+             value = datetime.datetime(value.year, value.month, value.day)
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             # No explicit date / datetime value -- no checks necessary
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+         if lower <= value <= upper:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Warning(
++f isinstance(value, dict):
+                     'Fixed default value provided.',
++f isinstance(value, dict):
+                     hint='It seems you set a fixed date / time / datetime '
++f isinstance(value, dict):
+                          'value as default for this field. This may not be '
++f isinstance(value, dict):
+                          'what you want. If you want to have the current date '
++f isinstance(value, dict):
+                          'as default, use `django.utils.timezone.now`',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.W161',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "DateTimeField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, datetime.date):
++f isinstance(value, dict):
+             value = datetime.datetime(value.year, value.month, value.day)
++f isinstance(value, dict):
+             if settings.USE_TZ:
++f isinstance(value, dict):
+                 # For backwards compatibility, interpret naive datetimes in
++f isinstance(value, dict):
+                 # local time. This won't work during DST change, but we can't
++f isinstance(value, dict):
+                 # do much about it, so we let the exceptions percolate up the
++f isinstance(value, dict):
+                 # call stack.
++f isinstance(value, dict):
+                 warnings.warn("DateTimeField %s.%s received a naive datetime "
++f isinstance(value, dict):
+                               "(%s) while time zone support is active." %
++f isinstance(value, dict):
+                               (self.model.__name__, self.name, value),
++f isinstance(value, dict):
+                               RuntimeWarning)
++f isinstance(value, dict):
+                 default_timezone = timezone.get_default_timezone()
++f isinstance(value, dict):
+                 value = timezone.make_aware(value, default_timezone)
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             parsed = parse_datetime(value)
++f isinstance(value, dict):
+             if parsed is not None:
++f isinstance(value, dict):
+                 return parsed
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid_datetime'],
++f isinstance(value, dict):
+                 code='invalid_datetime',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             parsed = parse_date(value)
++f isinstance(value, dict):
+             if parsed is not None:
++f isinstance(value, dict):
+                 return datetime.datetime(parsed.year, parsed.month, parsed.day)
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid_date'],
++f isinstance(value, dict):
+                 code='invalid_date',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         raise exceptions.ValidationError(
++f isinstance(value, dict):
+             self.error_messages['invalid'],
++f isinstance(value, dict):
+             code='invalid',
++f isinstance(value, dict):
+             params={'value': value},
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def pre_save(self, model_instance, add):
++f isinstance(value, dict):
+         if self.auto_now or (self.auto_now_add and add):
++f isinstance(value, dict):
+             value = timezone.now()
++f isinstance(value, dict):
+             setattr(model_instance, self.attname, value)
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return super().pre_save(model_instance, add)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     # contribute_to_class is inherited from DateField, it registers
++f isinstance(value, dict):
+     # get_next_by_FOO and get_prev_by_FOO
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         value = self.to_python(value)
++f isinstance(value, dict):
+         if value is not None and settings.USE_TZ and timezone.is_naive(value):
++f isinstance(value, dict):
+             # For backwards compatibility, interpret naive datetimes in local
++f isinstance(value, dict):
+             # time. This won't work during DST change, but we can't do much
++f isinstance(value, dict):
+             # about it, so we let the exceptions percolate up the call stack.
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 name = '%s.%s' % (self.model.__name__, self.name)
++f isinstance(value, dict):
+             except AttributeError:
++f isinstance(value, dict):
+                 name = '(unbound)'
++f isinstance(value, dict):
+             warnings.warn("DateTimeField %s received a naive datetime (%s)"
++f isinstance(value, dict):
+                           " while time zone support is active." %
++f isinstance(value, dict):
+                           (name, value),
++f isinstance(value, dict):
+                           RuntimeWarning)
++f isinstance(value, dict):
+             default_timezone = timezone.get_default_timezone()
++f isinstance(value, dict):
+             value = timezone.make_aware(value, default_timezone)
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         # Casts datetimes into the format expected by the backend
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+         return connection.ops.adapt_datetimefield_value(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         val = self.value_from_object(obj)
++f isinstance(value, dict):
+         return '' if val is None else val.isoformat()
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.DateTimeField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class DecimalField(Field):
++def to_python(self, value):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value must be a decimal number.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Decimal number")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, max_digits=None,
++f isinstance(value, dict):
+                  decimal_places=None, **kwargs):
++f isinstance(value, dict):
+         self.max_digits, self.decimal_places = max_digits, decimal_places
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         errors = super().check(**kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         digits_errors = [
++f isinstance(value, dict):
+             *self._check_decimal_places(),
++f isinstance(value, dict):
+             *self._check_max_digits(),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+         if not digits_errors:
++f isinstance(value, dict):
+             errors.extend(self._check_decimal_places_and_max_digits(**kwargs))
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             errors.extend(digits_errors)
++f isinstance(value, dict):
+         return errors
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_decimal_places(self):
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             decimal_places = int(self.decimal_places)
++f isinstance(value, dict):
+             if decimal_places < 0:
++f isinstance(value, dict):
+                 raise ValueError()
++f isinstance(value, dict):
+         except TypeError:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "DecimalFields must define a 'decimal_places' attribute.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E130',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'decimal_places' must be a non-negative integer.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E131',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_max_digits(self):
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             max_digits = int(self.max_digits)
++f isinstance(value, dict):
+             if max_digits <= 0:
++f isinstance(value, dict):
+                 raise ValueError()
++f isinstance(value, dict):
+         except TypeError:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "DecimalFields must define a 'max_digits' attribute.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E132',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'max_digits' must be a positive integer.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E133',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_decimal_places_and_max_digits(self, **kwargs):
++f isinstance(value, dict):
+         if int(self.decimal_places) > int(self.max_digits):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "'max_digits' must be greater or equal to 'decimal_places'.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E134',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def validators(self):
++f isinstance(value, dict):
+         return super().validators + [
++f isinstance(value, dict):
+             validators.DecimalValidator(self.max_digits, self.decimal_places)
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def context(self):
++f isinstance(value, dict):
+         return decimal.Context(prec=self.max_digits)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.max_digits is not None:
++f isinstance(value, dict):
+             kwargs['max_digits'] = self.max_digits
++f isinstance(value, dict):
+         if self.decimal_places is not None:
++f isinstance(value, dict):
+             kwargs['decimal_places'] = self.decimal_places
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "DecimalField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, float):
++f isinstance(value, dict):
+             return self.context.create_decimal_from_float(value)
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return decimal.Decimal(value)
++f isinstance(value, dict):
+         except decimal.InvalidOperation:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid'],
++f isinstance(value, dict):
+                 code='invalid',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_save(self, value, connection):
++f isinstance(value, dict):
+         return connection.ops.adapt_decimalfield_value(self.to_python(value), self.max_digits, self.decimal_places)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'max_digits': self.max_digits,
++f isinstance(value, dict):
+             'decimal_places': self.decimal_places,
++f isinstance(value, dict):
+             'form_class': forms.DecimalField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class DurationField(Field):
++f isinstance(value, dict):
+     """
++f isinstance(value, dict):
+     Store timedelta objects.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     Use interval on PostgreSQL, INTERVAL DAY TO SECOND on Oracle, and bigint
++f isinstance(value, dict):
+     of microseconds on other databases.
++f isinstance(value, dict):
+     """
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value has an invalid format. It must be in '
++f isinstance(value, dict):
+                      '[DD] [[HH:]MM:]ss[.uuuuuu] format.')
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Duration")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "DurationField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, datetime.timedelta):
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             parsed = parse_duration(value)
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             pass
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             if parsed is not None:
++f isinstance(value, dict):
+                 return parsed
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         raise exceptions.ValidationError(
++f isinstance(value, dict):
+             self.error_messages['invalid'],
++f isinstance(value, dict):
+             code='invalid',
++f isinstance(value, dict):
+             params={'value': value},
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         if connection.features.has_native_duration_field:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         return duration_microseconds(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_converters(self, connection):
++f isinstance(value, dict):
+         converters = []
++f isinstance(value, dict):
+         if not connection.features.has_native_duration_field:
++f isinstance(value, dict):
+             converters.append(connection.ops.convert_durationfield_value)
++f isinstance(value, dict):
+         return converters + super().get_db_converters(connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         val = self.value_from_object(obj)
++f isinstance(value, dict):
+         return '' if val is None else duration_string(val)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.DurationField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class EmailField(CharField):
++f isinstance(value, dict):
+     default_validators = [validators.validate_email]
++f isinstance(value, dict):
+     description = _("Email address")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         # max_length=254 to be compliant with RFCs 3696 and 5321
++f isinstance(value, dict):
+         kwargs.setdefault('max_length', 254)
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         # We do not exclude max_length if it matches default as we want to change
++f isinstance(value, dict):
+         # the default in future.
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         # As with CharField, this will cause email validation to be performed
++f isinstance(value, dict):
+         # twice.
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.EmailField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class FilePathField(Field):
++f isinstance(value, dict):
+     description = _("File path")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, path='', match=None,
++f isinstance(value, dict):
+                  recursive=False, allow_files=True, allow_folders=False, **kwargs):
++f isinstance(value, dict):
+         self.path, self.match, self.recursive = path, match, recursive
++f isinstance(value, dict):
+         self.allow_files, self.allow_folders = allow_files, allow_folders
++f isinstance(value, dict):
+         kwargs.setdefault('max_length', 100)
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_allowing_files_or_folders(**kwargs),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_allowing_files_or_folders(self, **kwargs):
++f isinstance(value, dict):
+         if not self.allow_files and not self.allow_folders:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "FilePathFields must have either 'allow_files' or 'allow_folders' set to True.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E140',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.path != '':
++f isinstance(value, dict):
+             kwargs['path'] = self.path
++f isinstance(value, dict):
+         if self.match is not None:
++f isinstance(value, dict):
+             kwargs['match'] = self.match
++f isinstance(value, dict):
+         if self.recursive is not False:
++f isinstance(value, dict):
+             kwargs['recursive'] = self.recursive
++f isinstance(value, dict):
+         if self.allow_files is not True:
++f isinstance(value, dict):
+             kwargs['allow_files'] = self.allow_files
++f isinstance(value, dict):
+         if self.allow_folders is not False:
++f isinstance(value, dict):
+             kwargs['allow_folders'] = self.allow_folders
++f isinstance(value, dict):
+         if kwargs.get("max_length") == 100:
++f isinstance(value, dict):
+             del kwargs["max_length"]
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         return str(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'path': self.path() if callable(self.path) else self.path,
++f isinstance(value, dict):
+             'match': self.match,
++f isinstance(value, dict):
+             'recursive': self.recursive,
++f isinstance(value, dict):
+             'form_class': forms.FilePathField,
++f isinstance(value, dict):
+             'allow_files': self.allow_files,
++f isinstance(value, dict):
+             'allow_folders': self.allow_folders,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "FilePathField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class FloatField(Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value must be a float.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Floating point number")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return float(value)
++f isinstance(value, dict):
+         except (TypeError, ValueError) as e:
++f isinstance(value, dict):
+             raise e.__class__(
++f isinstance(value, dict):
+                 "Field '%s' expected a number but got %r." % (self.name, value),
++f isinstance(value, dict):
+             ) from e
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "FloatField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return float(value)
++f isinstance(value, dict):
+         except (TypeError, ValueError):
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid'],
++f isinstance(value, dict):
+                 code='invalid',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.FloatField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class IntegerField(Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value must be an integer.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Integer")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_max_length_warning(),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_max_length_warning(self):
++f isinstance(value, dict):
+         if self.max_length is not None:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Warning(
++f isinstance(value, dict):
+                     "'max_length' is ignored when used with %s." % self.__class__.__name__,
++f isinstance(value, dict):
+                     hint="Remove 'max_length' from field",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.W122',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @cached_property
++f isinstance(value, dict):
+     def validators(self):
++f isinstance(value, dict):
+         # These validators can't be added at field initialization time since
++f isinstance(value, dict):
+         # they're based on values retrieved from `connection`.
++f isinstance(value, dict):
+         validators_ = super().validators
++f isinstance(value, dict):
+         internal_type = self.get_internal_type()
++f isinstance(value, dict):
+         min_value, max_value = connection.ops.integer_field_range(internal_type)
++f isinstance(value, dict):
+         if min_value is not None and not any(
++f isinstance(value, dict):
+             (
++f isinstance(value, dict):
+                 isinstance(validator, validators.MinValueValidator) and (
++f isinstance(value, dict):
+                     validator.limit_value()
++f isinstance(value, dict):
+                     if callable(validator.limit_value)
++f isinstance(value, dict):
+                     else validator.limit_value
++f isinstance(value, dict):
+                 ) >= min_value
++f isinstance(value, dict):
+             ) for validator in validators_
++f isinstance(value, dict):
+         ):
++f isinstance(value, dict):
+             validators_.append(validators.MinValueValidator(min_value))
++f isinstance(value, dict):
+         if max_value is not None and not any(
++f isinstance(value, dict):
+             (
++f isinstance(value, dict):
+                 isinstance(validator, validators.MaxValueValidator) and (
++f isinstance(value, dict):
+                     validator.limit_value()
++f isinstance(value, dict):
+                     if callable(validator.limit_value)
++f isinstance(value, dict):
+                     else validator.limit_value
++f isinstance(value, dict):
+                 ) <= max_value
++f isinstance(value, dict):
+             ) for validator in validators_
++f isinstance(value, dict):
+         ):
++f isinstance(value, dict):
+             validators_.append(validators.MaxValueValidator(max_value))
++f isinstance(value, dict):
+         return validators_
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return int(value)
++f isinstance(value, dict):
+         except (TypeError, ValueError) as e:
++f isinstance(value, dict):
+             raise e.__class__(
++f isinstance(value, dict):
+                 "Field '%s' expected a number but got %r." % (self.name, value),
++f isinstance(value, dict):
+             ) from e
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "IntegerField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             return int(value)
++f isinstance(value, dict):
+         except (TypeError, ValueError):
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid'],
++f isinstance(value, dict):
+                 code='invalid',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.IntegerField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class BigIntegerField(IntegerField):
++f isinstance(value, dict):
+     description = _("Big (8 byte) integer")
++f isinstance(value, dict):
+     MAX_BIGINT = 9223372036854775807
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "BigIntegerField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'min_value': -BigIntegerField.MAX_BIGINT - 1,
++f isinstance(value, dict):
+             'max_value': BigIntegerField.MAX_BIGINT,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class IPAddressField(Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     description = _("IPv4 address")
++f isinstance(value, dict):
+     system_check_removed_details = {
++f isinstance(value, dict):
+         'msg': (
++f isinstance(value, dict):
+             'IPAddressField has been removed except for support in '
++f isinstance(value, dict):
+             'historical migrations.'
++f isinstance(value, dict):
+         ),
++f isinstance(value, dict):
+         'hint': 'Use GenericIPAddressField instead.',
++f isinstance(value, dict):
+         'id': 'fields.E900',
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         kwargs['max_length'] = 15
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         del kwargs['max_length']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         return str(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "IPAddressField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class GenericIPAddressField(Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     description = _("IP address")
++f isinstance(value, dict):
+     default_error_messages = {}
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, protocol='both',
++f isinstance(value, dict):
+                  unpack_ipv4=False, *args, **kwargs):
++f isinstance(value, dict):
+         self.unpack_ipv4 = unpack_ipv4
++f isinstance(value, dict):
+         self.protocol = protocol
++f isinstance(value, dict):
+         self.default_validators, invalid_error_message = \
++f isinstance(value, dict):
+             validators.ip_address_validators(protocol, unpack_ipv4)
++f isinstance(value, dict):
+         self.default_error_messages['invalid'] = invalid_error_message
++f isinstance(value, dict):
+         kwargs['max_length'] = 39
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, *args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_blank_and_null_values(**kwargs),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_blank_and_null_values(self, **kwargs):
++f isinstance(value, dict):
+         if not getattr(self, 'null', False) and getattr(self, 'blank', False):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     'GenericIPAddressFields cannot have blank=True if null=False, '
++f isinstance(value, dict):
+                     'as blank values are stored as nulls.',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E150',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.unpack_ipv4 is not False:
++f isinstance(value, dict):
+             kwargs['unpack_ipv4'] = self.unpack_ipv4
++f isinstance(value, dict):
+         if self.protocol != "both":
++f isinstance(value, dict):
+             kwargs['protocol'] = self.protocol
++f isinstance(value, dict):
+         if kwargs.get("max_length") == 39:
++f isinstance(value, dict):
+             del kwargs['max_length']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "GenericIPAddressField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         if not isinstance(value, str):
++f isinstance(value, dict):
+             value = str(value)
++f isinstance(value, dict):
+         value = value.strip()
++f isinstance(value, dict):
+         if ':' in value:
++f isinstance(value, dict):
+             return clean_ipv6_address(value, self.unpack_ipv4, self.error_messages['invalid'])
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+         return connection.ops.adapt_ipaddressfield_value(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         if value and ':' in value:
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 return clean_ipv6_address(value, self.unpack_ipv4)
++f isinstance(value, dict):
+             except exceptions.ValidationError:
++f isinstance(value, dict):
+                 pass
++f isinstance(value, dict):
+         return str(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'protocol': self.protocol,
++f isinstance(value, dict):
+             'form_class': forms.GenericIPAddressField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class NullBooleanField(BooleanField):
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value must be either None, True or False.'),
++f isinstance(value, dict):
+         'invalid_nullable': _('“%(value)s” value must be either None, True or False.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Boolean (Either True, False or None)")
++f isinstance(value, dict):
+     system_check_deprecated_details = {
++f isinstance(value, dict):
+         'msg': (
++f isinstance(value, dict):
+             'NullBooleanField is deprecated. Support for it (except in '
++f isinstance(value, dict):
+             'historical migrations) will be removed in Django 4.0.'
++f isinstance(value, dict):
+         ),
++f isinstance(value, dict):
+         'hint': 'Use BooleanField(null=True) instead.',
++f isinstance(value, dict):
+         'id': 'fields.W903',
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         kwargs['null'] = True
++f isinstance(value, dict):
+         kwargs['blank'] = True
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         del kwargs['null']
++f isinstance(value, dict):
+         del kwargs['blank']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "NullBooleanField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class PositiveIntegerRelDbTypeMixin:
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def rel_db_type(self, connection):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Return the data type that a related field pointing to this field should
++f isinstance(value, dict):
+         use. In most cases, a foreign key pointing to a positive integer
++f isinstance(value, dict):
+         primary key will have an integer column data type but some databases
++f isinstance(value, dict):
+         (e.g. MySQL) have an unsigned integer type. In that case
++f isinstance(value, dict):
+         (related_fields_match_type=True), the primary key should return its
++f isinstance(value, dict):
+         db_type.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if connection.features.related_fields_match_type:
++f isinstance(value, dict):
+             return self.db_type(connection)
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return IntegerField().db_type(connection=connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class PositiveBigIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField):
++f isinstance(value, dict):
+     description = _('Positive big integer')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return 'PositiveBigIntegerField'
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'min_value': 0,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class PositiveIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField):
++f isinstance(value, dict):
+     description = _("Positive integer")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "PositiveIntegerField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'min_value': 0,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class PositiveSmallIntegerField(PositiveIntegerRelDbTypeMixin, IntegerField):
++f isinstance(value, dict):
+     description = _("Positive small integer")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "PositiveSmallIntegerField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'min_value': 0,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class SlugField(CharField):
++f isinstance(value, dict):
+     default_validators = [validators.validate_slug]
++f isinstance(value, dict):
+     description = _("Slug (up to %(max_length)s)")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, max_length=50, db_index=True, allow_unicode=False, **kwargs):
++f isinstance(value, dict):
+         self.allow_unicode = allow_unicode
++f isinstance(value, dict):
+         if self.allow_unicode:
++f isinstance(value, dict):
+             self.default_validators = [validators.validate_unicode_slug]
++f isinstance(value, dict):
+         super().__init__(*args, max_length=max_length, db_index=db_index, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if kwargs.get("max_length") == 50:
++f isinstance(value, dict):
+             del kwargs['max_length']
++f isinstance(value, dict):
+         if self.db_index is False:
++f isinstance(value, dict):
+             kwargs['db_index'] = False
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             del kwargs['db_index']
++f isinstance(value, dict):
+         if self.allow_unicode is not False:
++f isinstance(value, dict):
+             kwargs['allow_unicode'] = self.allow_unicode
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "SlugField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.SlugField,
++f isinstance(value, dict):
+             'allow_unicode': self.allow_unicode,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class SmallIntegerField(IntegerField):
++f isinstance(value, dict):
+     description = _("Small integer")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "SmallIntegerField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class TextField(Field):
++f isinstance(value, dict):
+     description = _("Text")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "TextField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if isinstance(value, str) or value is None:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         return str(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         # Passing max_length to forms.CharField means that the value's length
++f isinstance(value, dict):
+         # will be validated twice. This is considered acceptable since we want
++f isinstance(value, dict):
+         # the value in the form field (to pass into widget for example).
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'max_length': self.max_length,
++f isinstance(value, dict):
+             **({} if self.choices is not None else {'widget': forms.Textarea}),
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class TimeField(DateTimeCheckMixin, Field):
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” value has an invalid format. It must be in '
++f isinstance(value, dict):
+                      'HH:MM[:ss[.uuuuuu]] format.'),
++f isinstance(value, dict):
+         'invalid_time': _('“%(value)s” value has the correct format '
++f isinstance(value, dict):
+                           '(HH:MM[:ss[.uuuuuu]]) but it is an invalid time.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _("Time")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, auto_now=False,
++f isinstance(value, dict):
+                  auto_now_add=False, **kwargs):
++f isinstance(value, dict):
+         self.auto_now, self.auto_now_add = auto_now, auto_now_add
++f isinstance(value, dict):
+         if auto_now or auto_now_add:
++f isinstance(value, dict):
+             kwargs['editable'] = False
++f isinstance(value, dict):
+             kwargs['blank'] = True
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_fix_default_value(self):
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         Warn that using an actual date or datetime value is probably wrong;
++f isinstance(value, dict):
+         it's only evaluated on server startup.
++f isinstance(value, dict):
+         """
++f isinstance(value, dict):
+         if not self.has_default():
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         now = timezone.now()
++f isinstance(value, dict):
+         if not timezone.is_naive(now):
++f isinstance(value, dict):
+             now = timezone.make_naive(now, timezone.utc)
++f isinstance(value, dict):
+         value = self.default
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             second_offset = datetime.timedelta(seconds=10)
++f isinstance(value, dict):
+             lower = now - second_offset
++f isinstance(value, dict):
+             upper = now + second_offset
++f isinstance(value, dict):
+             if timezone.is_aware(value):
++f isinstance(value, dict):
+                 value = timezone.make_naive(value, timezone.utc)
++f isinstance(value, dict):
+         elif isinstance(value, datetime.time):
++f isinstance(value, dict):
+             second_offset = datetime.timedelta(seconds=10)
++f isinstance(value, dict):
+             lower = now - second_offset
++f isinstance(value, dict):
+             upper = now + second_offset
++f isinstance(value, dict):
+             value = datetime.datetime.combine(now.date(), value)
++f isinstance(value, dict):
+             if timezone.is_aware(value):
++f isinstance(value, dict):
+                 value = timezone.make_naive(value, timezone.utc).time()
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             # No explicit time / datetime value -- no checks necessary
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+         if lower <= value <= upper:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Warning(
++f isinstance(value, dict):
+                     'Fixed default value provided.',
++f isinstance(value, dict):
+                     hint='It seems you set a fixed date / time / datetime '
++f isinstance(value, dict):
+                          'value as default for this field. This may not be '
++f isinstance(value, dict):
+                          'what you want. If you want to have the current date '
++f isinstance(value, dict):
+                          'as default, use `django.utils.timezone.now`',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.W161',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.auto_now is not False:
++f isinstance(value, dict):
+             kwargs["auto_now"] = self.auto_now
++f isinstance(value, dict):
+         if self.auto_now_add is not False:
++f isinstance(value, dict):
+             kwargs["auto_now_add"] = self.auto_now_add
++f isinstance(value, dict):
+         if self.auto_now or self.auto_now_add:
++f isinstance(value, dict):
+             del kwargs['blank']
++f isinstance(value, dict):
+             del kwargs['editable']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "TimeField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         if isinstance(value, datetime.time):
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         if isinstance(value, datetime.datetime):
++f isinstance(value, dict):
+             # Not usually a good idea to pass in a datetime here (it loses
++f isinstance(value, dict):
+             # information), but this can be a side-effect of interacting with a
++f isinstance(value, dict):
+             # database backend (e.g. Oracle), so we'll be accommodating.
++f isinstance(value, dict):
+             return value.time()
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         try:
++f isinstance(value, dict):
+             parsed = parse_time(value)
++f isinstance(value, dict):
+             if parsed is not None:
++f isinstance(value, dict):
+                 return parsed
++f isinstance(value, dict):
+         except ValueError:
++f isinstance(value, dict):
+             raise exceptions.ValidationError(
++f isinstance(value, dict):
+                 self.error_messages['invalid_time'],
++f isinstance(value, dict):
+                 code='invalid_time',
++f isinstance(value, dict):
+                 params={'value': value},
++f isinstance(value, dict):
+             )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         raise exceptions.ValidationError(
++f isinstance(value, dict):
+             self.error_messages['invalid'],
++f isinstance(value, dict):
+             code='invalid',
++f isinstance(value, dict):
+             params={'value': value},
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def pre_save(self, model_instance, add):
++f isinstance(value, dict):
+         if self.auto_now or (self.auto_now_add and add):
++f isinstance(value, dict):
+             value = datetime.datetime.now().time()
++f isinstance(value, dict):
+             setattr(model_instance, self.attname, value)
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return super().pre_save(model_instance, add)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         # Casts times into the format expected by the backend
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+         return connection.ops.adapt_timefield_value(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         val = self.value_from_object(obj)
++f isinstance(value, dict):
+         return '' if val is None else val.isoformat()
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.TimeField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class URLField(CharField):
++f isinstance(value, dict):
+     default_validators = [validators.URLValidator()]
++f isinstance(value, dict):
+     description = _("URL")
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, name=None, **kwargs):
++f isinstance(value, dict):
+         kwargs.setdefault('max_length', 200)
++f isinstance(value, dict):
+         super().__init__(verbose_name, name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if kwargs.get("max_length") == 200:
++f isinstance(value, dict):
+             del kwargs['max_length']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         # As with CharField, this will cause URL validation to be performed
++f isinstance(value, dict):
+         # twice.
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.URLField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class BinaryField(Field):
++f isinstance(value, dict):
+     description = _("Raw binary data")
++f isinstance(value, dict):
+     empty_values = [None, b'']
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         kwargs.setdefault('editable', False)
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+         if self.max_length is not None:
++f isinstance(value, dict):
+             self.validators.append(validators.MaxLengthValidator(self.max_length))
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [*super().check(**kwargs), *self._check_str_default_value()]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_str_default_value(self):
++f isinstance(value, dict):
+         if self.has_default() and isinstance(self.default, str):
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     "BinaryField's default cannot be a string. Use bytes "
++f isinstance(value, dict):
+                     "content instead.",
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E170',
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         if self.editable:
++f isinstance(value, dict):
+             kwargs['editable'] = True
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             del kwargs['editable']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "BinaryField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_placeholder(self, value, compiler, connection):
++f isinstance(value, dict):
+         return connection.ops.binary_placeholder_sql(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_default(self):
++f isinstance(value, dict):
+         if self.has_default() and not callable(self.default):
++f isinstance(value, dict):
+             return self.default
++f isinstance(value, dict):
+         default = super().get_default()
++f isinstance(value, dict):
+         if default == '':
++f isinstance(value, dict):
+             return b''
++f isinstance(value, dict):
+         return default
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         value = super().get_db_prep_value(value, connection, prepared)
++f isinstance(value, dict):
+         if value is not None:
++f isinstance(value, dict):
+             return connection.Database.Binary(value)
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def value_to_string(self, obj):
++f isinstance(value, dict):
+         """Binary data is serialized as base64"""
++f isinstance(value, dict):
+         return b64encode(self.value_from_object(obj)).decode('ascii')
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         # If it's a string, it should be base64-encoded data
++f isinstance(value, dict):
+         if isinstance(value, str):
++f isinstance(value, dict):
+             return memoryview(b64decode(value.encode('ascii')))
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class UUIDField(Field):
++f isinstance(value, dict):
+     default_error_messages = {
++f isinstance(value, dict):
+         'invalid': _('“%(value)s” is not a valid UUID.'),
++f isinstance(value, dict):
+     }
++f isinstance(value, dict):
+     description = _('Universally unique identifier')
++f isinstance(value, dict):
+     empty_strings_allowed = False
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, verbose_name=None, **kwargs):
++f isinstance(value, dict):
+         kwargs['max_length'] = 32
++f isinstance(value, dict):
+         super().__init__(verbose_name, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         del kwargs['max_length']
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return "UUIDField"
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_prep_value(self, value):
++f isinstance(value, dict):
+         value = super().get_prep_value(value)
++f isinstance(value, dict):
+         return self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         if value is None:
++f isinstance(value, dict):
+             return None
++f isinstance(value, dict):
+         if not isinstance(value, uuid.UUID):
++f isinstance(value, dict):
+             value = self.to_python(value)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+         if connection.features.has_native_uuid_field:
++f isinstance(value, dict):
+             return value
++f isinstance(value, dict):
+         return value.hex
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def to_python(self, value):
++f isinstance(value, dict):
+         if value is not None and not isinstance(value, uuid.UUID):
++f isinstance(value, dict):
+             input_form = 'int' if isinstance(value, int) else 'hex'
++f isinstance(value, dict):
+             try:
++f isinstance(value, dict):
+                 return uuid.UUID(**{input_form: value})
++f isinstance(value, dict):
+             except (AttributeError, ValueError):
++f isinstance(value, dict):
+                 raise exceptions.ValidationError(
++f isinstance(value, dict):
+                     self.error_messages['invalid'],
++f isinstance(value, dict):
+                     code='invalid',
++f isinstance(value, dict):
+                     params={'value': value},
++f isinstance(value, dict):
+                 )
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return super().formfield(**{
++f isinstance(value, dict):
+             'form_class': forms.UUIDField,
++f isinstance(value, dict):
+             **kwargs,
++f isinstance(value, dict):
+         })
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class AutoFieldMixin:
++f isinstance(value, dict):
+     db_returning = True
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __init__(self, *args, **kwargs):
++f isinstance(value, dict):
+         kwargs['blank'] = True
++f isinstance(value, dict):
+         super().__init__(*args, **kwargs)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def check(self, **kwargs):
++f isinstance(value, dict):
+         return [
++f isinstance(value, dict):
+             *super().check(**kwargs),
++f isinstance(value, dict):
+             *self._check_primary_key(),
++f isinstance(value, dict):
+         ]
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def _check_primary_key(self):
++f isinstance(value, dict):
+         if not self.primary_key:
++f isinstance(value, dict):
+             return [
++f isinstance(value, dict):
+                 checks.Error(
++f isinstance(value, dict):
+                     'AutoFields must set primary_key=True.',
++f isinstance(value, dict):
+                     obj=self,
++f isinstance(value, dict):
+                     id='fields.E100',
++f isinstance(value, dict):
+                 ),
++f isinstance(value, dict):
+             ]
++f isinstance(value, dict):
+         else:
++f isinstance(value, dict):
+             return []
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def deconstruct(self):
++f isinstance(value, dict):
+         name, path, args, kwargs = super().deconstruct()
++f isinstance(value, dict):
+         del kwargs['blank']
++f isinstance(value, dict):
+         kwargs['primary_key'] = True
++f isinstance(value, dict):
+         return name, path, args, kwargs
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def validate(self, value, model_instance):
++f isinstance(value, dict):
+         pass
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_db_prep_value(self, value, connection, prepared=False):
++f isinstance(value, dict):
+         if not prepared:
++f isinstance(value, dict):
+             value = self.get_prep_value(value)
++f isinstance(value, dict):
+             value = connection.ops.validate_autopk_value(value)
++f isinstance(value, dict):
+         return value
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def contribute_to_class(self, cls, name, **kwargs):
++f isinstance(value, dict):
+         assert not cls._meta.auto_field, (
++f isinstance(value, dict):
+             "Model %s can't have more than one auto-generated field."
++f isinstance(value, dict):
+             % cls._meta.label
++f isinstance(value, dict):
+         )
++f isinstance(value, dict):
+         super().contribute_to_class(cls, name, **kwargs)
++f isinstance(value, dict):
+         cls._meta.auto_field = self
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def formfield(self, **kwargs):
++f isinstance(value, dict):
+         return None
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class AutoFieldMeta(type):
++f isinstance(value, dict):
+     """
++f isinstance(value, dict):
+     Metaclass to maintain backward inheritance compatibility for AutoField.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     It is intended that AutoFieldMixin become public API when it is possible to
++f isinstance(value, dict):
+     create a non-integer automatically-generated field using column defaults
++f isinstance(value, dict):
+     stored in the database.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     In many areas Django also relies on using isinstance() to check for an
++f isinstance(value, dict):
+     automatically-generated field as a subclass of AutoField. A new flag needs
++f isinstance(value, dict):
+     to be implemented on Field to be used instead.
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     When these issues have been addressed, this metaclass could be used to
++f isinstance(value, dict):
+     deprecate inheritance from AutoField and use of isinstance() with AutoField
++f isinstance(value, dict):
+     for detecting automatically-generated fields.
++f isinstance(value, dict):
+     """
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     @property
++f isinstance(value, dict):
+     def _subclasses(self):
++f isinstance(value, dict):
+         return (BigAutoField, SmallAutoField)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __instancecheck__(self, instance):
++f isinstance(value, dict):
+         return isinstance(instance, self._subclasses) or super().__instancecheck__(instance)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def __subclasscheck__(self, subclass):
++f isinstance(value, dict):
+         return subclass in self._subclasses or super().__subclasscheck__(subclass)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class AutoField(AutoFieldMixin, IntegerField, metaclass=AutoFieldMeta):
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return 'AutoField'
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def rel_db_type(self, connection):
++f isinstance(value, dict):
+         return IntegerField().db_type(connection=connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class BigAutoField(AutoFieldMixin, BigIntegerField):
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return 'BigAutoField'
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def rel_db_type(self, connection):
++f isinstance(value, dict):
+         return BigIntegerField().db_type(connection=connection)
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+ class SmallAutoField(AutoFieldMixin, SmallIntegerField):
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def get_internal_type(self):
++f isinstance(value, dict):
+         return 'SmallAutoField'
++f isinstance(value, dict):
+ 
++f isinstance(value, dict):
+     def rel_db_type(self, connection):
++f isinstance(value, dict):
+         return SmallIntegerField().db_type(connection=connection)

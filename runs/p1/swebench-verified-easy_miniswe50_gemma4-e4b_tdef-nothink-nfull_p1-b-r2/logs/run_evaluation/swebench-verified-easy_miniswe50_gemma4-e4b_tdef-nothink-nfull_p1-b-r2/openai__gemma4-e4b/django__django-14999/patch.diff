@@ -1,0 +1,40 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..e0a1a46f31 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -32,6 +32,8 @@ class ModelOperation(Operation):
+         return name.lower() == self.name_lower
+ 
+     def reduce(self, operation, app_label):
++   if hasattr(operation, "db_table") and operation.db_table is not None:
++      return []
+         return (
+             super().reduce(operation, app_label) or
+             not operation.references_model(self.name, app_label)
+@@ -122,6 +124,8 @@ class CreateModel(ModelOperation):
+         return False
+ 
+     def reduce(self, operation, app_label):
++   if hasattr(operation, "db_table") and operation.db_table is not None:
++      return []
+         if (isinstance(operation, DeleteModel) and
+                 self.name_lower == operation.name_lower and
+                 not self.options.get("proxy", False)):
+@@ -390,6 +394,8 @@ class RenameModel(ModelOperation):
+         return 'rename_%s_%s' % (self.old_name_lower, self.new_name_lower)
+ 
+     def reduce(self, operation, app_label):
++   if hasattr(operation, "db_table") and operation.db_table is not None:
++      return []
+         if (isinstance(operation, RenameModel) and
+                 self.new_name_lower == operation.old_name_lower):
+             return [
+@@ -408,6 +414,8 @@ class RenameModel(ModelOperation):
+ 
+ class ModelOptionOperation(ModelOperation):
+     def reduce(self, operation, app_label):
++   if hasattr(operation, "db_table") and operation.db_table is not None:
++      return []
+         if isinstance(operation, (self.__class__, DeleteModel)) and self.name_lower == operation.name_lower:
+             return [operation]
+         return super().reduce(operation, app_label)

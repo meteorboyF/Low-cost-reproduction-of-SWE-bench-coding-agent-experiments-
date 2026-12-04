@@ -1,0 +1,26 @@
+diff --git a/sklearn/model_selection/_search.py b/sklearn/model_selection/_search.py
+index 99d6096af..35fcd67d1 100644
+--- a/sklearn/model_selection/_search.py
++++ b/sklearn/model_selection/_search.py
+@@ -1,4 +1,5 @@
+ """
++import time
+ The :mod:`sklearn.model_selection._search` includes utilities to fine-tune the
+ parameters of an estimator.
+ """
+@@ -764,6 +765,15 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
+                 self.best_index_]
+ 
+         if self.refit:
++            start_time = time.time()
++            self.best_estimator_ = clone(base_estimator).set_params(
++                **self.best_params_)
++            if y is not None:
++                self.best_estimator_.fit(X, y, **fit_params)
++            else:
++                self.best_estimator_.fit(X, **fit_params)
++            end_time = time.time()
++            self.refit_time_ = end_time - start_time
+             self.best_estimator_ = clone(base_estimator).set_params(
+                 **self.best_params_)
+             if y is not None:

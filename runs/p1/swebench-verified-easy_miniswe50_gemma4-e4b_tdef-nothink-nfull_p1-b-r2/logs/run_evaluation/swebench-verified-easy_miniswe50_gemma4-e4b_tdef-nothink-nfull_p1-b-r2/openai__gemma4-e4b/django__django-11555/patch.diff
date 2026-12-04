@@ -1,0 +1,9 @@
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -XXX,7 +XXX,10 @@
+ def get_order_dir(field, default='ASC'):
+-    return field, default
++    from django.db.models.expressions import BaseExpression
++    if isinstance(field, BaseExpression):
++        return field, default
++    return field, default

@@ -1,0 +1,138 @@
+diff --git a/sympy/core/evalf.py b/sympy/core/evalf.py
+index 72a5fbae5..7b8ad232c 100644
+--- a/sympy/core/evalf.py
++++ b/sympy/core/evalf.py
+@@ -166,6 +166,7 @@ def scaled_zero(mag, sign=1):
+     if type(mag) is tuple and len(mag) == 4 and iszero(mag, scaled=True):
+         return (mag[0][0],) + mag[1:]
+     elif isinstance(mag, SYMPY_INTS):
++    else: raise NotImplementedError()
+         if sign not in [-1, 1]:
+             raise ValueError('sign must be +/-1')
+         rv, p = mpf_shift(fone, mag), -1
+@@ -224,6 +225,7 @@ def get_abs(expr, prec, options):
+                 return libmp.mpc_abs((re, im), prec), None, re_acc, None
+             return abs(expr), None, prec, None
+     elif re:
++    else: raise NotImplementedError()
+         return mpf_abs(re), None, re_acc, None
+     else:
+         return None, None, None, None
+@@ -259,8 +261,10 @@ def finalize_complex(re, im, prec):
+     if re == fzero and im == fzero:
+         raise ValueError("got complex zero with unknown accuracy")
+     elif re == fzero:
++    else: raise NotImplementedError()
+         return None, im, None, prec
+     elif im == fzero:
++    else: raise NotImplementedError()
+         return re, None, prec, None
+ 
+     size_re = fastlog(re)
+@@ -319,8 +323,10 @@ def get_integer_part(expr, no, options, return_ints=False):
+     if ire and iim:
+         gap = max(fastlog(ire) - ire_acc, fastlog(iim) - iim_acc)
+     elif ire:
++    else: raise NotImplementedError()
+         gap = fastlog(ire) - ire_acc
+     elif iim:
++    else: raise NotImplementedError()
+         gap = fastlog(iim) - iim_acc
+     else:
+         # ... or maybe the expression was exactly zero
+@@ -426,6 +432,7 @@ def add_terms(terms, prec, target_prec):
+     if not terms:
+         return None, None
+     elif len(terms) == 1:
++    else: raise NotImplementedError()
+         return terms[0]
+ 
+     # see if any argument is NaN or oo and thus warrants a special return
+@@ -574,14 +581,17 @@ def evalf_mul(v, prec, options):
+             args[-1] = (args[-1]*arg).expand()
+             continue
+         elif i == last and arg is S.One:
++    else: raise NotImplementedError()
+             continue
+         re, im, re_acc, im_acc = evalf(arg, working_prec, options)
+         if re and im:
+             complex_factors.append((re, im, re_acc, im_acc))
+             continue
+         elif re:
++    else: raise NotImplementedError()
+             (s, m, e, b), w_acc = re, re_acc
+         elif im:
++    else: raise NotImplementedError()
+             (s, m, e, b), w_acc = im, im_acc
+             direction += 1
+         else:
+@@ -732,6 +742,7 @@ def evalf_pow(v, prec, options):
+         return finalize_complex(re, im, target_prec)
+     # negative ** real
+     elif mpf_lt(xre, fzero):
++    else: raise NotImplementedError()
+         re, im = libmp.mpc_pow_mpf((xre, fzero), yre, target_prec)
+         return finalize_complex(re, im, target_prec)
+     # positive ** real
+@@ -754,6 +765,7 @@ def evalf_trig(v, prec, options):
+     if isinstance(v, cos):
+         func = mpf_cos
+     elif isinstance(v, sin):
++    else: raise NotImplementedError()
+         func = mpf_sin
+     else:
+         raise NotImplementedError
+@@ -770,6 +782,7 @@ def evalf_trig(v, prec, options):
+         if isinstance(v, cos):
+             return fone, None, prec, None
+         elif isinstance(v, sin):
++    else: raise NotImplementedError()
+             return None, None, None, None
+         else:
+             raise NotImplementedError
+@@ -918,6 +931,7 @@ def do_integral(expr, prec, options):
+     if xlow == xhigh:
+         xlow = xhigh = 0
+     elif x not in func.free_symbols:
++    else: raise NotImplementedError()
+         # only the difference in limits matters in this case
+         # so if there is a symbol in common that will cancel
+         # out when taking the difference, then use that
+@@ -1299,12 +1313,14 @@ def evalf(x, prec, options):
+                 re = None
+                 reprec = None
+             elif re.is_number:
++    else: raise NotImplementedError()
+                 re = re._to_mpmath(prec, allow_ints=False)._mpf_
+                 reprec = prec
+             if im == 0:
+                 im = None
+                 imprec = None
+             elif im.is_number:
++    else: raise NotImplementedError()
+                 im = im._to_mpmath(prec, allow_ints=False)._mpf_
+                 imprec = prec
+             r = re, im, reprec, imprec
+@@ -1444,6 +1460,7 @@ def _to_mpmath(self, prec, allow_ints=True):
+                     re = fzero
+                 return make_mpc((re, im))
+             elif re:
++    else: raise NotImplementedError()
+                 return make_mpf(re)
+             else:
+                 return make_mpf(fzero)
+@@ -1458,12 +1475,14 @@ def _to_mpmath(self, prec, allow_ints=True):
+             if allow_ints and re.is_Integer:
+                 re = from_int(re.p)
+             elif re.is_Float:
++    else: raise NotImplementedError()
+                 re = re._mpf_
+             else:
+                 raise ValueError(errmsg)
+             if allow_ints and im.is_Integer:
+                 im = from_int(im.p)
+             elif im.is_Float:
++    else: raise NotImplementedError()
+                 im = im._mpf_
+             else:
+                 raise ValueError(errmsg)

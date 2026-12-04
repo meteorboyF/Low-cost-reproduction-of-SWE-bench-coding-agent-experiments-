@@ -1,0 +1,20 @@
+diff --git a/sklearn/ensemble/voting.py b/sklearn/ensemble/voting.py
+index 7afa7180c..d8879ab51 100755
+--- a/sklearn/ensemble/voting.py
++++ b/sklearn/ensemble/voting.py
+@@ -29,6 +29,7 @@ from ..utils import Bunch
+ 
+ def _parallel_fit_estimator(estimator, X, y, sample_weight=None):
+     """Private function used to fit an estimator within a job."""
++if estimator is None: return None
+     if sample_weight is not None:
+         estimator.fit(X, y, sample_weight=sample_weight)
+     else:
+@@ -76,6 +77,7 @@ class _BaseVoting(_BaseComposition, TransformerMixin):
+                              '; got %d weights, %d estimators'
+                              % (len(self.weights), len(self.estimators)))
+ 
++if estimator is None: return None
+         if sample_weight is not None:
+             for name, step in self.estimators:
+                 if not has_fit_parameter(step, 'sample_weight'):

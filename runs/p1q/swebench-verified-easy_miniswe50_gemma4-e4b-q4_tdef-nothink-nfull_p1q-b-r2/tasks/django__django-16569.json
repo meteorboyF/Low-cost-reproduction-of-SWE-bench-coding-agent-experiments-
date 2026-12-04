@@ -1,0 +1,230 @@
+{
+  "instance_id": "django__django-16569",
+  "model_patch": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex 235aaf844c..02d040ee03 100644\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -490,7 +490,7 @@ class BaseFormSet(RenderableFormMixin):\n                     required=False,\n                     widget=self.get_ordering_widget(),\n                 )\n-        if self.can_delete and (self.can_delete_extra or index < initial_form_count):\n+        if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):\n             form.fields[DELETION_FIELD_NAME] = BooleanField(\n                 label=_(\"Delete\"),\n                 required=False,\n",
+  "exit_status": "Submitted",
+  "patch_source": "submission",
+  "empty_patch": false,
+  "edits_test_files": false,
+  "patch_apply_failed": false,
+  "resolved": true,
+  "turns": 7,
+  "attempts": 6,
+  "actions": [
+    "find",
+    "malformed",
+    "sed",
+    "grep",
+    "git",
+    "cat",
+    "echo",
+    "exit:Submitted"
+  ],
+  "malformed": 1,
+  "prompt_tokens": 21148,
+  "completion_tokens": 1964,
+  "solve_seconds": 33.382,
+  "eval_seconds": 15.52,
+  "raw_output": "THOUGHT: The patch looks correct; it only modifies `django/forms/formsets.py` as required. I will now execute the final submission command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nFormsets' add_fields() method fails in some circumstances if the argument index is None.\nDescription\n\t\nFormsets' add_fields() method fails in some circumstances if the argument index is None.\nWhen a FormSet has the attributes self.can_delete == True and self.can_delete_extra == False, calling the add_fields() method on that FormSet fails if the argument index is None. This occurs for example when calling FormSet.empty_form(). The result is that the method raises the exception TypeError: '<' not supported between instances of 'NoneType' and 'int'. \nCode example:\nMyFormSet = forms.formset_factory(\n\tform=MyForm,\n\tcan_delete=True,\n\tcan_delete_extra=False,\n)\nmy_formset = MyFormSet(\n\tinitial=None,\n)\nprint(my_formset.empty_form)\nThe reason this happens is that in in line 493 of [django.forms.formsets](\u200bhttps://github.com/django/django/blob/main/django/forms/formsets.py) index is compared to initial_form_count:\nif self.can_delete and (self.can_delete_extra or index < initial_form_count):\nChecking for index not None should fix the issue:\nif self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):\nHow to Reproduce\nA self-contained example to reproduce this bug is as follows:\n#!/usr/bin/env python3\nimport os\nimport django\nfrom django import forms\nclass MyForm(forms.Form):\n\tmy_field = forms.CharField()\nif __name__ == \"__main__\":\n\tsettings_file = os.path.splitext(os.path.basename(__file__))[0]\n\tdjango.conf.settings.configure(\n\t\tDEBUG=True,\n\t\tMIDDLEWARE_CLASSES=[],\n\t\tROOT_URLCONF=settings_file,\n\t)\n\tdjango.setup()\n\tMyFormSet = forms.formset_factory(\n\t\tform=MyForm,\n\t\tcan_delete=True,\n\t\tcan_delete_extra=False,\n\t)\n\tmy_formset = MyFormSet(\n\t\tinitial=None,\n\t)\n\tprint(my_formset.empty_form)\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\n<IMPORTANT>This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.</IMPORTANT>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like demonstrated within the <format_example> block:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```mswea_bash_command\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```mswea_bash_command\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```mswea_bash_command\nls -la\n```\n\nNow I'll read the file:\n\n```mswea_bash_command\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n\n1. Combine them in one block using && or ||\n```mswea_bash_command\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The goal is to fix a bug in Django's `forms.formsets.FormSet` class related to `add_fields()` when `index` is `None`. The PR description suggests modifying line 493 of `django/forms/formsets.py`. I need to locate this file in the current environment, reproduce the issue if necessary (though the description provides a full reproduction script), and apply the suggested fix: changing `index < initial_form_count` to `(index is not None and index < initial_form_count)` within the condition: `if self.can_delete and (self.can_delete_extra or index < initial_form_count):`.\n\nSince I don't have the full Django source code locally, I must assume I am operating within a Django environment setup where I can navigate to and modify the relevant file, which is likely in a package structure related to Django. Given the context, I will start by listing files to understand the structure. Since the PR references `django/forms/formsets.py`, I'll assume a standard Django project structure or that the relevant files are accessible. I will search for `forms/formsets.py` first.\n\nGiven that this is a fix for Django core, I should look for the file path that corresponds to Django's source code in the current working directory.\n\nLet's start by listing files to see where Django source code might reside.\nTHOUGHT: The primary task is to modify `django/forms/formsets.py` to fix a `TypeError` when `index` is `None` inside `FormSet.add_fields()`. I need to locate this file and apply the suggested code change: replacing `index < initial_form_count` with `(index is not None and index < initial_form_count)` within the relevant `if` condition. I will start by listing files to try and locate the `django/forms/formsets.py` file.\n\n```mswea_bash_command\nfind . -name \"formsets.py\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./django/forms/formsets.py\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 3.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 3 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have located the file `django/forms/formsets.py`. Now I need to examine its contents, specifically around line 493, to apply the fix. The suggested change is to modify the condition: `if self.can_delete and (self.can_delete_extra or index < initial_form_count):` to include `index is not None` check before comparing `index` with `initial_form_count`. I will use `grep` or `sed` to modify the file content precisely. I will use `sed` to perform the replacement on line 493 (or near where the logic resides).\n\nThe change is:\nOld: `if self.can_delete and (self.can_delete_extra or index < initial_form_count):`\nNew: `if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):`\n\nI will use `sed` to replace the logic within the file. Since I don't know the exact line context other than the function/logic, I'll attempt a direct substitution based on the description.\n\n```mswea_bash_command\nsed -i 's/if self.can_delete and (self.can_delete_extra or index < initial_form_count):/if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):/' django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The code modification has been executed using `sed`. Now I need to verify that the change was applied correctly, especially since I used a broad substitution. I will read the surrounding lines of the function where the change was intended to occur to confirm the fix is present in `django/forms/formsets.py`.\n\nI will read the content around where line 493 would be, assuming the logic is in `add_fields`.\n\n```mswea_bash_command\ngrep -C 5 \"if self.can_delete\" django/forms/formsets.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n            for i, form in enumerate(self.forms):\n                # if this is an extra form and hasn't changed, don't consider it\n                if i >= self.initial_form_count() and not form.has_changed():\n                    continue\n                # don't add data marked for deletion to self.ordered_data\n                if self.can_delete and self._should_delete_form(form):\n                    continue\n                self._ordering.append((i, form.cleaned_data[ORDERING_FIELD_NAME]))\n            # After we're done populating self._ordering, sort it.\n            # A sort function to order things numerically ascending, but\n            # None should be sorted below anything else. Allowing None as\n--\n            if not form.has_changed() and i >= self.initial_form_count():\n                empty_forms_count += 1\n            # Accessing errors calls full_clean() if necessary.\n            # _should_delete_form() requires cleaned_data.\n            form_errors = form.errors\n            if self.can_delete and self._should_delete_form(form):\n                continue\n            self._errors.append(form_errors)\n        try:\n            if (\n                self.validate_max\n--\n                form.fields[ORDERING_FIELD_NAME] = IntegerField(\n                    label=_(\"Order\"),\n                    required=False,\n                    widget=self.get_ordering_widget(),\n                )\n        if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):\n            form.fields[DELETION_FIELD_NAME] = BooleanField(\n                label=_(\"Delete\"),\n                required=False,\n                widget=self.get_deletion_widget(),\n            )\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output confirms that the line has been modified correctly in `django/forms/formsets.py`. The line now reads: `if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):`. This should resolve the `TypeError` when `index` is `None` in the specified condition.\n\nSince the fix is verified, I will now proceed to generate the git patch for submission.\n\n```mswea_bash_command\ngit diff -- django/forms/formsets.py > patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch file `patch.txt` has been created containing the necessary changes. Now I will inspect its contents to ensure it only contains the intended modification and then submit the final output as required by the instructions.\n\n```mswea_bash_command\ncat patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndiff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex 235aaf844c..02d040ee03 100644\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -490,7 +490,7 @@ class BaseFormSet(RenderableFormMixin):\n                     required=False,\n                     widget=self.get_ordering_widget(),\n                 )\n-        if self.can_delete and (self.can_delete_extra or index < initial_form_count):\n+        if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):\n             form.fields[DELETION_FIELD_NAME] = BooleanField(\n                 label=_(\"Delete\"),\n                 required=False,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch looks correct; it only modifies `django/forms/formsets.py` as required. I will now execute the final submission command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```"
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/django/forms/formsets.py b/django/forms/formsets.py\nindex 235aaf844c..02d040ee03 100644\n--- a/django/forms/formsets.py\n+++ b/django/forms/formsets.py\n@@ -490,7 +490,7 @@ class BaseFormSet(RenderableFormMixin):\n                     required=False,\n                     widget=self.get_ordering_widget(),\n                 )\n-        if self.can_delete and (self.can_delete_extra or index < initial_form_count):\n+        if self.can_delete and (self.can_delete_extra or (index is not None and index < initial_form_count)):\n             form.fields[DELETION_FIELD_NAME] = BooleanField(\n                 label=_(\"Delete\"),\n                 required=False,\n"
+    }
+  ],
+  "eval": {
+    "instance_id": "django__django-16569",
+    "status": "resolved",
+    "resolved": true,
+    "patch_successfully_applied": true,
+    "tests_status": {
+      "FAIL_TO_PASS": {
+        "success": [
+          "test_disable_delete_extra_formset_forms (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_disable_delete_extra_formset_forms)",
+          "test_disable_delete_extra_formset_forms (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_disable_delete_extra_formset_forms)"
+        ],
+        "failure": []
+      },
+      "PASS_TO_PASS": {
+        "success": [
+          "all_valid() validates all forms, even when some are invalid.",
+          "test_valid (forms_tests.tests.test_formsets.AllValidTests.test_valid)",
+          "is_multipart() works with an empty formset.",
+          "An empty formset still calls clean()",
+          "Media is available on empty formset.",
+          "test_as_div (forms_tests.tests.test_formsets.FormsetAsTagTests.test_as_div)",
+          "test_as_p (forms_tests.tests.test_formsets.FormsetAsTagTests.test_as_p)",
+          "test_as_table (forms_tests.tests.test_formsets.FormsetAsTagTests.test_as_table)",
+          "test_as_ul (forms_tests.tests.test_formsets.FormsetAsTagTests.test_as_ul)",
+          "test_as_div (forms_tests.tests.test_formsets.Jinja2FormsetAsTagTests.test_as_div)",
+          "test_as_p (forms_tests.tests.test_formsets.Jinja2FormsetAsTagTests.test_as_p)",
+          "test_as_table (forms_tests.tests.test_formsets.Jinja2FormsetAsTagTests.test_as_table)",
+          "test_as_ul (forms_tests.tests.test_formsets.Jinja2FormsetAsTagTests.test_as_ul)",
+          "test_customize_management_form_error (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_customize_management_form_error)",
+          "test_empty_forms_are_unbound (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_empty_forms_are_unbound)",
+          "test_form_errors_are_caught_by_formset (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_form_errors_are_caught_by_formset)",
+          "test_management_form_invalid_data (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_management_form_invalid_data)",
+          "test_no_data_error (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_no_data_error)",
+          "test_with_management_data_attrs_work_fine (forms_tests.tests.test_formsets.TestIsBoundBehavior.test_with_management_data_attrs_work_fine)",
+          "test_absolute_max (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_absolute_max)",
+          "test_absolute_max_invalid (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_absolute_max_invalid)",
+          "test_absolute_max_with_max_num (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_absolute_max_with_max_num)",
+          "A FormSet constructor takes the same arguments as Form. Create a",
+          "A form that's displayed as blank may be submitted as blank.",
+          "test_can_delete_extra_formset_forms (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_can_delete_extra_formset_forms)",
+          "FormSets have a clean() hook for doing extra validation that isn't tied",
+          "A custom renderer passed to a formset_factory() is passed to all forms",
+          "test_default_absolute_max (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_default_absolute_max)",
+          "Deleting prefilled data is an error. Removing data from form fields",
+          "More than 1 empty form can be displayed using formset_factory's",
+          "Ordering fields are allowed to be left blank. If they are left blank,",
+          "test_empty_permitted_ignored_empty_form (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_empty_permitted_ignored_empty_form)",
+          "test_form_kwargs_empty_form (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_form_kwargs_empty_form)",
+          "Custom kwargs set on the formset instance are passed to the",
+          "Form kwargs can be passed dynamically in a formset.",
+          "Formsets call is_valid() on each form.",
+          "Formset's forms use the formset's error_class.",
+          "FormSet.has_changed() is True if any data is passed to its forms, even",
+          "A FormSet can be prefilled with existing data by providing a list of",
+          "Formset instances are iterable.",
+          "A formsets without any forms evaluates as True.",
+          "Formset works with SplitDateTimeField(initial=datetime.datetime.now).",
+          "A valid formset should have 0 total errors.",
+          "test_formset_total_error_count_with_non_form_errors (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_total_error_count_with_non_form_errors)",
+          "If validate_max is set and max_num is less than TOTAL_FORMS in the",
+          "test_formset_validate_max_flag_custom_error (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_validate_max_flag_custom_error)",
+          "test_formset_validate_min_excludes_empty_forms (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_validate_min_excludes_empty_forms)",
+          "If validate_min is set and min_num is more than TOTAL_FORMS in the",
+          "test_formset_validate_min_flag_custom_formatted_error (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_validate_min_flag_custom_formatted_error)",
+          "min_num validation doesn't consider unchanged forms with initial data",
+          "test_formset_validation (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_validation)",
+          "A formset's ManagementForm is validated once per FormSet.is_valid()",
+          "formset_factory's can_delete argument adds a boolean \"delete\" field to",
+          "test_formset_with_deletion_custom_widget (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formset_with_deletion_custom_widget)",
+          "deleted_forms works on a valid formset even if a deleted form would",
+          "If a form is filled with something and can_delete is also checked, that",
+          "FormSets with ordering + deletion.",
+          "formset_factory's can_order argument adds an integer field to each",
+          "test_formsets_with_ordering_custom_widget (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_formsets_with_ordering_custom_widget)",
+          "A formset has a hard limit on the number of forms instantiated.",
+          "test_html_safe (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_html_safe)",
+          "Can increase the built-in forms limit via a higher max_num.",
+          "Can get ordered_forms from a valid formset even if a deleted form",
+          "test_limited_max_forms_two (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_limited_max_forms_two)",
+          "max_num has no effect when extra is less than max_num.",
+          "Limiting the maximum number of forms with max_num.",
+          "The management form class has field names matching the constants.",
+          "The management form has the correct prefix.",
+          "test_max_num_with_initial_data (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_max_num_with_initial_data)",
+          "If max_num is 0 then no form is rendered at all, regardless of extra,",
+          "test_max_num_zero_with_initial (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_max_num_zero_with_initial)",
+          "More than 1 empty form can also be displayed using formset_factory's",
+          "More than 1 empty form can be displayed using min_num.",
+          "The extra argument works when the formset is pre-filled with initial",
+          "One form from initial and extra=3 with max_num=2 results in the one",
+          "More initial forms than max_num results in all initial forms being",
+          "test_non_form_errors (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_non_form_errors)",
+          "If non_form_errors() is called without calling is_valid() first,",
+          "Ordering works with blank fieldsets.",
+          "test_repr (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_repr)",
+          "test_repr_do_not_trigger_validation (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_repr_do_not_trigger_validation)",
+          "If at least one field is filled out on a blank form, it will be",
+          "A partially completed form is invalid.",
+          "Just one form may be completed.",
+          "test_template_name_can_be_overridden (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_template_name_can_be_overridden)",
+          "test_template_name_uses_renderer_value (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_template_name_uses_renderer_value)",
+          "test_validate_max_ignores_forms_marked_for_deletion (forms_tests.tests.test_formsets.FormsFormsetTestCase.test_validate_max_ignores_forms_marked_for_deletion)",
+          "test_absolute_max (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_absolute_max)",
+          "test_absolute_max_invalid (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_absolute_max_invalid)",
+          "test_absolute_max_with_max_num (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_absolute_max_with_max_num)",
+          "test_can_delete_extra_formset_forms (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_can_delete_extra_formset_forms)",
+          "test_default_absolute_max (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_default_absolute_max)",
+          "test_empty_permitted_ignored_empty_form (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_empty_permitted_ignored_empty_form)",
+          "test_form_kwargs_empty_form (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_form_kwargs_empty_form)",
+          "test_formset_total_error_count_with_non_form_errors (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_total_error_count_with_non_form_errors)",
+          "test_formset_validate_max_flag_custom_error (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_validate_max_flag_custom_error)",
+          "test_formset_validate_min_excludes_empty_forms (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_validate_min_excludes_empty_forms)",
+          "test_formset_validate_min_flag_custom_formatted_error (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_validate_min_flag_custom_formatted_error)",
+          "test_formset_validation (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_validation)",
+          "test_formset_with_deletion_custom_widget (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formset_with_deletion_custom_widget)",
+          "test_formsets_with_ordering_custom_widget (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_formsets_with_ordering_custom_widget)",
+          "test_html_safe (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_html_safe)",
+          "test_limited_max_forms_two (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_limited_max_forms_two)",
+          "test_max_num_with_initial_data (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_max_num_with_initial_data)",
+          "test_max_num_zero_with_initial (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_max_num_zero_with_initial)",
+          "test_non_form_errors (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_non_form_errors)",
+          "test_repr (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_repr)",
+          "test_repr_do_not_trigger_validation (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_repr_do_not_trigger_validation)",
+          "test_template_name_can_be_overridden (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_template_name_can_be_overridden)",
+          "test_template_name_uses_renderer_value (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_template_name_uses_renderer_value)",
+          "test_validate_max_ignores_forms_marked_for_deletion (forms_tests.tests.test_formsets.Jinja2FormsFormsetTestCase.test_validate_max_ignores_forms_marked_for_deletion)"
+        ],
+        "failure": []
+      },
+      "FAIL_TO_FAIL": {
+        "success": [],
+        "failure": []
+      },
+      "PASS_TO_FAIL": {
+        "success": [],
+        "failure": []
+      }
+    },
+    "eval_seconds": 15.52
+  }
+}

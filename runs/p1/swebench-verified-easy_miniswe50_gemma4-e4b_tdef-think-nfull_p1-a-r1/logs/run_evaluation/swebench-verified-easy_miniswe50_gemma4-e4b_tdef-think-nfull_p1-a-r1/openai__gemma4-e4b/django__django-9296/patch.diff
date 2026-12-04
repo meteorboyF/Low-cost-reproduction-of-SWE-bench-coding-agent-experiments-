@@ -1,0 +1,14 @@
+diff --git a/django/core/paginator.py b/django/core/paginator.py
+index 1f92da5d4f..6eb423b46e 100644
+--- a/django/core/paginator.py
++++ b/django/core/paginator.py
+@@ -34,6 +34,9 @@ class Paginator:
+         self.orphans = int(orphans)
+         self.allow_empty_first_page = allow_empty_first_page
+ 
++def __iter__(self):
++    for page_num in range(1, self.num_pages + 1):
++        yield self.page(page_num)
+     def validate_number(self, number):
+         """Validate the given 1-based page number."""
+         try:

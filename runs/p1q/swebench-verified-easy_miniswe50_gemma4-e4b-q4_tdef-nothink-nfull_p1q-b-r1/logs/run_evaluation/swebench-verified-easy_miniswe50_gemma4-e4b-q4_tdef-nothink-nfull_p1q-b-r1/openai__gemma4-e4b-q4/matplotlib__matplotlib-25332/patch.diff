@@ -1,0 +1,18 @@
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index b4c38368bf..6b271474f2 100755
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -1474,8 +1474,11 @@ default: %(va)s
+ 
+         matplotlib.figure.Figure.align_ylabels
+         """
+-        self.align_xlabels(axs=axs)
+-        self.align_ylabels(axs=axs)
++        if self.get_layout_engine():
++            self.get_layout_engine().align_labels(axs=axs)
++        else:
++            self.align_xlabels(axs=axs)
++            self.align_ylabels(axs=axs)
+ 
+     def add_gridspec(self, nrows=1, ncols=1, **kwargs):
+         """

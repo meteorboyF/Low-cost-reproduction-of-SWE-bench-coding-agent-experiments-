@@ -1,0 +1,20 @@
+diff --git a/django/contrib/admin/views/main.py b/django/contrib/admin/views/main.py
+index ace4b34ce5..3238c469de 100644
+--- a/django/contrib/admin/views/main.py
++++ b/django/contrib/admin/views/main.py
+@@ -31,6 +31,7 @@ from django.urls import reverse
+ from django.utils.http import urlencode
+ from django.utils.timezone import make_aware
+ from django.utils.translation import gettext
++from django.db import transaction
+ 
+ # Changelist settings
+ ALL_VAR = "all"
+@@ -71,6 +72,7 @@ class ChangeList:
+         sortable_by,
+         search_help_text,
+     ):
++with transaction.atomic():
+         self.model = model
+         self.opts = model._meta
+         self.lookup_opts = self.opts

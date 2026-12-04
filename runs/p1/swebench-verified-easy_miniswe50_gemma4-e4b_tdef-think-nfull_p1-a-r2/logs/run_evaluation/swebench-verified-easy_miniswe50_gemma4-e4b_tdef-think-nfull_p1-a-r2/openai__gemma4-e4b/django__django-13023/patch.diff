@@ -1,0 +1,228 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0fd69059ee..8191f3a6bb 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -579,6 +579,15 @@ class Field(RegisterLookupMixin):
+         return None
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         """
+         Convert the input value into the expected Python data type, raising
+         django.core.exceptions.ValidationError if the data can't be converted.
+@@ -945,6 +954,15 @@ class BooleanField(Field):
+         return "BooleanField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if self.null and value in self.empty_values:
+             return None
+         if value in (True, False):
+@@ -1022,6 +1040,15 @@ class CharField(Field):
+         return "CharField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if isinstance(value, str) or value is None:
+             return value
+         return str(value)
+@@ -1163,6 +1190,15 @@ class DateField(DateTimeCheckMixin, Field):
+         return "DateField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         if isinstance(value, datetime.datetime):
+@@ -1295,6 +1331,15 @@ class DateTimeField(DateField):
+         return "DateTimeField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         if isinstance(value, datetime.datetime):
+@@ -1495,6 +1540,15 @@ class DecimalField(Field):
+         return "DecimalField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         if isinstance(value, float):
+@@ -1542,6 +1596,15 @@ class DurationField(Field):
+         return "DurationField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         if isinstance(value, datetime.timedelta):
+@@ -1694,6 +1757,15 @@ class FloatField(Field):
+         return "FloatField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         try:
+@@ -1781,6 +1853,15 @@ class IntegerField(Field):
+         return "IntegerField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return value
+         try:
+@@ -1892,6 +1973,15 @@ class GenericIPAddressField(Field):
+         return "GenericIPAddressField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return None
+         if not isinstance(value, str):
+@@ -2058,6 +2148,15 @@ class TextField(Field):
+         return "TextField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if isinstance(value, str) or value is None:
+             return value
+         return str(value)
+@@ -2153,6 +2252,15 @@ class TimeField(DateTimeCheckMixin, Field):
+         return "TimeField"
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is None:
+             return None
+         if isinstance(value, datetime.time):
+@@ -2290,6 +2398,15 @@ class BinaryField(Field):
+         return b64encode(self.value_from_object(obj)).decode('ascii')
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         # If it's a string, it should be base64-encoded data
+         if isinstance(value, str):
+             return memoryview(b64decode(value.encode('ascii')))
+@@ -2330,6 +2447,15 @@ class UUIDField(Field):
+         return value.hex
+ 
+     def to_python(self, value):
++        if value is None: return value
++        try:
++            return decimal.Decimal(value)
++        except (decimal.InvalidOperation, TypeError, ValueError) as e:
++            raise exceptions.ValidationError(
++                self.error_messages["invalid"],
++                code="invalid",
++                params={"value": value},
++            ) from e
+         if value is not None and not isinstance(value, uuid.UUID):
+             input_form = 'int' if isinstance(value, int) else 'hex'
+             try:

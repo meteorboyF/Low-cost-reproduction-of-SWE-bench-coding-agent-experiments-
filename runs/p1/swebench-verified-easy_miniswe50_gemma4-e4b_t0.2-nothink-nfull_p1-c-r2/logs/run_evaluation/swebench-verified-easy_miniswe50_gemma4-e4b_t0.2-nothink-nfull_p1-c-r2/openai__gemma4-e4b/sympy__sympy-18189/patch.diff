@@ -1,0 +1,39 @@
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35dab..b8b59ec349 100755
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -27,6 +27,7 @@
+ from sympy.solvers.solveset import solveset_real
+ from sympy.utilities import default_sort_key, numbered_symbols
+ from sympy.utilities.misc import filldedent
++from itertools import permutations
+ 
+ 
+ 
+@@ -348,7 +349,20 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+                 final_soln.add(sol)
+         else:
+                 final_soln.add(sol)
+-    return final_soln
++    if permute and syms is not None:
++        all_perms = set()
++        for sol in final_soln:
++            # Reorder solution tuple according to syms order
++            permuted_sol = tuple(sol[syms.index(s)] for s in syms)
++            # Generate all permutations of this reordered solution
++            for p in permutations(permuted_sol):
++                all_perms.add(p)
++        return all_perms
++    elif permute:
++        # If syms is None, use alphabetical order (default behavior)
++        return final_soln
++    else:
++        return final_soln
+ 
+ 
+ def merge_solution(var, var_t, solution):
+@@ -3340,3 +3354,4 @@ def _can_do_sum_of_squares(n, k):
+     # every number can be written as a sum of 4 squares; for k > 4 partitions
+     # can be 0
+     return True
++from itertools import permutations

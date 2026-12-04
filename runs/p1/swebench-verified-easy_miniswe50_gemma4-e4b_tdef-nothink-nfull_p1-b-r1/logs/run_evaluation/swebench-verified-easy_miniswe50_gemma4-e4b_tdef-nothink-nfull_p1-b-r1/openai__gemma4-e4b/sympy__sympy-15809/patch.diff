@@ -1,0 +1,16 @@
+diff --git a/sympy/functions/elementary/miscellaneous.py b/sympy/functions/elementary/miscellaneous.py
+index 5f9fe73c5..01930ce21 100644
+--- a/sympy/functions/elementary/miscellaneous.py
++++ b/sympy/functions/elementary/miscellaneous.py
+@@ -341,6 +341,11 @@ class MinMaxBase(Expr, LatticeOp):
+     def __new__(cls, *args, **assumptions):
+         if not args:
+             raise ValueError("The Max/Min functions must have arguments.")
++if not self.args:
++    if cls == Min:
++        return -oo
++    else:
++        return oo
+ 
+         args = (sympify(arg) for arg in args)
+ 

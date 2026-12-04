@@ -1,0 +1,12 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 822968ef56..5dce2b38d5 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -1245,6 +1245,7 @@ class ExpressionWrapper(SQLiteNumericMixin, Expression):
+ class When(Expression):
+     template = "WHEN %(condition)s THEN %(result)s"
+     # This isn't a complete conditional expression, must be used in Case().
++    # Handle sentinel ~Q(pk__in=[]) which evaluates to True for all rows    if isinstance(condition, Q) and condition.clauses == []: condition = Value(True)
+     conditional = False
+ 
+     def __init__(self, condition=None, then=None, **lookups):

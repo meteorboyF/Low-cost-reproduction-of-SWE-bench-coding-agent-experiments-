@@ -1,0 +1,19 @@
+diff --git a/sphinx/util/requests.py b/sphinx/util/requests.py
+index b3fc8bc35..948172162 100644
+--- a/sphinx/util/requests.py
++++ b/sphinx/util/requests.py
+@@ -108,7 +108,7 @@ def get(url: str, **kwargs: Any) -> requests.Response:
+         headers.setdefault('User-Agent', useragent_header[0][1])
+ 
+     with ignore_insecure_warning(**kwargs):
+-        return requests.get(url, **kwargs)
++        response = requests.get(url, **kwargs); response.raise_for_status(); return response
+ 
+ 
+ def head(url: str, **kwargs: Any) -> requests.Response:
+@@ -124,4 +124,4 @@ def head(url: str, **kwargs: Any) -> requests.Response:
+         headers.setdefault('User-Agent', useragent_header[0][1])
+ 
+     with ignore_insecure_warning(**kwargs):
+-        return requests.head(url, **kwargs)
++        response = requests.head(url, **kwargs); response.raise_for_status(); return response

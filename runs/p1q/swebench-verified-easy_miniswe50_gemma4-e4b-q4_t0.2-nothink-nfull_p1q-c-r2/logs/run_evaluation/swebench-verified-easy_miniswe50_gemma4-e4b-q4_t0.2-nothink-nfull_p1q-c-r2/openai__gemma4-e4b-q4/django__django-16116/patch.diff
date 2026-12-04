@@ -1,0 +1,24 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..c975b4a419 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -348,6 +348,9 @@ class Command(BaseCommand):
+                     if self.scriptable:
+                         self.stdout.write(migration_string)
+                 if not self.dry_run:
++t		if check_changes and not self.dry_run:
++				self.log("Migration check passed. No migrations were written.") 
++				return
+                     # Write the migrations file to the disk.
+                     migrations_directory = os.path.dirname(writer.path)
+                     if not directory_created.get(app_label):
+@@ -491,6 +494,9 @@ class Command(BaseCommand):
+                 writer = MigrationWriter(new_migration, self.include_header)
+ 
+                 if not self.dry_run:
++t		if check_changes and not self.dry_run:
++				self.log("Migration check passed. No migrations were written.") 
++				return
+                     # Write the merge migrations file to the disk
+                     with open(writer.path, "w", encoding="utf-8") as fh:
+                         fh.write(writer.as_string())

@@ -1,0 +1,13 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 3ce711f3f1..d7e251c283 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1737,7 +1737,7 @@ class Model(metaclass=ModelBase):
+             for f in chain(opts.fields, opts.related_objects)
+         ))
+ 
+-        invalid_fields.extend(fields - valid_fields)
++        invalid_fields.extend([f for f in fields - valid_fields if not f.endswith("__pk")])
+ 
+         for invalid_field in invalid_fields:
+             errors.append(

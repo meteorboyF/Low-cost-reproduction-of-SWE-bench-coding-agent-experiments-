@@ -1,0 +1,14 @@
+diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py
+index e80e49e53b..6c2c9dc09a 100644
+--- a/lib/matplotlib/axis.py
++++ b/lib/matplotlib/axis.py
+@@ -1609,6 +1609,9 @@ class Axis(martist.Artist):
+         return self.converter is not None or self.units is not None
+ 
+     def convert_units(self, x):
++        # Handle empty input to prevent errors/warnings        if hasattr(x, "__len__") and len(x) == 0:
++            return x
++        
+         # If x is natively supported by Matplotlib, doesn't need converting
+         if munits._is_natively_supported(x):
+             return x

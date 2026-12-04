@@ -1,0 +1,22 @@
+diff --git a/django/db/backends/postgresql/client.py b/django/db/backends/postgresql/client.py
+index cf4df76882..f45c05f3f1 100644
+--- a/django/db/backends/postgresql/client.py
++++ b/django/db/backends/postgresql/client.py
+@@ -27,7 +27,16 @@ class DatabaseClient(BaseDatabaseClient):
+         args += [dbname]
+ 
+         sigint_handler = signal.getsignal(signal.SIGINT)
+-        subprocess_env = os.environ.copy()
++        subprocess_env = os.environ.copy();
++        # Add SSL environment variables
++        if conn_params.get('sslmode'):
++            subprocess_env['PGSSLMODE'] = conn_params['sslmode']
++        if conn_params.get('sslrootcert'):
++            subprocess_env['PGSSLROOTCERT'] = conn_params['sslrootcert']
++        if conn_params.get('sslcert'):
++            subprocess_env['PGSSLCERT'] = conn_params['sslcert']
++        if conn_params.get('sslkey'):
++            subprocess_env['PGSSLKEY'] = conn_params['sslkey']
+         if passwd:
+             subprocess_env['PGPASSWORD'] = str(passwd)
+         try:

@@ -1,0 +1,11 @@
+diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py
+index a3f031073..744bb8cc0 100644
+--- a/sympy/printing/pycode.py
++++ b/sympy/printing/pycode.py
+@@ -745,3 +745,6 @@ def _print_Function(self, expr):
+         mod = expr.func.__module__ or ''
+         return '%s(%s)' % (self._module_format(mod + ('.' if mod else '') + expr.func.__name__),
+                            ', '.join(map(lambda arg: self._print(arg), expr.args)))
++def _print_Indexed(self, expr):
++    base, *index = expr.args
++    return "{}\[{}"\.format(str(base), ", ".join([self._print(ind) for ind in index]))

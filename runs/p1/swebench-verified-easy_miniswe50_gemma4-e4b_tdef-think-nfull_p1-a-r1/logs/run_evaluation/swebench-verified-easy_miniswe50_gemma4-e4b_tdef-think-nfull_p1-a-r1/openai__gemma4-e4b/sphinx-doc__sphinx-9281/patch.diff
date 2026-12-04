@@ -1,0 +1,13 @@
+diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py
+index f541ec0a9..92feab675 100644
+--- a/sphinx/pycode/ast.py
++++ b/sphinx/pycode/ast.py
+@@ -146,6 +146,8 @@ class _UnparseVisitor(ast.NodeVisitor):
+         return ", ".join(args)
+ 
+     def visit_Attribute(self, node: ast.Attribute) -> str:
++        if self.code and sys.version_info > (3, 8):
++            return ast.get_source_segment(self.code, node)  # type: ignore
+         return "%s.%s" % (self.visit(node.value), node.attr)
+ 
+     def visit_BinOp(self, node: ast.BinOp) -> str:

@@ -1,0 +1,23 @@
+--- astropy/nddata/mixins/ndarithmetic.py
++++ astropy/nddata/mixins/ndarithmetic.py
+@@ -XX,7 +XX,17 @@
+     @sharedmethod
+     def multiply(self, operand, operand2=None, **kwargs):
+-        np.multiply, operand, operand2, **kwargs
++        if handle_mask == np.bitwise_or:
++            mask1 = self.mask if self.mask is not None else None
++            mask2 = operand.mask if operand.mask is not None else None
++            if mask1 is None and mask2 is not None:
++                result_mask = mask2
++            elif mask1 is not None and mask2 is None:
++                result_mask = mask1
++            elif mask1 is None and mask2 is None:
++                result_mask = None
++            else:
++                result_mask = np.bitwise_or(mask1, mask2)
++            kwargs['mask'] = result_mask
++        np.multiply, operand, operand2, **kwargs
+     )
+ 
+     @sharedmethod
+

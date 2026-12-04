@@ -1,0 +1,54 @@
+diff --git a/src/_pytest/capture.py b/src/_pytest/capture.py
+index 3f9c60fb9..224d6bbe5 100644
+--- a/src/_pytest/capture.py
++++ b/src/_pytest/capture.py
+@@ -780,8 +780,18 @@ class CaptureFixture:
+     def close(self) -> None:
+         if self._capture is not None:
+             out, err = self._capture.pop_outerr_to_orig()
+-            self._captured_out += out
+-            self._captured_err += err
++            self._captured_out += out.replace("
++", "
+").replace("
++", "
+").replace("
++", "
+").replace("
++", "
++")
++            self._captured_err += err.replace("
++", "
+").replace("
++", "
+").replace("
++", "
+").replace("
++", "
++")
+             self._capture.stop_capturing()
+             self._capture = None
+ 
+@@ -793,8 +803,16 @@ class CaptureFixture:
+         captured_out, captured_err = self._captured_out, self._captured_err
+         if self._capture is not None:
+             out, err = self._capture.readouterr()
+-            captured_out += out
+-            captured_err += err
++            captured_out += out.replace("
++", "
+").replace("
++", "
+").replace("
++", "
++")
++            captured_err += err.replace("
++", "
+").replace("
++", "
+").replace("
++", "
++")
+         self._captured_out = self.captureclass.EMPTY_BUFFER
+         self._captured_err = self.captureclass.EMPTY_BUFFER
+         return CaptureResult(captured_out, captured_err)

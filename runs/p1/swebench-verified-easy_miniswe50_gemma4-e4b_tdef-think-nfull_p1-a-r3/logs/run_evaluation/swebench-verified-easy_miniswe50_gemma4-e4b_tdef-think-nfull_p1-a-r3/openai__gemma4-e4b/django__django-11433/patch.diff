@@ -1,0 +1,37 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index a977256525..a079409a38 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -160,7 +160,7 @@ class Field:
+         a bit differently.
+         """
+         if self.disabled:
+-            return initial
++            return data if data is not None else initial
+         return data
+ 
+     def widget_attrs(self, widget):
+@@ -188,7 +188,7 @@ class Field:
+         # is None, replace it with ''.
+         initial_value = initial if initial is not None else ''
+         data_value = data if data is not None else ''
+-        return initial_value != data_value
++        return data if data is not None else initial_value != data_value
+ 
+     def get_bound_field(self, form, field_name):
+         """
+@@ -581,12 +581,12 @@ class FileField(Field):
+             # caught by the required check).
+             data = None
+         if not data and initial:
+-            return initial
++            return data if data is not None else initial
+         return super().clean(data)
+ 
+     def bound_data(self, data, initial):
+         if data in (None, FILE_INPUT_CONTRADICTION):
+-            return initial
++            return data if data is not None else initial
+         return data
+ 
+     def has_changed(self, initial, data):

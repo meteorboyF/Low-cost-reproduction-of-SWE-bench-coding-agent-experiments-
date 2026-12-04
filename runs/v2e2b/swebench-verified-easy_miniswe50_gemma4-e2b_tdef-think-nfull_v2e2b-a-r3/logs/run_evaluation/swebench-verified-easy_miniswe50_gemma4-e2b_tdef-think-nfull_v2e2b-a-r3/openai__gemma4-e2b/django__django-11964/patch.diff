@@ -1,0 +1,16 @@
+diff --git a/tests/queries/models.py b/tests/queries/models.py
+index e9eec5718d..2a931381ac 100755
+--- a/tests/queries/models.py
++++ b/tests/queries/models.py
+@@ -590,7 +590,10 @@ class Page(models.Model):
+ 
+ class MyObject(models.Model):
+     parent = models.ForeignKey('self', models.SET_NULL, null=True, blank=True, related_name='children')
+-    data = models.CharField(max_length=100)
++my_str_value = models.CharField(max_length=10, choices=MyChoice.choices)
++    @property
++    def my_str_value(self):
++        return self.my_str_value.value
+     created_at = models.DateTimeField(auto_now_add=True)
+ 
+ # Models for #17600 regressions

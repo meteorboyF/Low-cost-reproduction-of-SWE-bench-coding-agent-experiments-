@@ -1,0 +1,22 @@
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index ff6abdb958..37bd9e89d2 100755
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -51,7 +51,7 @@ from . import legend_handler
+ 
+ 
+ class DraggableLegend(DraggableOffsetBox):
+-    def __init__(self, legend, use_blit=False, update="loc"):
++def __init__(self, legend, use_blit=False, update="loc", skip_canvas_binding=False):
+         """
+         Wrapper around a `.Legend` to support mouse dragging.
+ 
+@@ -71,7 +71,7 @@ class DraggableLegend(DraggableOffsetBox):
+         _api.check_in_list(["loc", "bbox"], update=update)
+         self._update = update
+ 
+-        super().__init__(legend, legend._legend_box, use_blit=use_blit)
++        if not skip_canvas_binding: super().__init__(legend, legend._legend_box, use_blit=use_blit) else: pass
+ 
+     def finalize_offset(self):
+         if self._update == "loc":

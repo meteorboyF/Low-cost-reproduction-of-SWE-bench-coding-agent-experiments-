@@ -1,0 +1,10 @@
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -234,7 +234,7 @@
+         if db_field.name == 'myfield':
+             kwargs['empty_label'] = "I WANT TO SET MY OWN EMPTY LABEL"
+-        return super().formfield_for_foreignkey(db_field, *args, **kwargs)
++        return super().formfield_for_foreignkey(db_field, *args, **kwargs)
++
+-        kwargs['empty_label'] = _('None') if db_field.blank else None
++        kwargs['empty_label'] = (kwargs.get('empty_label') or _('None')) if db_field.blank else None

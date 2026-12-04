@@ -1,0 +1,19 @@
+diff --git a/sympy/combinatorics/permutations.py b/sympy/combinatorics/permutations.py
+index 136ed5a47..885b2fc61 100755
+--- a/sympy/combinatorics/permutations.py
++++ b/sympy/combinatorics/permutations.py
+@@ -870,7 +870,13 @@ def __new__(cls, *args, **kwargs):
+                 return _af_new(a.list(size))
+             if not is_sequence(a):  # b
+                 return _af_new(list(range(a + 1)))
+-            if has_variety(is_sequence(ai) for ai in a):
++                    if all(is_sequence(c) for c in a):
++            p = Permutation()
++            for cycle in a:
++                p = p.rmul(Permutation(cycle))
++            return p
++        else:
++            raise ValueError("Permutation argument must be a list of ints, a list of lists, Permutation or Cycle.")
+                 ok = False
+         else:
+             ok = False

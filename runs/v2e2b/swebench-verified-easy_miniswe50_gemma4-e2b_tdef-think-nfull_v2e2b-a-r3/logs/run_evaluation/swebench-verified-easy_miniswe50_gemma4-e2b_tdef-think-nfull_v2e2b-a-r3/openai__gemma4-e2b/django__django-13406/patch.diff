@@ -1,0 +1,32 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index b48d0df9c0..3c1da2b2e5 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -259,7 +259,12 @@ class QuerySet:
+             )
+         self.__dict__.update(state)
+ 
+-    def __repr__(self):
++    def __repr__(self, *args, **kwargs): 
++        if hasattr(self, "query_data") and self.query_data is not None: 
++            return f"<PickledQuery: {self.query_data}>" 
++        return f"<{self.__class__.__name__} object ({self.pk})>"
++    if hasattr(self, "__is_pickled") and self.__is_pickled: 
++        return f"Pickled Query State: {self.query_data}"
+         data = list(self[:REPR_OUTPUT_SIZE + 1])
+         if len(data) > REPR_OUTPUT_SIZE:
+             data[-1] = "...(remaining elements truncated)..."
+@@ -1500,7 +1505,12 @@ class RawQuerySet:
+             if hasattr(self.query, 'cursor') and self.query.cursor:
+                 self.query.cursor.close()
+ 
+-    def __repr__(self):
++    def __repr__(self, *args, **kwargs): 
++        if hasattr(self, "query_data") and self.query_data is not None: 
++            return f"<PickledQuery: {self.query_data}>" 
++        return f"<{self.__class__.__name__} object ({self.pk})>"
++    if hasattr(self, "__is_pickled") and self.__is_pickled: 
++        return f"Pickled Query State: {self.query_data}"
+         return "<%s: %s>" % (self.__class__.__name__, self.query)
+ 
+     def __getitem__(self, k):

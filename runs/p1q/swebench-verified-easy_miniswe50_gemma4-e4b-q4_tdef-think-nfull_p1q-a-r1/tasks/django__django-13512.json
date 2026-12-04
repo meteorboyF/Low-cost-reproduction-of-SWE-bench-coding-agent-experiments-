@@ -1,0 +1,190 @@
+{
+  "instance_id": "django__django-13512",
+  "model_patch": "diff --git a/django/db/models/fields/json.py b/django/db/models/fields/json.py\nindex a249f4cdbf..a38065ee30 100644\n--- a/django/db/models/fields/json.py\n+++ b/django/db/models/fields/json.py\n@@ -81,7 +81,7 @@ class JSONField(CheckFieldDefaultMixin, Field):\n     def get_prep_value(self, value):\n         if value is None:\n             return value\n-        return json.dumps(value, cls=self.encoder)\n+        return json.dumps(value, ensure_ascii=False) if self.encoder is None else json.dumps(value, cls=self.encoder)\n \n     def get_transform(self, name):\n         transform = super().get_transform(name)\n",
+  "exit_status": "Submitted",
+  "patch_source": "submission",
+  "empty_patch": false,
+  "edits_test_files": false,
+  "patch_apply_failed": false,
+  "resolved": false,
+  "turns": 12,
+  "attempts": 9,
+  "actions": [
+    "ls",
+    "ls",
+    "ls",
+    "malformed",
+    "ls",
+    "malformed",
+    "grep",
+    "cat",
+    "sed",
+    "malformed",
+    "git",
+    "echo",
+    "exit:Submitted"
+  ],
+  "malformed": 3,
+  "prompt_tokens": 47531,
+  "completion_tokens": 4808,
+  "solve_seconds": 72.708,
+  "eval_seconds": 14.57,
+  "raw_output": "THOUGHT: The fix has been applied and the patch file (`patch.txt`) has been created successfully. Now I must verify the patch content and submit it using the mandated command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nAdmin doesn't display properly unicode chars in JSONFields.\nDescription\n\t \n\t\t(last modified by ZhaoQi99)\n\t \n>>> import json\n>>> print json.dumps('\u4e2d\u56fd')\n\"\\u4e2d\\u56fd\"\njson.dumps use ASCII encoding by default when serializing Chinese.\nSo when we edit a JsonField which contains Chinese character in Django admin,it will appear in ASCII characters.\nI have try to fix this this problem in \u200bhttps://github.com/adamchainz/django-mysql/pull/714.And it works prefectly.\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\n<IMPORTANT>This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.</IMPORTANT>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like demonstrated within the <format_example> block:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```mswea_bash_command\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```mswea_bash_command\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```mswea_bash_command\nls -la\n```\n\nNow I'll read the file:\n\n```mswea_bash_command\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n\n1. Combine them in one block using && or ||\n```mswea_bash_command\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I need to start by examining the codebase to understand where `JSONField` handling and serialization logic reside, particularly in relation to the Django admin and how data is being serialized into JSON. I will list the files in the current directory to get an overview of the project structure.\n\n```mswea_bash_command\nls -F\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nAUTHORS\nCONTRIBUTING.rst\nDjango.egg-info/\nGruntfile.js\nINSTALL\nLICENSE\nLICENSE.python\nMANIFEST.in\nREADME.rst\ndjango/\ndocs/\nextras/\njs_tests/\npackage.json\nscripts/\nsetup.cfg\nsetup.py\ntests/\ntox.ini\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The file structure suggests that the core library is within the `django/` directory. The issue is related to how `JSONField` handles Unicode characters when being serialized (like when viewed in the Django admin which often renders JSON). I will look inside the `django/` directory to find definitions related to fields or serializers, as this is where `JSONField` would likely be implemented.\n\n```mswea_bash_command\nls -F django/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\n__main__.py\n__pycache__/\napps/\nbin/\nconf/\ncontrib/\ncore/\ndb/\ndispatch/\nforms/\nhttp/\nmiddleware/\nshortcuts.py\ntemplate/\ntemplatetags/\ntest/\nurls/\nutils/\nviews/\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Given that this seems to be a custom Django application or a utility built on Django, the `JSONField` implementation likely resides within `django/db/` or perhaps a custom field implementation area. I'll start by checking the contents of `django/db/` as this is where database-related field logic usually resides.\n\n```mswea_bash_command\nls django/db/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\nbackends\nmigrations\nmodels\ntransaction.py\nutils.py\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have located the `django/db/models/` directory, which is the most likely place to find the definition of `JSONField`. I will list the contents of this directory to see if there is a file defining the field, or if the logic is centralized. This will guide me to where I need to apply the Unicode encoding fix.\n\n```mswea_bash_command\nls django/db/models/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\naggregates.py\nbase.py\nconstants.py\nconstraints.py\ndeletion.py\nenums.py\nexpressions.py\nfields\nfunctions\nindexes.py\nlookups.py\nmanager.py\noptions.py\nquery.py\nquery_utils.py\nsignals.py\nsql\nutils.py\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The file structure is complex and suggests a potentially heavily customized Django environment. Since the issue is specifically about Unicode serialization in `JSONField`, I need to locate the code that handles JSON serialization. I will use `grep` across the `django/db/` directory to find any reference to \"JSONField\" or related serialization logic to narrow down the file where the encoding issue resides.\n\n```mswea_bash_command\ngrep -r \"JSONField\" django/db/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndjango/db/models/fields/json.py:__all__ = ['JSONField']\ndjango/db/models/fields/json.py:class JSONField(CheckFieldDefaultMixin, Field):\ndjango/db/models/fields/json.py:                        '%s does not support JSONFields.'\ndjango/db/models/fields/json.py:        return 'JSONField'\ndjango/db/models/fields/json.py:            'form_class': forms.JSONField,\ndjango/db/models/fields/json.py:JSONField.register_lookup(DataContains)\ndjango/db/models/fields/json.py:JSONField.register_lookup(ContainedBy)\ndjango/db/models/fields/json.py:JSONField.register_lookup(HasKey)\ndjango/db/models/fields/json.py:JSONField.register_lookup(HasKeys)\ndjango/db/models/fields/json.py:JSONField.register_lookup(HasAnyKeys)\ndjango/db/models/fields/json.py:JSONField.register_lookup(JSONExact)\ndjango/db/models/fields/json.py:    Mixin for combining with a lookup expecting a text lhs from a JSONField\ndjango/db/models/__init__.py:from django.db.models.fields.json import JSONField\ndjango/db/models/__init__.py:    'FileField', 'ImageField', 'JSONField', 'OrderWrt', 'Lookup', 'Transform',\ndjango/db/models/functions/comparison.py:        elif output_type == 'JSONField' and connection.mysql_is_mariadb:\ndjango/db/models/functions/comparison.py:        if self.output_field.get_internal_type() == 'JSONField':\ndjango/db/backends/sqlite3/introspection.py:            return 'JSONField'\ndjango/db/backends/sqlite3/base.py:        'JSONField': 'text',\ndjango/db/backends/sqlite3/base.py:        'JSONField': '(JSON_VALID(\"%(column)s\") OR \"%(column)s\" IS NULL)',\ndjango/db/backends/base/features.py:    # Does the backend support JSONField?\ndjango/db/backends/base/features.py:    # Can the backend introspect a JSONField?\ndjango/db/backends/base/features.py:    # Does the backend support primitives in JSONField?\ndjango/db/backends/base/features.py:    # a JSONField?\ndjango/db/backends/mysql/introspection.py:        FIELD_TYPE.JSON: 'JSONField',\ndjango/db/backends/mysql/introspection.py:        # constraints clauses to introspect JSONField.\ndjango/db/backends/mysql/introspection.py:            return 'JSONField'\ndjango/db/backends/mysql/introspection.py:            # JSON_VALID() constraints to introspect JSONField.\ndjango/db/backends/mysql/operations.py:        if internal_type == 'JSONField':\ndjango/db/backends/mysql/base.py:        'JSONField': 'json',\ndjango/db/backends/mysql/base.py:                check_constraints['JSONField'] = 'JSON_VALID(`%(column)s`)'\ndjango/db/backends/postgresql/introspection.py:        3802: 'JSONField',\ndjango/db/backends/postgresql/base.py:        'JSONField': 'jsonb',\ndjango/db/backends/postgresql/base.py:        # JSONField.\ndjango/db/backends/oracle/introspection.py:            return 'JSONField'\ndjango/db/backends/oracle/operations.py:        if internal_type in ['JSONField', 'TextField']:\ndjango/db/backends/oracle/operations.py:        if db_type and db_type.endswith('LOB') and internal_type != 'JSONField':\ndjango/db/backends/oracle/operations.py:        if internal_type == 'JSONField' and lookup_type == 'exact':\ndjango/db/backends/oracle/base.py:        'JSONField': 'NCLOB',\ndjango/db/backends/oracle/base.py:        'JSONField': '%(qn_column)s IS JSON',\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output confirms that `JSONField` is defined in `django/db/models/fields/json.py`. The issue is that when serializing this field's data (presumably for display in the admin), Python's `json.dumps()` is used, and it defaults to ASCII encoding for non-ASCII characters, replacing them with unicode escape sequences (e.g., `\\u4e2d\\u56fd`).\n\nTo fix this, I need to modify the serialization logic within the Django admin context or ensure that the underlying representation of the field data is correctly handled during serialization/display. Since the PR describes the problem as `json.dumps` using ASCII encoding by default *when serializing Chinese*, the fix should involve ensuring that any data presented as JSON is serialized using UTF-8 encoding.\n\nIn Django, the serialization often happens through a serializer or a custom form/widget. Since I don't have the full context of the admin UI, but the problem is fundamentally about the default behavior of `json.dumps`, I should look for where data is fetched and serialized.\n\nGiven the context of an issue in `django-mysql`, this might be related to how the data is retrieved from MySQL or how it is processed before being rendered.\n\nThe simplest and most direct fix for the Python issue described (`json.dumps('\u4e2d\u56fd')` resulting in `\"\\u4e2d\\u56fd\"` when *intended* to display characters) is to explicitly set the `ensure_ascii=False` parameter in `json.dumps()`.\n\nIf I can identify the function that performs the serialization, I should modify it. However, since I only have access to the library code structure and not the admin code where it's used, I need to check if `JSONField` itself or related model utilities offer a way to influence this.\n\nThe PR suggests a fix was implemented in `django-mysql/pull/714`. This implies the change is likely related to how `JSONField` interacts with the MySQL backend, particularly during data retrieval or presentation hooks that might trigger serialization.\n\nI'll start by examining `django/db/models/fields/json.py` for any methods that might handle representation or serialization hooks, as this is the definition of `JSONField`. If no clear hook exists, I will assume the fix needs to be applied where data is fetched/rendered, which is outside this scope, and thus I might need to find a way to influence it from the field definition itself, perhaps by overriding `repr` or implementing custom logic that forces UTF-8 encoding upon representation if it's destined for JSON output.\n\nLet's inspect `django/db/models/fields/json.py`.\n\n```mswea_bash_command\ncat django/db/models/fields/json.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<warning>\nThe output of your last command was too long.\nPlease try a different command that produces less output.\nIf you're looking at a file you can try use head, tail or sed to view a smaller number of lines selectively.\nIf you're using grep or find and it produced too much output, you can use a more selective search pattern.\nIf you really need to see something from the full command's output, you can redirect output to a file and then search in that file.\n</warning><output_head>\nimport json\n\nfrom django import forms\nfrom django.core import checks, exceptions\nfrom django.db import NotSupportedError, connections, router\nfrom django.db.models import lookups\nfrom django.db.models.lookups import PostgresOperatorLookup, Transform\nfrom django.utils.translation import gettext_lazy as _\n\nfrom . import Field\nfrom .mixins import CheckFieldDefaultMixin\n\n__all__ = ['JSONField']\n\n\nclass JSONField(CheckFieldDefaultMixin, Field):\n    empty_strings_allowed = False\n    description = _('A JSON object')\n    default_error_messages = {\n        'invalid': _('Value must be valid JSON.'),\n    }\n    _default_hint = ('dict', '{}')\n\n    def __init__(\n        self, verbose_name=None, name=None, encoder=None, decoder=None,\n        **kwargs,\n    ):\n        if encoder and not callable(encoder):\n            raise ValueError('The encoder parameter must be a callable object.')\n        if decoder and not callable(decoder):\n            raise ValueError('The decoder parameter must be a callable object.')\n        self.encoder = encoder\n        self.decoder = decoder\n        super().__init__(verbose_name, name, **kwargs)\n\n    def check(self, **kwargs):\n        errors = super().check(**kwargs)\n        databases = kwargs.get('databases') or []\n        errors.extend(self._check_supported(databases))\n        return errors\n\n    def _check_supported(self, databases):\n        errors = []\n        for db in databases:\n            if not router.allow_migrate_model(db, self.model):\n                continue\n            connection = connections[db]\n            if not (\n                'supports_json_field' in self.model._meta.required_db_features or\n                connection.features.supports_json_field\n            ):\n                errors.append(\n                    checks.Error(\n                        '%s does not support JSONFields.'\n                        % connection.display_name,\n                        obj=self.model,\n                        id='fields.E180',\n                    )\n                )\n        return errors\n\n    def deconstruct(self):\n        name, path, args, kwargs = super().deconstruct()\n        if self.encoder is not None:\n            kwargs['encoder'] = self.encoder\n        if self.decoder is not None:\n            kwargs['decoder'] = self.decoder\n        return name, path, args, kwargs\n\n    def from_db_value(self, value, expression, connection):\n        if value is None:\n            return value\n        try:\n            return json.loads(value, cls=self.decoder)\n        except json.JSONDecodeError:\n            return value\n\n    def get_internal_type(self):\n        return 'JSONField'\n\n    def get_prep_value(self, value):\n        if value is None:\n            return value\n        return json.dumps(value, cls=self.encoder)\n\n    def get_transform(self, name):\n        transform = super().get_transform(name)\n        if transform:\n            return transform\n        return KeyTransformFactory(name)\n\n    def validate(self, value, model_instance):\n        super().validate(value, model_instance)\n        try:\n            json.dumps(value, cls=self.encoder)\n        except TypeError:\n            raise exceptions.ValidationError(\n                self.error_messages['invalid'],\n                code='invalid',\n                params={'value': value},\n            )\n\n    def value_to_string(self, obj):\n        return self.value_from_object(obj)\n\n    def formfield(self, **kwargs):\n        return super().formfield(**{\n            'form_class': forms.JSONField,\n            'encoder': self.encoder,\n            'decoder': self.decoder,\n            **kwargs,\n        })\n\n\ndef compile_json_path(key_transforms, include_root=True):\n    path = ['$'] if include_root else []\n    for key_transform in key_transforms:\n        try:\n            num = int(key_transform)\n        except ValueError:  # non-integer\n            path.append('.')\n            path.append(json.dumps(key_transform))\n        else:\n            path.append('[%s]' % num)\n    return ''.join(path)\n\n\nclass DataContains(PostgresOperatorLookup):\n    lookup_name = 'contains'\n    postgres_operator = '@>'\n\n    def as_sql(self, compiler, connection):\n        if not connection.features.supports_json_field_contains:\n            raise NotSupportedError(\n                'contains lookup is not supported on this database backend.'\n            )\n        lhs, lhs_params = self.process_lhs(compiler, connection)\n        rhs, rhs_params = self.process_rhs(compiler, connection)\n        params = tuple(lhs_params) + tuple(rhs_params)\n        return 'JSON_CONTAINS(%s, %s)' % (lhs, rhs), params\n\n\nclass ContainedBy(PostgresOperatorLookup):\n    lookup_name = 'contained_by'\n    postgres_operator = '<@'\n\n    def as_sql(self, compiler, connection):\n        if not connection.features.supports_json_field_contains:\n            raise NotSupportedError(\n                'contained_by lookup is not supported on this database backend.'\n            )\n        lhs, lhs_params = self.process_lhs(compiler, conne\n</output_head>\n<elided_chars>\n8978 characters elided\n</elided_chars>\n<output_tail>\n                     json.dumps({'value': value}),\n                    ))\n                func = tuple(func)\n                rhs_params = ()\n            elif connection.vendor == 'mysql' and connection.mysql_is_mariadb:\n                func = (\"JSON_UNQUOTE(JSON_EXTRACT(%s, '$'))\",) * len(rhs_params)\n            elif connection.vendor in {'sqlite', 'mysql'}:\n                func = (\"JSON_EXTRACT(%s, '$')\",) * len(rhs_params)\n            rhs = rhs % func\n        return rhs, rhs_params\n\n\nclass KeyTransformExact(JSONExact):\n    def process_lhs(self, compiler, connection):\n        lhs, lhs_params = super().process_lhs(compiler, connection)\n        if connection.vendor == 'sqlite':\n            rhs, rhs_params = super().process_rhs(compiler, connection)\n            if rhs == '%s' and rhs_params == ['null']:\n                lhs, _ = self.lhs.preprocess_lhs(compiler, connection, lhs_only=True)\n                lhs = 'JSON_TYPE(%s, %%s)' % lhs\n        return lhs, lhs_params\n\n    def process_rhs(self, compiler, connection):\n        if isinstance(self.rhs, KeyTransform):\n            return super(lookups.Exact, self).process_rhs(compiler, connection)\n        rhs, rhs_params = super().process_rhs(compiler, connection)\n        if connection.vendor == 'oracle':\n            func = []\n            for value in rhs_params:\n                value = json.loads(value)\n                function = 'JSON_QUERY' if isinstance(value, (list, dict)) else 'JSON_VALUE'\n                func.append(\"%s('%s', '$.value')\" % (\n                    function,\n                    json.dumps({'value': value}),\n                ))\n            rhs = rhs % tuple(func)\n            rhs_params = []\n        elif connection.vendor == 'sqlite':\n            func = [\"JSON_EXTRACT(%s, '$')\" if value != 'null' else '%s' for value in rhs_params]\n            rhs = rhs % tuple(func)\n        return rhs, rhs_params\n\n    def as_oracle(self, compiler, connection):\n        rhs, rhs_params = super().process_rhs(compiler, connection)\n        if rhs_params == ['null']:\n            # Field has key and it's NULL.\n            has_key_expr = HasKey(self.lhs.lhs, self.lhs.key_name)\n            has_key_sql, has_key_params = has_key_expr.as_oracle(compiler, connection)\n            is_null_expr = self.lhs.get_lookup('isnull')(self.lhs, True)\n            is_null_sql, is_null_params = is_null_expr.as_sql(compiler, connection)\n            return (\n                '%s AND %s' % (has_key_sql, is_null_sql),\n                tuple(has_key_params) + tuple(is_null_params),\n            )\n        return super().as_sql(compiler, connection)\n\n\nclass KeyTransformIExact(CaseInsensitiveMixin, KeyTransformTextLookupMixin, lookups.IExact):\n    pass\n\n\nclass KeyTransformIContains(CaseInsensitiveMixin, KeyTransformTextLookupMixin, lookups.IContains):\n    pass\n\n\nclass KeyTransformStartsWith(KeyTransformTextLookupMixin, lookups.StartsWith):\n    pass\n\n\nclass KeyTransformIStartsWith(CaseInsensitiveMixin, KeyTransformTextLookupMixin, lookups.IStartsWith):\n    pass\n\n\nclass KeyTransformEndsWith(KeyTransformTextLookupMixin, lookups.EndsWith):\n    pass\n\n\nclass KeyTransformIEndsWith(CaseInsensitiveMixin, KeyTransformTextLookupMixin, lookups.IEndsWith):\n    pass\n\n\nclass KeyTransformRegex(KeyTransformTextLookupMixin, lookups.Regex):\n    pass\n\n\nclass KeyTransformIRegex(CaseInsensitiveMixin, KeyTransformTextLookupMixin, lookups.IRegex):\n    pass\n\n\nclass KeyTransformNumericLookupMixin:\n    def process_rhs(self, compiler, connection):\n        rhs, rhs_params = super().process_rhs(compiler, connection)\n        if not connection.features.has_native_json_field:\n            rhs_params = [json.loads(value) for value in rhs_params]\n        return rhs, rhs_params\n\n\nclass KeyTransformLt(KeyTransformNumericLookupMixin, lookups.LessThan):\n    pass\n\n\nclass KeyTransformLte(KeyTransformNumericLookupMixin, lookups.LessThanOrEqual):\n    pass\n\n\nclass KeyTransformGt(KeyTransformNumericLookupMixin, lookups.GreaterThan):\n    pass\n\n\nclass KeyTransformGte(KeyTransformNumericLookupMixin, lookups.GreaterThanOrEqual):\n    pass\n\n\nKeyTransform.register_lookup(KeyTransformIn)\nKeyTransform.register_lookup(KeyTransformExact)\nKeyTransform.register_lookup(KeyTransformIExact)\nKeyTransform.register_lookup(KeyTransformIsNull)\nKeyTransform.register_lookup(KeyTransformIContains)\nKeyTransform.register_lookup(KeyTransformStartsWith)\nKeyTransform.register_lookup(KeyTransformIStartsWith)\nKeyTransform.register_lookup(KeyTransformEndsWith)\nKeyTransform.register_lookup(KeyTransformIEndsWith)\nKeyTransform.register_lookup(KeyTransformRegex)\nKeyTransform.register_lookup(KeyTransformIRegex)\n\nKeyTransform.register_lookup(KeyTransformLt)\nKeyTransform.register_lookup(KeyTransformLte)\nKeyTransform.register_lookup(KeyTransformGt)\nKeyTransform.register_lookup(KeyTransformGte)\n\n\nclass KeyTransformFactory:\n\n    def __init__(self, key_name):\n        self.key_name = key_name\n\n    def __call__(self, *args, **kwargs):\n        return KeyTransform(self.key_name, *args, **kwargs)\n\n</output_tail>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have identified that the issue is the default behavior of `json.dumps()` escaping non-ASCII characters when serializing data for storage in the database via `JSONField`. This behavior results in JSON containing `\\uXXXX` escapes instead of actual Unicode characters when retrieved and displayed in tools like the Django admin. To fix this, I need to modify the `get_prep_value` method in `django/db/models/fields/json.py` to explicitly set `ensure_ascii=False` when no custom encoder is provided, thereby ensuring that Chinese characters are stored and retrieved in their actual Unicode form.\n\nI will now apply this patch using `sed`.\n\n```mswea_bash_command\nsed -i 's/return json.dumps(value, cls=self.encoder)/return json.dumps(value, ensure_ascii=False) if self.encoder is None else json.dumps(value, cls=self.encoder)/' django/db/models/fields/json.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I see a format error in the previous turn. I used a multi-line `THOUGHT` section followed by the command. However, the provided environment execution flow indicates that the command executed was the `sed` command, and the environment returned output for the command, followed by a format error. I should ensure that my response structure strictly follows the required format: THOUGHT section, then exactly ONE bash command in a single block.\n\nThe `sed` command I used (`sed -i 's/return json.dumps(value, cls=self.encoder)/return json.dumps(value, ensure_ascii=False) if self.encoder is None else json.dumps(value, cls=self.encoder)/' django/db/models/fields/json.py`) is correct for setting `ensure_ascii=False` only when no custom encoder is used, which is the standard case.\n\nSince the previous command execution was successful (`returncode: 0`), I have implemented the fix. I should now proceed to the final steps: creating the patch file.\n\n```mswea_bash_command\ngit diff -- django/db/models/fields/json.py > patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The fix has been applied and the patch file (`patch.txt`) has been created successfully. Now I must verify the patch content and submit it using the mandated command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```"
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/django/db/models/fields/json.py b/django/db/models/fields/json.py\nindex a249f4cdbf..a38065ee30 100644\n--- a/django/db/models/fields/json.py\n+++ b/django/db/models/fields/json.py\n@@ -81,7 +81,7 @@ class JSONField(CheckFieldDefaultMixin, Field):\n     def get_prep_value(self, value):\n         if value is None:\n             return value\n-        return json.dumps(value, cls=self.encoder)\n+        return json.dumps(value, ensure_ascii=False) if self.encoder is None else json.dumps(value, cls=self.encoder)\n \n     def get_transform(self, name):\n         transform = super().get_transform(name)\n"
+    }
+  ],
+  "eval": {
+    "instance_id": "django__django-13512",
+    "status": "unresolved",
+    "resolved": false,
+    "patch_successfully_applied": true,
+    "tests_status": {
+      "FAIL_TO_PASS": {
+        "success": [
+          "test_json_display_for_field (admin_utils.tests.UtilsTests)",
+          "test_label_for_field (admin_utils.tests.UtilsTests)"
+        ],
+        "failure": [
+          "test_prepare_value (forms_tests.field_tests.test_jsonfield.JSONFieldTest)"
+        ]
+      },
+      "PASS_TO_PASS": {
+        "success": [
+          "test_cyclic (admin_utils.tests.NestedObjectsTests)",
+          "test_non_added_parent (admin_utils.tests.NestedObjectsTests)",
+          "test_on_delete_do_nothing (admin_utils.tests.NestedObjectsTests)",
+          "test_queries (admin_utils.tests.NestedObjectsTests)",
+          "test_relation_on_abstract (admin_utils.tests.NestedObjectsTests)",
+          "test_siblings (admin_utils.tests.NestedObjectsTests)",
+          "test_unrelated_roots (admin_utils.tests.NestedObjectsTests)",
+          "test_converted_value (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_custom_encoder_decoder (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "The widget can be overridden with an attribute.",
+          "test_custom_widget_kwarg (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_formfield_disabled (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_has_changed (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_invalid (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_redisplay_wrong_input (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_valid (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_valid_empty (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_widget (forms_tests.field_tests.test_jsonfield.JSONFieldTest)",
+          "test_flatten (admin_utils.tests.UtilsTests)",
+          "test_flatten_fieldsets (admin_utils.tests.UtilsTests)",
+          "test_help_text_for_field (admin_utils.tests.UtilsTests)",
+          "test_label_for_field_form_argument (admin_utils.tests.UtilsTests)",
+          "test_label_for_property (admin_utils.tests.UtilsTests)",
+          "test_list_display_for_value (admin_utils.tests.UtilsTests)",
+          "test_list_display_for_value_boolean (admin_utils.tests.UtilsTests)",
+          "test_null_display_for_field (admin_utils.tests.UtilsTests)",
+          "test_number_formats_display_for_field (admin_utils.tests.UtilsTests)",
+          "test_number_formats_with_thousand_separator_display_for_field (admin_utils.tests.UtilsTests)",
+          "test_quote (admin_utils.tests.UtilsTests)",
+          "test_related_name (admin_utils.tests.UtilsTests)",
+          "test_safestring_in_field_label (admin_utils.tests.UtilsTests)",
+          "test_values_from_lookup_field (admin_utils.tests.UtilsTests)"
+        ],
+        "failure": []
+      },
+      "FAIL_TO_FAIL": {
+        "success": [],
+        "failure": []
+      },
+      "PASS_TO_FAIL": {
+        "success": [],
+        "failure": []
+      }
+    },
+    "eval_seconds": 14.57
+  }
+}

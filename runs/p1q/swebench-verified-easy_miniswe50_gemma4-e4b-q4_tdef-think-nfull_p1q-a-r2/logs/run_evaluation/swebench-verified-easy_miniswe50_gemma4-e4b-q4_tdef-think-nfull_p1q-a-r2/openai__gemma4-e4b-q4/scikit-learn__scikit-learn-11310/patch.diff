@@ -1,0 +1,33 @@
+diff --git a/sklearn/model_selection/_search.py b/sklearn/model_selection/_search.py
+index 99d6096af..188830a95 100644
+--- a/sklearn/model_selection/_search.py
++++ b/sklearn/model_selection/_search.py
+@@ -1,6 +1,7 @@
+ """
+ The :mod:`sklearn.model_selection._search` includes utilities to fine-tune the
+ parameters of an estimator.
++import time
+ """
+ from __future__ import print_function
+ from __future__ import division
+@@ -90,6 +91,7 @@ class ParameterGrid(object):
+     """
+ 
+     def __init__(self, param_grid):
++tself.refit_time_ = None
+         if not isinstance(param_grid, (Mapping, Iterable)):
+             raise TypeError('Parameter grid is not a dict or '
+                             'a list ({!r})'.format(param_grid))
+@@ -767,7 +769,11 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
+             self.best_estimator_ = clone(base_estimator).set_params(
+                 **self.best_params_)
+             if y is not None:
+-                self.best_estimator_.fit(X, y, **fit_params)
++                start_time = time.time()
++start_time = time.time()
++self.best_estimator_.fit(X, y, **fit_params)
++self.refit_time_ = time.time() - start_time
++self.refit_time_ = time.time() - start_time
+             else:
+                 self.best_estimator_.fit(X, **fit_params)
+ 

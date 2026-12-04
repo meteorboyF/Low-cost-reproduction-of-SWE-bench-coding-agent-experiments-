@@ -1,0 +1,22 @@
+diff --git a/lib/matplotlib/backends/backend_qtagg.py b/lib/matplotlib/backends/backend_qtagg.py
+index f64264d712..c5fb920624 100755
+--- a/lib/matplotlib/backends/backend_qtagg.py
++++ b/lib/matplotlib/backends/backend_qtagg.py
+@@ -14,6 +14,17 @@ from .backend_qt import (  # noqa: F401 # pylint: disable=W0611
+ 
+ 
+ class FigureCanvasQTAgg(FigureCanvasAgg, FigureCanvasQT):
++n    def __getstate__(self):
++        state = self.__dict__.copy()
++        # Filter out transient GUI state related to Qt interaction, 
++        # which can cause pickling errors when draggable elements are used.
++        if hasattr(self, _qt_interactive_state):
++            del state[_qt_interactive_state]
++        return state
++
++    def __setstate__(self, state):
++        self.__dict__.update(state)
++
+ 
+     def paintEvent(self, event):
+         """

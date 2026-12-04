@@ -1,0 +1,13 @@
+diff --git a/sphinx/directives/__init__.py b/sphinx/directives/__init__.py
+index 8e8d65f03..9423b8af0 100644
+--- a/sphinx/directives/__init__.py
++++ b/sphinx/directives/__init__.py
+@@ -110,6 +110,8 @@ class ObjectDescription(SphinxDirective, Generic[T]):
+         raise ValueError
+ 
+     def add_target_and_index(self, name: T, sig: str, signode: desc_signature) -> None:
++        if "property" in self.options:
++            name = re.sub(r"(|)", "", str(name))
+         """
+         Add cross-reference IDs and entries to self.indexnode, if applicable.
+ 

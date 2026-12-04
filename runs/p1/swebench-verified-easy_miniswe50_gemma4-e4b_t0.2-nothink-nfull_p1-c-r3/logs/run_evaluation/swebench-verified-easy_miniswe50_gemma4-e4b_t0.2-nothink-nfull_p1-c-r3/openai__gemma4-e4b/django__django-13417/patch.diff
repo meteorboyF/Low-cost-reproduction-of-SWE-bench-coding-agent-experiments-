@@ -1,0 +1,16 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 85cd8311a7..39602fb273 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -185,6 +185,11 @@ class QuerySet:
+     """Represent a lazy database lookup for a set of objects."""
+ 
+     def __init__(self, model=None, query=None, using=None, hints=None):
++    @property
++    def ordered(self):
++        compiler = self.query.get_compiler(self._db)
++        sql = compiler.sql_with_params
++        return "ORDER BY" in sql
+         self.model = model
+         self._db = using
+         self._hints = hints or {}

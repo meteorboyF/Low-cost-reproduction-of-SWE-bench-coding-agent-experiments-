@@ -1,0 +1,13 @@
+diff --git a/django/core/paginator.py b/django/core/paginator.py
+index 1f92da5d4f..2475def7a3 100644
+--- a/django/core/paginator.py
++++ b/django/core/paginator.py
+@@ -184,3 +184,8 @@ class Page(collections.abc.Sequence):
+         if self.number == self.paginator.num_pages:
+             return self.paginator.count
+         return self.number * self.paginator.per_page
++
++
++    def __iter__(self):
++        for page_num in self.page_range:
++            yield self.page(page_num)

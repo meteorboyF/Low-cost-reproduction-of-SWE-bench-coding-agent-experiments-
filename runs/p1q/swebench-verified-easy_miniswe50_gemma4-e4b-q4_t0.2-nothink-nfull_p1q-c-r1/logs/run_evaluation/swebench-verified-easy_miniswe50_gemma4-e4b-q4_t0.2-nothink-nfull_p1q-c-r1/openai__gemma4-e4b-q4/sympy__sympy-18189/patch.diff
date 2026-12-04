@@ -1,0 +1,16 @@
+diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py
+index 6092e35dab..cbf52e0f29 100755
+--- a/sympy/solvers/diophantine.py
++++ b/sympy/solvers/diophantine.py
+@@ -333,7 +333,10 @@ def diophantine(eq, param=symbols("t", integer=True), syms=None,
+     final_soln = set([])
+     for sol in sols:
+         if all(_is_int(s) for s in sol):
+-            if do_permute_signs:
++            if permute and all(_is_int(s) for s in sol):
++                final_soln.update(signed_permutations(sol))
++            else:
++                final_soln.add(sol)
+                 permuted_sign = set(permute_signs(sol))
+                 final_soln.update(permuted_sign)
+             elif permute_few_signs:

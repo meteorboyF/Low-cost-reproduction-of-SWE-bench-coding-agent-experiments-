@@ -1,0 +1,21 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 48f295941d..674e4b9eb3 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -21,6 +21,16 @@ class SQLiteNumericMixin:
+     numeric to be properly filtered.
+     """
+     def as_sqlite(self, compiler, connection, **extra_context):
++
++        connection.ensure_connection()
++        try:
++            version = connection.cursor().execute("SELECT sqlite_version();").fetchone()[0]
++            if connection.vendor == "sqlite" and float(version) < 3.9:
++                raise NotSupportedError(
++                    "SQLite version %s is too old. SQLite 3.9.0 or newer is required for expression support." % version
++                )
++        except Exception:
++            pass
+         sql, params = self.as_sql(compiler, connection, **extra_context)
+         try:
+             if self.output_field.get_internal_type() == 'DecimalField':

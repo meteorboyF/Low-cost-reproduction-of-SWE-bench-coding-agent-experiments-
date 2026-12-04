@@ -1,0 +1,41 @@
+diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py
+index 996d2e4c..7ee8142d 100644
+--- a/xarray/core/weighted.py
++++ b/xarray/core/weighted.py
+@@ -107,7 +107,7 @@ class Weighted:
+             )
+ 
+         self.obj = obj
+-        self.weights = weights
++        weights_float = weights
+ 
+     @staticmethod
+     def _reduce(
+@@ -142,7 +142,8 @@ class Weighted:
+         # we need to mask data values that are nan; else the weights are wrong
+         mask = da.notnull()
+ 
+-        sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
++weights_float = weights_float.astype(float)
++        sum_of_weights = self._reduce(mask, weights_float, dim=dim, skipna=False)
+ 
+         # 0-weights are not valid
+         valid_weights = sum_of_weights != 0.0
+@@ -157,7 +158,7 @@ class Weighted:
+     ) -> "DataArray":
+         """Reduce a DataArray by a by a weighted ``sum`` along some dimension(s)."""
+ 
+-        return self._reduce(da, self.weights, dim=dim, skipna=skipna)
++        return self._reduce(da, weights_float, dim=dim, skipna=skipna)
+ 
+     def _weighted_mean(
+         self,
+@@ -213,7 +214,7 @@ class Weighted:
+         """provide a nice str repr of our Weighted object"""
+ 
+         klass = self.__class__.__name__
+-        weight_dims = ", ".join(self.weights.dims)
++        weight_dims = ", ".join(weights_float.dims)
+         return f"{klass} with weights along dimensions: {weight_dims}"
+ 
+ 

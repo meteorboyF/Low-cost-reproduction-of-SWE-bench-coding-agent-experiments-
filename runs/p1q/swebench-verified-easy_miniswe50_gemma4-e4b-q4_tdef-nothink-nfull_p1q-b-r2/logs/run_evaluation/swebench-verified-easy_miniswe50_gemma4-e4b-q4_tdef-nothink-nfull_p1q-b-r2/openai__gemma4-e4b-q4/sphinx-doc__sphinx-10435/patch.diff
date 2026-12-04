@@ -1,0 +1,15 @@
+diff --git a/sphinx/writers/latex.py b/sphinx/writers/latex.py
+index e0c7d56f8..323d7b82b 100644
+--- a/sphinx/writers/latex.py
++++ b/sphinx/writers/latex.py
+@@ -1987,6 +1987,10 @@ class LaTeXTranslator(SphinxTranslator):
+             replace(r'\textquotesingle{}', "'")
+ 
+     def visit_Text(self, node: Text) -> None:
++    text = node.astext().strip() 
++    if text:
++        text = self.encode(text)
++        self.body.append(text)
+         text = self.encode(node.astext())
+         self.body.append(text)
+ 

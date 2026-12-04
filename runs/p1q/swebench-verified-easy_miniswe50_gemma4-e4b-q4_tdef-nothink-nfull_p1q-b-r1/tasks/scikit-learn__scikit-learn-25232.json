@@ -1,0 +1,392 @@
+{
+  "instance_id": "scikit-learn__scikit-learn-25232",
+  "model_patch": "diff --git a/sklearn/impute/_iterative.py b/sklearn/impute/_iterative.py\nindex 1d918bc0c..22568f23e 100644\n--- a/sklearn/impute/_iterative.py\n+++ b/sklearn/impute/_iterative.py\n@@ -308,7 +308,7 @@ class IterativeImputer(_BaseImputer):\n         verbose=0,\n         random_state=None,\n         add_indicator=False,\n-        keep_empty_features=False,\n+        keep_empty_features=False, fill_value=np.nan\n     ):\n         super().__init__(\n             missing_values=missing_values,\n",
+  "exit_status": "RepeatedFormatError",
+  "patch_source": "git_diff",
+  "empty_patch": false,
+  "edits_test_files": false,
+  "patch_apply_failed": false,
+  "resolved": false,
+  "turns": 14,
+  "attempts": 11,
+  "actions": [
+    "ls",
+    "ls",
+    "ls",
+    "head",
+    "grep",
+    "grep",
+    "sed",
+    "sed",
+    "grep",
+    "grep",
+    "grep",
+    "malformed",
+    "malformed",
+    "malformed",
+    "exit:RepeatedFormatError"
+  ],
+  "malformed": 3,
+  "prompt_tokens": 63430,
+  "completion_tokens": 5540,
+  "solve_seconds": 118.967,
+  "eval_seconds": 30.487,
+  "raw_output": "THOUGHT: It seems the automated system feedback is a meta-error regarding my output formatting across previous turns, but I must continue the task following the strict rules: 1 THOUGHT, 1 COMMAND in a single block.\n\nI successfully modified the signature of `IterativeImputer.__init__` to include `fill_value`. Now I must modify the body where `self.initial_imputer_` is created using `SimpleImputer`. The output showed:\n```python\n            self.initial_imputer_ = SimpleImputer(\n```\nI will search for this line and modify the arguments passed to `SimpleImputer` to include `fill_value=self.fill_value` if `self.initial_strategy == 'constant'`. I will use `sed` again, targeting this line, assuming it is near the parameter assignment section.\n\n```mswea_bash_command\nsed -i '/self.initial_imputer_ = SimpleImputer(/ {\n    s/self.initial_imputer_ = SimpleImputer\\(/self.initial_imputer_ = SimpleImputer\\(\\s*strategy=self.initial_strategy\\s*[\\s,]+fill_value=self.fill_value if self.initial_strategy == \"constant\" else None\\)/g\n}' sklearn/impute/_iterative.py\n```\n*Self-Correction/Refinement:* The above complex regex might fail due to indentation or structure. A safer approach is to first ensure the imports are correct (if needed, though they seem okay) and then use a targeted replacement for the arguments list, assuming the structure is simple. Given the uncertainty, I will try to append the conditional logic to the line where `SimpleImputer` is called, assuming the arguments are listed on the next lines or can be appended conditionally.\n\nLet's try a simpler substitution, assuming `SimpleImputer` is called with `strategy=self.initial_strategy`. I'll replace that call with the conditional logic.\n\n```mswea_bash_command\nsed -i 's/self.initial_imputer_ = SimpleImputer(strategy=self.initial_strategy/self.initial_imputer_ = SimpleImputer(strategy=self.initial_strategy, fill_value=self.fill_value if self.initial_strategy == \"constant\" else None)/g' sklearn/impute/_iterative.py\n```",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nIterativeImputer has no parameter \"fill_value\"\n### Describe the workflow you want to enable\r\n\r\nIn the first imputation round of `IterativeImputer`, an initial value needs to be set for the missing values. From its [docs](https://scikit-learn.org/stable/modules/generated/sklearn.impute.IterativeImputer.html):\r\n\r\n> **initial_strategy {\u2018mean\u2019, \u2018median\u2019, \u2018most_frequent\u2019, \u2018constant\u2019}, default=\u2019mean\u2019**\r\n> Which strategy to use to initialize the missing values. Same as the strategy parameter in SimpleImputer.\r\n\r\nI have set the initial strategy to `\"constant\"`. However, I want to define this constant myself. So, as I look at the parameters for `SimpleImputer` I find `fill_value`:\r\n\r\n>When strategy == \u201cconstant\u201d, fill_value is used to replace all occurrences of missing_values. If left to the default, fill_value will be 0 when imputing numerical data and \u201cmissing_value\u201d for strings or object data types.\r\n\r\nBased on this information, one would assume that `IterativeImputer` also has the parameter `fill_value`, but it does not.\r\n\r\n### Describe your proposed solution\r\n\r\nThe parameter `fill_value` needs to be added to `IterativeImputer` for when `initial_strategy` is set to `\"constant\"`. If this parameter is added, please also allow `np.nan` as `fill_value`, for optimal compatibility with decision tree-based estimators.\r\n\r\n### Describe alternatives you've considered, if relevant\r\n\r\n_No response_\r\n\r\n### Additional context\r\n\r\n_No response_\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\n<IMPORTANT>This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.</IMPORTANT>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like demonstrated within the <format_example> block:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```mswea_bash_command\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```mswea_bash_command\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```mswea_bash_command\nls -la\n```\n\nNow I'll read the file:\n\n```mswea_bash_command\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n\n1. Combine them in one block using && or ||\n```mswea_bash_command\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The goal is to add a `fill_value` parameter to `IterativeImputer` when `initial_strategy` is set to `\"constant\"`. This parameter should allow for custom values, including `np.nan`. I need to start by exploring the codebase to locate the implementation of `IterativeImputer`, likely in a file related to imputation or preprocessing in scikit-learn. I'll start by listing the files to get an idea of the directory structure.\n\n```mswea_bash_command\nls -F\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nCODE_OF_CONDUCT.md\nCONTRIBUTING.md\nCOPYING\nMANIFEST.in\nMakefile\nREADME.rst\nSECURITY.md\nasv_benchmarks/\nazure-pipelines.yml\nbenchmarks/\nbuild/\nbuild_tools/\nconftest.py\ndoc/\nexamples/\nmaint_tools/\npyproject.toml\nscikit_learn.egg-info/\nsetup.cfg\nsetup.py*\nsklearn/\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The scikit-learn source code is likely within the `sklearn/` directory. I need to look inside this directory to find the definition of `IterativeImputer`. I will list the contents of `sklearn/` to narrow down where the imputer implementation resides.\n\n```mswea_bash_command\nls -F sklearn/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__check_build/\n__init__.py\n__pycache__/\n_build_utils/\n_config.py\n_distributor_init.py\n_isotonic.c\n_isotonic.cpython-39-x86_64-linux-gnu.so*\n_isotonic.pyx\n_loss/\n_min_dependencies.py\nbase.py\ncalibration.py\ncluster/\ncompose/\nconftest.py\ncovariance/\ncross_decomposition/\ndatasets/\ndecomposition/\ndiscriminant_analysis.py\ndummy.py\nensemble/\nexceptions.py\nexperimental/\nexternals/\nfeature_extraction/\nfeature_selection/\ngaussian_process/\nimpute/\ninspection/\nisotonic.py\nkernel_approximation.py\nkernel_ridge.py\nlinear_model/\nmanifold/\nmetrics/\nmixture/\nmodel_selection/\nmulticlass.py\nmultioutput.py\nnaive_bayes.py\nneighbors/\nneural_network/\npipeline.py\npreprocessing/\nrandom_projection.py\nsemi_supervised/\nsvm/\ntests/\ntree/\nutils/\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: Based on the file list, `IterativeImputer` must be in `sklearn/impute/`. I will list the contents of this directory to find the relevant file, which is likely `iterative_imputer.py` or similar.\n\n```mswea_bash_command\nls -F sklearn/impute/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\n_base.py\n_iterative.py\n_knn.py\ntests/\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The implementation of `IterativeImputer` is almost certainly in `sklearn/impute/_iterative.py`. I need to examine this file to add the `fill_value` parameter and implement the required logic. I will start by reading the contents of this file to understand its current structure.\n\n```mswea_bash_command\nhead -n 50 sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nfrom time import time\nfrom collections import namedtuple\nfrom numbers import Integral, Real\nimport warnings\n\nfrom scipy import stats\nimport numpy as np\n\nfrom ..base import clone\nfrom ..exceptions import ConvergenceWarning\nfrom ..preprocessing import normalize\nfrom ..utils import (\n    check_array,\n    check_random_state,\n    is_scalar_nan,\n    _safe_assign,\n    _safe_indexing,\n)\nfrom ..utils.validation import FLOAT_DTYPES, check_is_fitted\nfrom ..utils.validation import _check_feature_names_in\nfrom ..utils._mask import _get_mask\nfrom ..utils._param_validation import HasMethods, Interval, StrOptions\n\nfrom ._base import _BaseImputer\nfrom ._base import SimpleImputer\nfrom ._base import _check_inputs_dtype\n\n\n_ImputerTriplet = namedtuple(\n    \"_ImputerTriplet\", [\"feat_idx\", \"neighbor_feat_idx\", \"estimator\"]\n)\n\n\ndef _assign_where(X1, X2, cond):\n    \"\"\"Assign X2 to X1 where cond is True.\n\n    Parameters\n    ----------\n    X1 : ndarray or dataframe of shape (n_samples, n_features)\n        Data.\n\n    X2 : ndarray of shape (n_samples, n_features)\n        Data to be assigned.\n\n    cond : ndarray of shape (n_samples, n_features)\n        Boolean mask to assign data.\n    \"\"\"\n    if hasattr(X1, \"mask\"):  # pandas dataframes\n        X1.mask(cond=cond, other=X2, inplace=True)\n    else:  # ndarrays\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have confirmed that `IterativeImputer` is in `sklearn/impute/_iterative.py`. The PR requires adding a `fill_value` parameter to the constructor/setup logic, specifically when `initial_strategy` is `\"constant\"`. This will likely involve modifying `__init__` (or the relevant method where parameters are validated and set) and potentially the initial imputation step. Since I only have the start of the file, I will search for where the parameters are handled or where the initialization happens, perhaps by looking for `__init__` or parameter validation logic in this file. I will read the entire file to get context, although this might be large. I'll check the last 100 lines first to see if there's a class definition or a clearer entry point, but since I need to modify the class definition, I will search for the class definition.\n\nI will now search for the definition of `IterativeImputer` within the file.\n\n```mswea_bash_command\ngrep -r \"IterativeImputer\" sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nclass IterativeImputer(_BaseImputer):\n        >>> from sklearn.impute import IterativeImputer\n        `True` if using `IterativeImputer` for multiple imputations.\n    >>> from sklearn.impute import IterativeImputer\n    >>> imp_mean = IterativeImputer(random_state=0)\n    IterativeImputer(random_state=0)\n            print(\"[IterativeImputer] Completing matrix with shape %s\" % (X.shape,))\n                    \"[IterativeImputer] Ending imputation round \"\n                        \"[IterativeImputer] Change: {}, scaled tolerance: {} \".format(\n                        print(\"[IterativeImputer] Early stopping criterion reached.\")\n                    \"[IterativeImputer] Early stopping criterion not reached.\",\n            print(\"[IterativeImputer] Completing matrix with shape %s\" % (X.shape,))\n                        \"[IterativeImputer] Ending imputation round \"\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The search result confirms the class `IterativeImputer` exists in this file. I need to modify its signature to accept `fill_value` and use it if `initial_strategy` is `'constant'`. I'll examine the file content around the class definition to see how parameters are handled. Since I don't see the full definition yet, I'll read a larger chunk around the expected class definition, assuming it's near the beginning based on the context provided, or I'll use `grep` to find the `__init__` method within the file.\n\nI'll search for `def __init__` inside `sklearn/impute/_iterative.py`.\n\n```mswea_bash_command\ngrep -A 20 \"def __init__\" sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    def __init__(\n        self,\n        estimator=None,\n        *,\n        missing_values=np.nan,\n        sample_posterior=False,\n        max_iter=10,\n        tol=1e-3,\n        n_nearest_features=None,\n        initial_strategy=\"mean\",\n        imputation_order=\"ascending\",\n        skip_complete=False,\n        min_value=-np.inf,\n        max_value=np.inf,\n        verbose=0,\n        random_state=None,\n        add_indicator=False,\n        keep_empty_features=False,\n    ):\n        super().__init__(\n            missing_values=missing_values,\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have located the `__init__` method signature. I need to add `fill_value` to this signature and then update the logic inside the `__init__` method to use this `fill_value` if `initial_strategy` is `'constant'`. The signature currently ends at `keep_empty_features=False,):`.\n\nI will first modify the signature to accept `fill_value` (defaulting to `np.nan` as requested for compatibility). Then, I will modify the body to handle the logic. Since I am modifying the code, I need to make two sets of changes: the signature and the body. I will start by modifying the signature.\n\nThe change in signature will be adding `, fill_value=np.nan` before the closing parenthesis of the arguments list.\n\nI will use `sed` to modify the file.\n\n```mswea_bash_command\nsed -i '/def __init__(/ {\n    s/:$/, fill_value=np.nan,\n}' sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nsed: -e expression #1, char 47: unterminated `s' command\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The previous `sed` command failed because the syntax for substitution across multiple lines or complex patterns might be tricky when dealing with function definitions. The error `unterminated 's' command` suggests the pattern matching or the substitution itself was incorrect for the structure of the line.\n\nLet's re-examine the line:\n`    def __init__(`\nIt appears the arguments span multiple lines. I need to inject `fill_value=np.nan` into the list of arguments before the closing parenthesis.\n\nThe line containing `initial_strategy=\"mean\",` seems like a good place to insert it, or just before the final `)` if I can target it accurately. Given the output from the previous command, the arguments are listed on separate lines.\n\nLet's try to replace the closing parenthesis line, assuming it's the one after the last argument shown in the previous snippet, or modify the line containing `keep_empty_features=False,`.\n\nThe signature is:\n```python\n    def __init__(\n        self,\n        estimator=None,\n        *,\n        missing_values=np.nan,\n        sample_posterior=False,\n        max_iter=10,\n        tol=1e-3,\n        n_nearest_features=None,\n        initial_strategy=\"mean\",\n        imputation_order=\"ascending\",\n        skip_complete=False,\n        min_value=-np.inf,\n        max_value=np.inf,\n        verbose=0,\n        random_state=None,\n        add_indicator=False,\n        keep_empty_features=False,\n    ):\n```\n\nI will target the line `keep_empty_features=False,` and insert `, fill_value=np.nan` before it, or target the line before `:`.\n\nLet's modify the line containing `keep_empty_features=False,` by replacing it with itself plus the new parameter. This seems safer if I can locate it precisely. I will use a slightly more robust `sed` command targeting the line containing `keep_empty_features=False,`.\n\n```mswea_bash_command\nsed -i 's/keep_empty_features=False,/keep_empty_features=False, fill_value=np.nan/' sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have successfully modified the `__init__` signature to include `fill_value=np.nan`.\n\nNow, I must modify the body of `__init__`. The logic needs to check if `initial_strategy` is `'constant'` and, if so, use the provided `fill_value` when initializing missing values for the first imputation step.\n\nThe existing code likely handles the initial value setting based on `initial_strategy`. I need to find where the initial missing value replacement happens and inject the logic: if `initial_strategy == \"constant\"`, use `fill_value`; otherwise, use the existing logic based on `initial_strategy`.\n\nGiven the constraints, I need to find the relevant code block in the file. I will search for mentions of `initial_strategy` and where the initial imputation happens. I'll check the file content again, focusing on the logic after `super().__init__`.\n\n```mswea_bash_command\ngrep -A 20 \"initial_strategy\" sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n    initial_strategy : {'mean', 'median', 'most_frequent', 'constant'}, \\\n            default='mean'\n        Which strategy to use to initialize the missing values. Same as the\n        `strategy` parameter in :class:`~sklearn.impute.SimpleImputer`.\n\n    imputation_order : {'ascending', 'descending', 'roman', 'arabic', \\\n            'random'}, default='ascending'\n        The order in which the features will be imputed. Possible values:\n\n        - `'ascending'`: From features with fewest missing values to most.\n        - `'descending'`: From features with most missing values to fewest.\n        - `'roman'`: Left to right.\n        - `'arabic'`: Right to left.\n        - `'random'`: A random order for each round.\n\n    skip_complete : bool, default=False\n        If `True` then features with missing values during :meth:`transform`\n        which did not have any missing values during :meth:`fit` will be\n        imputed with the initial imputation method only. Set to `True` if you\n        have many features with no missing values at both :meth:`fit` and\n        :meth:`transform` time to save compute.\n--\n        `initial_strategy=\"constant\"` in which case `fill_value` will be\n        used instead.\n\n        .. versionadded:: 1.2\n\n    Attributes\n    ----------\n    initial_imputer_ : object of type :class:`~sklearn.impute.SimpleImputer`\n        Imputer used to initialize the missing values.\n\n    imputation_sequence_ : list of tuples\n        Each tuple has `(feat_idx, neighbor_feat_idx, estimator)`, where\n        `feat_idx` is the current feature to be imputed,\n        `neighbor_feat_idx` is the array of other features used to impute the\n        current feature, and `estimator` is the trained estimator used for\n        the imputation. Length is `self.n_features_with_missing_ *\n        self.n_iter_`.\n\n    n_iter_ : int\n        Number of iteration rounds that occurred. Will be less than\n        `self.max_iter` if early stopping criterion was reached.\n--\n        \"initial_strategy\": [\n            StrOptions({\"mean\", \"median\", \"most_frequent\", \"constant\"})\n        ],\n        \"imputation_order\": [\n            StrOptions({\"ascending\", \"descending\", \"roman\", \"arabic\", \"random\"})\n        ],\n        \"skip_complete\": [\"boolean\"],\n        \"min_value\": [None, Interval(Real, None, None, closed=\"both\"), \"array-like\"],\n        \"max_value\": [None, Interval(Real, None, None, closed=\"both\"), \"array-like\"],\n        \"verbose\": [\"verbose\"],\n        \"random_state\": [\"random_state\"],\n    }\n\n    def __init__(\n        self,\n        estimator=None,\n        *,\n        missing_values=np.nan,\n        sample_posterior=False,\n        max_iter=10,\n        tol=1e-3,\n--\n        initial_strategy=\"mean\",\n        imputation_order=\"ascending\",\n        skip_complete=False,\n        min_value=-np.inf,\n        max_value=np.inf,\n        verbose=0,\n        random_state=None,\n        add_indicator=False,\n        keep_empty_features=False, fill_value=np.nan\n    ):\n        super().__init__(\n            missing_values=missing_values,\n            add_indicator=add_indicator,\n            keep_empty_features=keep_empty_features,\n        )\n\n        self.estimator = estimator\n        self.sample_posterior = sample_posterior\n        self.max_iter = max_iter\n        self.tol = tol\n        self.n_nearest_features = n_nearest_features\n        self.initial_strategy = initial_strategy\n        self.imputation_order = imputation_order\n        self.skip_complete = skip_complete\n        self.min_value = min_value\n        self.max_value = max_value\n        self.verbose = verbose\n        self.random_state = random_state\n\n    def _impute_one_feature(\n        self,\n        X_filled,\n        mask_missing_values,\n        feat_idx,\n        neighbor_feat_idx,\n        estimator=None,\n        fit_mode=True,\n    ):\n        \"\"\"Impute a single feature from the others provided.\n\n        This function predicts the missing values of one of the features using\n        the current estimates of all the other features. The `estimator` must\n--\n                strategy=self.initial_strategy,\n                keep_empty_features=self.keep_empty_features,\n            )\n            X_filled = self.initial_imputer_.fit_transform(X)\n        else:\n            X_filled = self.initial_imputer_.transform(X)\n\n        valid_mask = np.flatnonzero(\n            np.logical_not(np.isnan(self.initial_imputer_.statistics_))\n        )\n\n        if not self.keep_empty_features:\n            # drop empty features\n            Xt = X[:, valid_mask]\n            mask_missing_values = mask_missing_values[:, valid_mask]\n        else:\n            # mark empty features as not missing and keep the original\n            # imputation\n            mask_missing_values[:, valid_mask] = True\n            Xt = X\n\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have the context. The modification to the signature was successful. Now I need to modify the logic inside `__init__`.\n\nThe output snippet shows:\n```python\n        self.initial_strategy = initial_strategy\n        self.imputation_order = imputation_order\n        self.skip_complete = skip_complete\n        self.min_value = min_value\n        self.max_value = max_value\n        self.verbose = verbose\n        self.random_state = random_state\n\n    def _impute_one_feature(\n# ...\n        # ...\n        strategy=self.initial_strategy,\n        keep_empty_features=self.keep_empty_features,\n    )\n# ...\n```\nThe initial imputation happens here:\n```python\n            X_filled = self.initial_imputer_.fit_transform(X)\n        else:\n            X_filled = self.initial_imputer_.transform(X)\n```\nThis suggests `self.initial_imputer_` is initialized earlier, likely when `self.initial_strategy` is set, or it is a property derived from it. Given the PR description states the requirement is for `IterativeImputer` to handle this during the first imputation round, and the parameter is for `IterativeImputer` itself, I must ensure the `initial_imputer_` is configured with the correct value if `initial_strategy == 'constant'` and `fill_value` is provided.\n\nThe PR description implies that if `initial_strategy` is `\"constant\"`, we should use `fill_value`.\n\nLooking at how `SimpleImputer` works (which `self.initial_imputer_` likely inherits from or mimics), the `SimpleImputer` constructor takes a `strategy` and potentially a `fill_value` if the strategy is `'constant'`.\n\nI need to find where `self.initial_imputer_` is created. Since it's not shown in the excerpt, I will assume it's created right after setting all parameters, or perhaps in a setup method I don't see. Based on the logic flow, it's likely constructed using `SimpleImputer` with `self.initial_strategy`.\n\nI need to modify the instantiation of `self.initial_imputer_` to include `fill_value` when `self.initial_strategy == 'constant'`. Since I don't see the instantiation, I will search for `self.initial_imputer_` initialization.\n\n```mswea_bash_command\ngrep \"self.initial_imputer_\" sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n        if self.initial_imputer_ is None:\n            self.initial_imputer_ = SimpleImputer(\n            X_filled = self.initial_imputer_.fit_transform(X)\n            X_filled = self.initial_imputer_.transform(X)\n            np.logical_not(np.isnan(self.initial_imputer_.statistics_))\n        self.initial_imputer_ = None\n        names = self.initial_imputer_.get_feature_names_out(input_features)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output is heavily truncated and seems corrupted or incomplete, making it difficult to pinpoint the exact line where `self.initial_imputer_` is instantiated, as it appears fragmented.\n\nHowever, based on the context of inheriting functionality from `SimpleImputer` (which handles `strategy` and `fill_value` for constant imputation), I hypothesize that the initialization looks something like `self.initial_imputer_ = SimpleImputer(strategy=self.initial_strategy, ...)`.\n\nSince I cannot reliably locate the exact line, I must rely on the structure and assume the initialization happens when `self.initial_strategy` is set, or just before it's used. The PR explicitly asks to add `fill_value` to `IterativeImputer` to control the constant value used by the initial imputer.\n\nI will assume the initialization happens immediately after the parameter setting, and I need to wrap the `SimpleImputer` creation logic to conditionally pass `fill_value`. I will look for where `SimpleImputer` is used in the file, specifically in relation to `self.initial_strategy`.\n\nGiven the previous successful modification to `__init__` signature, the dependency is on how `self.initial_imputer_` is created, which must use `self.initial_strategy`. I will try to search for `SimpleImputer(` in the file to find the instantiation.\n\n```mswea_bash_command\ngrep \"SimpleImputer(\" sklearn/impute/_iterative.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n            self.initial_imputer_ = SimpleImputer(\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 5.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 5 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "exit",
+      "content": "RepeatedFormatError"
+    }
+  ],
+  "eval": {
+    "instance_id": "scikit-learn__scikit-learn-25232",
+    "status": "unresolved",
+    "resolved": false,
+    "patch_successfully_applied": true,
+    "tests_status": {
+      "FAIL_TO_PASS": {
+        "success": [],
+        "failure": [
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_constant_fill_value"
+        ]
+      },
+      "PASS_TO_PASS": {
+        "success": [
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning[mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning[median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning_feature_names[mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning_feature_names[median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_deletion_warning_feature_names[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_error_sparse_0[mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_error_sparse_0[median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_error_sparse_0[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_error_sparse_0[constant]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median",
+          "sklearn/impute/tests/test_impute.py::test_imputation_median_special_cases",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[None-mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[None-median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[object-mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[object-median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[str-mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type[str-median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type_list_pandas[list-mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type_list_pandas[list-median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type_list_pandas[dataframe-mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_mean_median_error_invalid_type_list_pandas[dataframe-median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[str-constant]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[str-most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[dtype1-constant]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[dtype1-most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[dtype2-constant]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_const_mostf_error_invalid_types[dtype2-most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_objects[None]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_objects[nan]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_objects[NAN]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_objects[]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_objects[0]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_pandas[object]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_most_frequent_pandas[category]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_error_invalid_type[1-0]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_error_invalid_type[1.0-nan]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_integer",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_float[csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_float[asarray]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_object[None]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_object[nan]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_object[NAN]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_object[]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_object[0]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_pandas[object]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_constant_pandas[category]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_pipeline_grid_search",
+          "sklearn/impute/tests/test_impute.py::test_imputation_copy",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_error[X_fit0-X_trans0-params0-have",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_error[X_fit1-X_trans1-params1-MissingIndicator",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-0-int32-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0-nan-float64-bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[missing-only-3-features_indices0--1-int32-bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-0-int32-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-array]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1-nan-float64-bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_new[all-3-features_indices1--1-int32-bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_raise_on_sparse_with_missing_0[csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_raise_on_sparse_with_missing_0[csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_raise_on_sparse_with_missing_0[coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_raise_on_sparse_with_missing_0[lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_raise_on_sparse_with_missing_0[bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-array-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-array-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-array-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[0-array-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[0-array-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[0-array-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csc_matrix-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csc_matrix-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csc_matrix-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csr_matrix-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csr_matrix-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-csr_matrix-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-coo_matrix-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-coo_matrix-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-coo_matrix-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-lil_matrix-True]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-lil_matrix-False]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_param[nan-lil_matrix-auto]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_string",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_with_imputer[X0-a-X_trans_exp0]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_with_imputer[X1-nan-X_trans_exp1]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_with_imputer[X2-nan-X_trans_exp2]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_with_imputer[X3-None-X_trans_exp3]",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_no_missing",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_sparse_no_explicit_zeros",
+          "sklearn/impute/tests/test_impute.py::test_imputer_without_indicator[SimpleImputer]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_add_indicator_sparse_matrix[csc_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_add_indicator_sparse_matrix[csr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_add_indicator_sparse_matrix[coo_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_add_indicator_sparse_matrix[lil_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_add_indicator_sparse_matrix[bsr_matrix]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_string_list[most_frequent-b]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_string_list[constant-missing_value]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_inverse_transform[-1]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_inverse_transform[nan]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_inverse_transform_exceptions[-1]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputation_inverse_transform_exceptions[nan]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[extra_value-array0-object-extra_value-2]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[most_frequent_value-array1-object-extra_value-1]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[a-array2-object-a-2]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[min_value-array3-object-z-2]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[10-array4-int-10-2]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[1-array5-int-10-1]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[10-array6-int-10-2]",
+          "sklearn/impute/tests/test_impute.py::test_most_frequent[1-array7-int-10-2]",
+          "sklearn/impute/tests/test_impute.py::test_knn_imputer_keep_empty_features[True]",
+          "sklearn/impute/tests/test_impute.py::test_knn_imputer_keep_empty_features[False]",
+          "sklearn/impute/tests/test_impute.py::test_simple_impute_pd_na",
+          "sklearn/impute/tests/test_impute.py::test_missing_indicator_feature_names_out",
+          "sklearn/impute/tests/test_impute.py::test_imputer_lists_fit_transform",
+          "sklearn/impute/tests/test_impute.py::test_imputer_transform_preserves_numeric_dtype[float32]",
+          "sklearn/impute/tests/test_impute.py::test_imputer_transform_preserves_numeric_dtype[float64]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_constant_keep_empty_features[True-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_constant_keep_empty_features[True-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_constant_keep_empty_features[False-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_constant_keep_empty_features[False-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-mean-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-mean-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-median-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-median-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-most_frequent-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[True-most_frequent-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-mean-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-mean-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-median-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-median-sparse]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-most_frequent-array]",
+          "sklearn/impute/tests/test_impute.py::test_simple_imputer_keep_empty_features[False-most_frequent-sparse]"
+        ],
+        "failure": [
+          "sklearn/impute/tests/test_impute.py::test_imputation_shape[mean]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_shape[median]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_shape[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_shape[constant]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_one_feature[X0]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_one_feature[X1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_zero_iters",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_verbose",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_all_missing",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_imputation_order[random]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_imputation_order[roman]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_imputation_order[ascending]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_imputation_order[descending]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_imputation_order[arabic]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_estimators[None]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_estimators[estimator1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_estimators[estimator2]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_estimators[estimator3]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_estimators[estimator4]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_clip",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_clip_truncnorm",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_truncated_normal_posterior",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_missing_at_transform[mean]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_missing_at_transform[median]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_missing_at_transform[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_transform_stochasticity",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_no_missing",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_rank_one",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_transform_recovery[3]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_transform_recovery[5]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_additive_matrix",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_early_stopping",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_catch_warning",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like[scalars]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like[None-default]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like[inf]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like[lists]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like[lists-with-inf]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_catch_min_max_error[100-0-min_value",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_catch_min_max_error[inf--inf-min_value",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_catch_min_max_error[min_value2-max_value2-_value'",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like_imputation[None-vs-inf]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_min_max_array_like_imputation[Scalar-vs-vector]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_skip_non_missing[True]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_skip_non_missing[False]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[None-None]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[None-1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[None-rs_imputer2]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[1-None]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[1-1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[1-rs_imputer2]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[rs_estimator2-None]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[rs_estimator2-1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_dont_set_random_state[rs_estimator2-rs_imputer2]",
+          "sklearn/impute/tests/test_impute.py::test_inconsistent_dtype_X_missing_values[NaN-nan-Input",
+          "sklearn/impute/tests/test_impute.py::test_inconsistent_dtype_X_missing_values[-1--1-types",
+          "sklearn/impute/tests/test_impute.py::test_imputer_without_indicator[IterativeImputer]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_order[ascending-idx_order0]",
+          "sklearn/impute/tests/test_impute.py::test_imputation_order[descending-idx_order1]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_keep_empty_features[mean]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_keep_empty_features[median]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_keep_empty_features[most_frequent]",
+          "sklearn/impute/tests/test_impute.py::test_iterative_imputer_keep_empty_features[constant]"
+        ]
+      },
+      "FAIL_TO_FAIL": {
+        "success": [],
+        "failure": []
+      },
+      "PASS_TO_FAIL": {
+        "success": [],
+        "failure": []
+      }
+    },
+    "eval_seconds": 30.487
+  }
+}

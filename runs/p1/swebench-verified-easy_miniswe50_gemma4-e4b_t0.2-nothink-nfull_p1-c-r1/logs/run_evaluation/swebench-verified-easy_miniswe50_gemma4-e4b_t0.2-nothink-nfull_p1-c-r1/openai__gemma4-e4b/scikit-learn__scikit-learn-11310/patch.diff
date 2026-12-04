@@ -1,0 +1,28 @@
+diff --git a/sklearn/model_selection/_search.py b/sklearn/model_selection/_search.py
+index 99d6096af..444a4b0bd 100644
+--- a/sklearn/model_selection/_search.py
++++ b/sklearn/model_selection/_search.py
+@@ -18,6 +18,7 @@ from functools import partial, reduce
+ from itertools import product
+ import operator
+ import warnings
++import time
+ 
+ import numpy as np
+ from scipy.stats import rankdata
+@@ -111,6 +112,7 @@ class ParameterGrid(object):
+                                     .format(key, grid[key]))
+ 
+         self.param_grid = param_grid
++    self.refit_time_ = None
+ 
+     def __iter__(self):
+         """Iterate over the points in the grid.
+@@ -1114,6 +1116,7 @@ class GridSearchCV(BaseSearchCV):
+             pre_dispatch=pre_dispatch, error_score=error_score,
+             return_train_score=return_train_score)
+         self.param_grid = param_grid
++    self.refit_time_ = None
+         _check_param_grid(param_grid)
+ 
+     def _get_param_iterator(self):

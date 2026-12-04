@@ -1,0 +1,14 @@
+diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py
+index a3f031073..2e365c711 100644
+--- a/sympy/printing/pycode.py
++++ b/sympy/printing/pycode.py
+@@ -126,6 +126,9 @@ def _get_statement(self, codestring):
+ 
+     def _get_comment(self, text):
+         return "  # {0}".format(text)
++ def _print_Indexed(self, expr):
++    base, *index = expr.args
++    return "{}[{}]".format(str(base), ", ".join([self._print(ind) for ind in index]))
+ 
+     def _expand_fold_binary_op(self, op, args):
+         """

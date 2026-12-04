@@ -1,0 +1,109 @@
+diff --git a/sympy/core/sympify.py b/sympy/core/sympify.py
+index 7be04f2347..9605330043 100644
+--- a/sympy/core/sympify.py
++++ b/sympy/core/sympify.py
+@@ -8,6 +8,8 @@
+ from sympy.core.random import choice
+ 
+ from .parameters import global_parameters
++import fractions
++import decimal
+ 
+ from sympy.utilities.exceptions import sympy_deprecation_warning
+ from sympy.utilities.iterables import iterable
+@@ -86,6 +88,11 @@ def _convert_numpy_types(a, **sympify_args):
+             return sympify(a.item(), **sympify_args)
+     else:
+         try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+             from .numbers import Float
+             prec = np.finfo(a).nmant + 1
+             # E.g. double precision means prec=53 but nmant=52
+@@ -402,6 +409,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+     _sympy_ = getattr(a, "_sympy_", None)
+     if _sympy_ is not None:
+         try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+             return a._sympy_()
+         # XXX: Catches AttributeError: 'SymPyConverter' object has no
+         # attribute 'tuple'
+@@ -428,6 +440,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+                 # called on the scalar element.
+                 if a.ndim == 0:
+                     try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+                         return sympify(a.item(),
+                                        locals=locals,
+                                        convert_xor=convert_xor,
+@@ -441,6 +458,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+             # element.  See issue https://github.com/numpy/numpy/issues/10404.
+             for coerce in (float, int):
+                 try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+                     return sympify(coerce(a))
+                 except (TypeError, ValueError, AttributeError, SympifyError):
+                     continue
+@@ -450,6 +472,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+ 
+     if iterable(a):
+         try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
+                 rational=rational, evaluate=evaluate) for x in a])
+         except TypeError:
+@@ -458,6 +485,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+ 
+     if not isinstance(a, str):
+         try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+             a = str(a)
+         except Exception as exc:
+             raise SympifyError(a, exc)
+@@ -491,6 +523,11 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+         transformations += (t_convert_xor,)
+ 
+     try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+         a = a.replace('\n', '')
+         expr = parse_expr(a, local_dict=locals, transformations=transformations, evaluate=evaluate)
+     except (TokenError, SyntaxError) as exc:
+@@ -605,6 +642,11 @@ def kernS(s):
+ 
+     for i in range(2):
+         try:
++if rational and isinstance(a, str) and all(c.isdigit() or c == '.' for c in a):
++        try:
++            a = str(fractions.Fraction(a))
++        except ValueError:
++            pass
+             expr = sympify(s)
+             break
+         except TypeError:  # the kern might cause unknown errors...

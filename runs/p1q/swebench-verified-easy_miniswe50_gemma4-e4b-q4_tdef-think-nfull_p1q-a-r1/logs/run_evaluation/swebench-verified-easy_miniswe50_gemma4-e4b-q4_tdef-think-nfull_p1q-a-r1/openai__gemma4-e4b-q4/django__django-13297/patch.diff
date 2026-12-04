@@ -1,0 +1,14 @@
+diff --git a/django/views/generic/base.py b/django/views/generic/base.py
+index ea5baca08d..c8eb2b1526 100644
+--- a/django/views/generic/base.py
++++ b/django/views/generic/base.py
+@@ -24,6 +24,9 @@ class ContextMixin:
+     extra_context = None
+ 
+     def get_context_data(self, **kwargs):
++    for key, value in kwargs.items():
++        if isinstance(value, SimpleLazyObject):
++            kwargs[key] = str(value)
+         kwargs.setdefault('view', self)
+         if self.extra_context is not None:
+             kwargs.update(self.extra_context)

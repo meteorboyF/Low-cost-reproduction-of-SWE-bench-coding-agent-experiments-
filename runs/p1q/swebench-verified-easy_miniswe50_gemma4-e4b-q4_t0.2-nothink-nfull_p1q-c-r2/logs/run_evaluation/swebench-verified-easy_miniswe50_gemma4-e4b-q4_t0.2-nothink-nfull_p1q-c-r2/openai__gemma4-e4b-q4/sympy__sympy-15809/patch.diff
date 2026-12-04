@@ -1,0 +1,3745 @@
+diff --git a/sympy/functions/elementary/miscellaneous.py b/sympy/functions/elementary/miscellaneous.py
+index 5f9fe73c5..92fb85387 100644
+--- a/sympy/functions/elementary/miscellaneous.py
++++ b/sympy/functions/elementary/miscellaneous.py
+@@ -1,827 +1,3704 @@
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from __future__ import print_function, division
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core import S, sympify
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.add import Add
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.containers import Tuple
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.operations import LatticeOp, ShortCircuit
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.function import (Application, Lambda,
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ArgumentIndexError)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.expr import Expr
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.mod import Mod
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.mul import Mul
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.numbers import Rational
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.power import Pow
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.relational import Eq, Relational
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.singleton import Singleton
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.symbol import Dummy
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.rules import Transform
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.compatibility import as_int, with_metaclass, range
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.core.logic import fuzzy_and, fuzzy_or, _torf
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.functions.elementary.integers import floor
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ from sympy.logic.boolalg import And, Or
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ def _minmax_as_Piecewise(op, *args):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     # helper for Min/Max rewrite as Piecewise
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     from sympy.functions.elementary.piecewise import Piecewise
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ec = []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     for i, a in enumerate(args):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         c = []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for j in range(i + 1, len(args)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             c.append(Relational(a, args[j], op))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         ec.append((a, And(*c)))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     return Piecewise(*ec)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ class IdentityFunction(with_metaclass(Singleton, Lambda)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The identity function
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import Id, Symbol
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> x = Symbol('x')
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> Id(x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def __new__(cls):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.sets.sets import FiniteSet
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         x = Dummy('x')
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         #construct "by hand" to avoid infinite loop
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         obj = Expr.__new__(cls, Tuple(x), x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         obj.nargs = FiniteSet(1)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return obj
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ Id = S.IdentityFunction
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ###############################################################################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ############################# ROOT and SQUARE ROOT FUNCTION ###################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ###############################################################################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ def sqrt(arg, evaluate=None):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """The square root function
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt(x) -> Returns the principal square root of x.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The parameter evaluate determines if the expression should be evaluated.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     If None, its value is taken from global_evaluate
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import sqrt, Symbol
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> x = Symbol('x')
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> sqrt(x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt(x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> sqrt(x)**2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Note that sqrt(x**2) does not simplify to x.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> sqrt(x**2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt(x**2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     This is because the two are not equal to each other in general.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     For example, consider x == -1:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import Eq
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> Eq(sqrt(x**2), x).subs(x, -1)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     False
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     This is because sqrt computes the principal square root, so the square may
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     put the argument in a different branch.  This identity does hold if x is
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     positive:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> y = Symbol('y', positive=True)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> sqrt(y**2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     y
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     You can force this simplification by using the powdenest() function with
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     the force option set to True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import powdenest
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> sqrt(x**2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt(x**2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> powdenest(sqrt(x**2), force=True)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     To get both branches of the square root you can use the rootof function:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import rootof
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> [rootof(x**2-3,i) for i in (0,1)]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     [-sqrt(3), sqrt(3)]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     See Also
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.polys.rootoftools.rootof, root, real_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     References
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ==========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     .. [1] https://en.wikipedia.org/wiki/Square_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     .. [2] https://en.wikipedia.org/wiki/Principal_value
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     # arg = sympify(arg) is handled by Pow
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     return Pow(arg, S.Half, evaluate=evaluate)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ def cbrt(arg, evaluate=None):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """This function computes the principal cube root of `arg`, so
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     it's just a shortcut for `arg**Rational(1, 3)`.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The parameter evaluate determines if the expression should be evaluated.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     If None, its value is taken from global_evaluate.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import cbrt, Symbol
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> x = Symbol('x')
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> cbrt(x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> cbrt(x)**3
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Note that cbrt(x**3) does not simplify to x.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> cbrt(x**3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     (x**3)**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     This is because the two are not equal to each other in general.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     For example, consider `x == -1`:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import Eq
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> Eq(cbrt(x**3), x).subs(x, -1)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     False
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     This is because cbrt computes the principal cube root, this
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     identity does hold if `x` is positive:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> y = Symbol('y', positive=True)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> cbrt(y**3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     y
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     See Also
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.polys.rootoftools.rootof, root, real_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     References
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ==========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Cube_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Principal_value
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     return Pow(arg, Rational(1, 3), evaluate=evaluate)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ def root(arg, n, k=0, evaluate=None):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """root(x, n, k) -> Returns the k-th n-th root of x, defaulting to the
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     principal root (k=0).
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The parameter evaluate determines if the expression should be evaluated.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     If None, its value is taken from global_evaluate.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import root, Rational
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy.abc import x, n
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(x, 2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt(x)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(x, 3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(x, n)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x**(1/n)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(x, -Rational(2, 3))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     x**(-3/2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     To get the k-th n-th root, specify k:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(-2, 3, 2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -(-1)**(2/3)*2**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     To get all n n-th roots you can use the rootof function.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The following examples show the roots of unity for n
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     equal 2, 3 and 4:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import rootof, I
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> [rootof(x**2 - 1, i) for i in range(2)]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     [-1, 1]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> [rootof(x**3 - 1,i) for i in range(3)]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     [1, -1/2 - sqrt(3)*I/2, -1/2 + sqrt(3)*I/2]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> [rootof(x**4 - 1,i) for i in range(4)]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     [-1, 1, -I, I]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     SymPy, like other symbolic algebra systems, returns the
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     complex root of negative numbers. This is the principal
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     root and differs from the text-book result that one might
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     be expecting. For example, the cube root of -8 does not
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     come back as -2:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(-8, 3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     2*(-1)**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The real_root function can be used to either make the principal
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     result real (or simply to return the real root directly):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import real_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> real_root(_)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> real_root(-32, 5)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Alternatively, the n//2-th n-th root of a negative number can be
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     computed with root:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(-32, 5, 5//2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     See Also
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.polys.rootoftools.rootof
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.core.power.integer_nthroot
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sqrt, real_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     References
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ==========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Square_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Real_root
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Root_of_unity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * https://en.wikipedia.org/wiki/Principal_value
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     * http://mathworld.wolfram.com/CubeRoot.html
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     n = sympify(n)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     if k:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return Mul(Pow(arg, S.One/n, evaluate=evaluate), S.NegativeOne**(2*k/n), evaluate=evaluate)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     return Pow(arg, 1/n, evaluate=evaluate)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ def real_root(arg, n=None, evaluate=None):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """Return the real nth-root of arg if possible. If n is omitted then
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     all instances of (-n)**(1/odd) will be changed to -n**(1/odd); this
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     will only create a real root of a principal root -- the presence of
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     other factors may cause the result to not be real.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     The parameter evaluate determines if the expression should be evaluated.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     If None, its value is taken from global_evaluate.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy import root, real_root, Rational
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> from sympy.abc import x, n
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> real_root(-8, 3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(-8, 3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     2*(-1)**(1/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> real_root(_)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     If one creates a non-principal root and applies real_root, the
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     result will not be real (so use with caution):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> root(-8, 3, 2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2*(-1)**(2/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     >>> real_root(_)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     -2*(-1)**(2/3)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     See Also
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.polys.rootoftools.rootof
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     sympy.core.power.integer_nthroot
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     root, sqrt
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     from sympy.functions.elementary.complexes import Abs, im, sign
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     from sympy.functions.elementary.piecewise import Piecewise
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     if n is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return Piecewise(
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             (root(arg, n, evaluate=evaluate), Or(Eq(n, S.One), Eq(n, S.NegativeOne))),
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             (Mul(sign(arg), root(Abs(arg), n, evaluate=evaluate), evaluate=evaluate),
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             And(Eq(im(arg), S.Zero), Eq(Mod(n, 2), S.One))),
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             (root(arg, n, evaluate=evaluate), True))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     rv = sympify(arg)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     n1pow = Transform(lambda x: -(-x.base)**x.exp,
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                       lambda x:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                       x.is_Pow and
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                       x.base.is_negative and
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                       x.exp.is_Rational and
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                       x.exp.p == 1 and x.exp.q % 2)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     return rv.xreplace(n1pow)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ###############################################################################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ############################# MINIMUM and MAXIMUM #############################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ ###############################################################################
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ class MinMaxBase(Expr, LatticeOp):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def __new__(cls, *args, **assumptions):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if not args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             raise ValueError("The Max/Min functions must have arguments.")
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         args = (sympify(arg) for arg in args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # first standard filter, for cls.zero and cls.identity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # also reshape Max(a, Max(b, c)) to Max(a, b, c)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         try:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             args = frozenset(cls._new_args_filter(args))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         except ShortCircuit:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return cls.zero
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if assumptions.pop('evaluate', True):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # remove redundant args that are easily identified
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             args = cls._collapse_arguments(args, **assumptions)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # find local zeros
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         args = cls._find_localzeros(args, **assumptions)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if not args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return cls.identity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if len(args) == 1:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return list(args).pop()
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # base creation
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         _args = frozenset(args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         obj = Expr.__new__(cls, _args, **assumptions)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         obj._argset = _args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return obj
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     @classmethod
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _collapse_arguments(cls, args, **assumptions):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """Remove redundant args.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Examples
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         ========
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         >>> from sympy import Min, Max
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         >>> from sympy.abc import a, b, c, d, e
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Any arg in parent that appears in any
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         parent-like function in any of the flat args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         of parent can be removed from that sub-arg:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         >>> Min(a, Max(b, Min(a, c, d)))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Min(a, Max(b, Min(c, d)))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         If the arg of parent appears in an opposite-than parent
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         function in any of the flat args of parent that function
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         can be replaced with the arg:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         >>> Min(a, Max(b, Min(c, d, Max(a, e))))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Min(a, Max(b, Min(a, c, d)))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.utilities.iterables import ordered
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.utilities.iterables import sift
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.simplify.simplify import walk
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if not args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         args = list(ordered(args))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if cls == Min:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             other = Max
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         else:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             other = Min
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # find global comparable max of Max and min of Min if a new
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # value is being introduced in these args at position 0 of
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # the ordered args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if args[0].is_number:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             sifted = mins, maxs = [], []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             for i in args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for v in walk(i, Min, Max):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if v.args[0].is_comparable:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         sifted[isinstance(v, Max)].append(v)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             small = Min.identity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             for i in mins:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 v = i.args[0]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if v.is_number and (v < small) == True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     small = v
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             big = Max.identity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             for i in maxs:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 v = i.args[0]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if v.is_number and (v > big) == True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     big = v
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # at the point when this function is called from __new__,
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # there may be more than one numeric arg present since
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # local zeros have not been handled yet, so look through
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # more than the first arg
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if cls == Min:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for i in range(len(args)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if not args[i].is_number:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         break
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if (args[i] < small) == True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         small = args[i]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             elif cls == Max:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for i in range(len(args)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if not args[i].is_number:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         break
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if (args[i] > big) == True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         big = args[i]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             T = None
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if cls == Min:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if small != Min.identity:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     other = Max
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     T = small
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             elif big != Max.identity:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 other = Min
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 T = big
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if T is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 # remove numerical redundancy
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for i in range(len(args)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     a = args[i]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if isinstance(a, other):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         a0 = a.args[0]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         if ((a0 > T) if other == Max else (a0 < T)) == True:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                             args[i] = cls.identity
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # remove redundant symbolic args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         def do(ai, a):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if not isinstance(ai, (Min, Max)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return ai
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             cond = a in ai.args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if not cond:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return ai.func(*[do(i, a) for i in ai.args],
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     evaluate=False)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if isinstance(ai, cls):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return ai.func(*[do(i, a) for i in ai.args if i != a],
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     evaluate=False)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return a
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for i, a in enumerate(args):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             args[i + 1:] = [do(ai, a) for ai in args[i + 1:]]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # factor out common elements as for
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # Min(Max(x, y), Max(x, z)) -> Max(x, Min(y, z))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # and vice versa when swapping Min/Max -- do this only for the
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # easy case where all functions contain something in common;
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # trying to find some optimal subset of args to modify takes
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # too long
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if len(args) > 1:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             common = None
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             remove = []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             sets = []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             for i in range(len(args)):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 a = args[i]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if not isinstance(a, other):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     continue
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 s = set(a.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 common = s if common is None else (common & s)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if not common:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     break
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 sets.append(s)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 remove.append(i)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if common:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 sets = filter(None, [s - common for s in sets])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 sets = [other(*s, evaluate=False) for s in sets]
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for i in reversed(remove):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     args.pop(i)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 oargs = [cls(*sets)] if sets else []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 oargs.extend(common)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 args.append(other(*oargs, evaluate=False))
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return args
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     @classmethod
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _new_args_filter(cls, arg_sequence):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Generator filtering args.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         first standard filter, for cls.zero and cls.identity.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Also reshape Max(a, Max(b, c)) to Max(a, b, c),
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         and check arguments for comparability
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for arg in arg_sequence:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # pre-filter, checking comparability of arguments
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if not isinstance(arg, Expr) or arg.is_real is False or (
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     arg.is_number and
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     not arg.is_comparable):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 raise ValueError("The argument '%s' is not comparable." % arg)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if arg == cls.zero:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 raise ShortCircuit(arg)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             elif arg == cls.identity:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 continue
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             elif arg.func == cls:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for x in arg.args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     yield x
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             else:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 yield arg
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     @classmethod
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _find_localzeros(cls, values, **options):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Sequentially allocate values to localzeros.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         When a value is identified as being more extreme than another member it
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         replaces that member; if this is never true, then the value is simply
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         appended to the localzeros.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         localzeros = set()
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for v in values:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             is_newzero = True
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             localzeros_ = list(localzeros)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             for z in localzeros_:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 if id(v) == id(z):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     is_newzero = False
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 else:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     con = cls._is_connected(v, z)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                     if con:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         is_newzero = False
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                         if con is True or con == cls:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                             localzeros.remove(z)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                             localzeros.update([v])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if is_newzero:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 localzeros.update([v])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return localzeros
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     @classmethod
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _is_connected(cls, x, y):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         Check if x and y are connected somehow.
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         """
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.core.exprtools import factor_terms
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         def hit(v, t, f):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if not v.is_Relational:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return t if v else f
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for i in range(2):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if x == y:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return True
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             r = hit(x >= y, Max, Min)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if r is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return r
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             r = hit(y <= x, Max, Min)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if r is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return r
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             r = hit(x <= y, Min, Max)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if r is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return r
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             r = hit(y >= x, Min, Max)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if r is not None:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return r
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # simplification can be expensive, so be conservative
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             # in what is attempted
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             x = factor_terms(x - y)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             y = S.Zero
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return False
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_derivative(self, s):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         # f(x).diff(s) -> x.diff(s) * f.fdiff(1)(s)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         i = 0
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         l = []
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         for a in self.args:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             i += 1
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             da = a.diff(s)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if da is S.Zero:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 continue
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             try:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 df = self.fdiff(i)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             except ArgumentIndexError:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 df = Function.fdiff(self, i)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             l.append(df * da)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return Add(*l)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_rewrite_as_Abs(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy.functions.elementary.complexes import Abs
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         s = (args[0] + self.func(*args[1:]))/2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         d = abs(args[0] - self.func(*args[1:]))/2
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return (s + d if isinstance(self, Max) else s - d).rewrite(Abs)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def evalf(self, prec=None, **options):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return self.func(*[a.evalf(prec, **options) for a in self.args])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     n = evalf
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_algebraic = lambda s: _torf(i.is_algebraic for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_antihermitian = lambda s: _torf(i.is_antihermitian for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_commutative = lambda s: _torf(i.is_commutative for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_complex = lambda s: _torf(i.is_complex for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_composite = lambda s: _torf(i.is_composite for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_even = lambda s: _torf(i.is_even for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_finite = lambda s: _torf(i.is_finite for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_hermitian = lambda s: _torf(i.is_hermitian for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_imaginary = lambda s: _torf(i.is_imaginary for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_infinite = lambda s: _torf(i.is_infinite for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_integer = lambda s: _torf(i.is_integer for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_irrational = lambda s: _torf(i.is_irrational for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_negative = lambda s: _torf(i.is_negative for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_noninteger = lambda s: _torf(i.is_noninteger for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_nonnegative = lambda s: _torf(i.is_nonnegative for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_nonpositive = lambda s: _torf(i.is_nonpositive for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_nonzero = lambda s: _torf(i.is_nonzero for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_odd = lambda s: _torf(i.is_odd for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_polar = lambda s: _torf(i.is_polar for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_positive = lambda s: _torf(i.is_positive for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_prime = lambda s: _torf(i.is_prime for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_rational = lambda s: _torf(i.is_rational for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_real = lambda s: _torf(i.is_real for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_transcendental = lambda s: _torf(i.is_transcendental for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     _eval_is_zero = lambda s: _torf(i.is_zero for i in s.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ class Max(MinMaxBase, Application):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     """
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Return, if possible, the maximum value of the list.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     When number of arguments is equal one, then
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     return this argument.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     When number of arguments is equal two, then
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     return, if possible, the value from (a, b) that is >= the other.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     In common case, when the length of list greater than 2, the task
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     is more complicated. Return only the arguments, which are greater
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     than others, if it is possible to determine directional relation.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     If is not possible to determine such a relation, return a partially
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     evaluated result.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Assumptions are used to make the decision too.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Also, only comparable arguments are permitted.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     It is named ``Max`` and not ``max`` to avoid conflicts
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     with the built-in function ``max``.
+-
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Examples
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     ========
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> from sympy import Max, Symbol, oo
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> from sympy.abc import x, y
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> p = Symbol('p', positive=True)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> n = Symbol('n', negative=True)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(x, -2)                  #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Max(x, -2)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(x, -2).subs(x, 3)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     3
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(p, -2)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     p
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(x, y)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Max(x, y)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(x, y) == Max(y, x)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     True
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(x, Max(y, z))           #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Max(x, y, z)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max(n, 8, p, 7, -oo)        #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Max(8, p)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Max (1, x, oo)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     oo
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     * Algorithm
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     The task can be considered as searching of supremums in the
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     directed complete partial orders [1]_.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     The source values are sequentially allocated by the isolated subsets
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     in which supremums are searched and result as Max arguments.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     If the resulted supremum is single, then it is returned.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     The isolated subsets are the sets of values which are only the comparable
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     with each other in the current set. E.g. natural numbers are comparable with
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     each other, but not comparable with the `x` symbol. Another example: the
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     symbol `x` with negative assumption is comparable with a natural number.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Also there are "least" elements, which are comparable with all others,
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     and have a zero property (maximum or minimum for all elements). E.g. `oo`.
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     In case of it the allocation operation is terminated and only this value is
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     returned.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Assumption:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+        - if A > B > C then A > C
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+        - if A == B then B can be removed
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     References
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     ==========
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     .. [1] https://en.wikipedia.org/wiki/Directed_complete_partial_order
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     .. [2] https://en.wikipedia.org/wiki/Lattice_%28order%29
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     See Also
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     ========
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Min : find minimum values
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     """
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     zero = S.Infinity
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     identity = S.NegativeInfinity
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def fdiff( self, argindex ):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         from sympy import Heaviside
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         n = len(self.args)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         if 0 < argindex and argindex <= n:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             argindex -= 1
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             if n == 2:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+                 return Heaviside(self.args[argindex] - self.args[1 - argindex])
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             newargs = tuple([self.args[i] for i in range(n) if i != argindex])
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             return Heaviside(self.args[argindex] - Max(*newargs))
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         else:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             raise ArgumentIndexError(self, argindex)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def _eval_rewrite_as_Heaviside(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         from sympy import Heaviside
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         return Add(*[j*Mul(*[Heaviside(j - i) for i in args if i!=j]) \
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+                 for j in args])
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def _eval_rewrite_as_Piecewise(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         is_real = all(i.is_real for i in args)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         if is_real:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+             return _minmax_as_Piecewise('>=', *args)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def _eval_is_positive(self):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         return fuzzy_or(a.is_positive for a in self.args)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def _eval_is_nonnegative(self):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         return fuzzy_or(a.is_nonnegative for a in self.args)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     def _eval_is_negative(self):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+         return fuzzy_and(a.is_negative for a in self.args)
+-
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+ class Min(MinMaxBase, Application):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     """
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Return, if possible, the minimum value of the list.
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     It is named ``Min`` and not ``min`` to avoid conflicts
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     with the built-in function ``min``.
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Examples
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     ========
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> from sympy import Min, Symbol, oo
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> from sympy.abc import x, y
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> p = Symbol('p', positive=True)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> n = Symbol('n', negative=True)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Min(x, -2)                  #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Min(x, -2)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Min(x, -2).subs(x, 3)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     -2
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Min(p, -3)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     -3
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Min(x, y)                   #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Min(x, y)
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     >>> Min(n, 8, p, -7, p, oo)     #doctest: +SKIP
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Min(n, -7)
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     See Also
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     ========
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     Max : find maximum values
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     """
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     zero = S.NegativeInfinity
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
+     identity = S.Infinity
+-
++    def __call__(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
++
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def fdiff( self, argindex ):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy import Heaviside
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         n = len(self.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if 0 < argindex and argindex <= n:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             argindex -= 1
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             if n == 2:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 return Heaviside( self.args[1-argindex] - self.args[argindex] )
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             newargs = tuple([ self.args[i] for i in range(n) if i != argindex])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return Heaviside( Min(*newargs) - self.args[argindex] )
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         else:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             raise ArgumentIndexError(self, argindex)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_rewrite_as_Heaviside(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         from sympy import Heaviside
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return Add(*[j*Mul(*[Heaviside(i-j) for i in args if i!=j]) \
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+                 for j in args])
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_rewrite_as_Piecewise(self, *args, **kwargs):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         is_real = all(i.is_real for i in args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         if is_real:
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+             return _minmax_as_Piecewise('<=', *args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_is_positive(self):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return fuzzy_and(a.is_positive for a in self.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_is_nonnegative(self):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return fuzzy_and(a.is_nonnegative for a in self.args)
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+ 
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+     def _eval_is_negative(self):
++f not args and not kwargs:
++f not args and not kwargs:
++f not args and not kwargs:
+         return fuzzy_or(a.is_negative for a in self.args)

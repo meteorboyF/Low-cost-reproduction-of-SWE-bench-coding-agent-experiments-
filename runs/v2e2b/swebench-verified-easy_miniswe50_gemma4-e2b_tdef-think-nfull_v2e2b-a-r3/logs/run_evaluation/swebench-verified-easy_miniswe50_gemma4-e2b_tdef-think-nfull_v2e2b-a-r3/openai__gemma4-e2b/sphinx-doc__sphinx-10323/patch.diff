@@ -1,0 +1,14 @@
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed314..8abc58734 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -414,7 +414,8 @@ class LiteralInclude(SphinxDirective):
+             reader = LiteralIncludeReader(filename, self.options, self.config)
+             text, lines = reader.read(location=location)
+ 
+-            retnode: Element = nodes.literal_block(text, text, source=filename)
++            modified_text = "".join(lines)
++            retnode: Element = nodes.literal_block(modified_text, modified_text, source=filename)
+             retnode['force'] = 'force' in self.options
+             self.set_source_info(retnode)
+             if self.options.get('diff'):  # if diff is set, set udiff

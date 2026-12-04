@@ -1,0 +1,30 @@
+diff --git a/sphinx/domains/python.py b/sphinx/domains/python.py
+index 3ca730e30..147045fa1 100644
+--- a/sphinx/domains/python.py
++++ b/sphinx/domains/python.py
+@@ -476,12 +476,16 @@ class PyObject(ObjectDescription):
+             # explicit prefix given in a signature
+             (fullname, name_prefix) = self.names[-1]
+             if self.allow_nesting:
++            if classes:
++                classes.pop()
+                 prefix = fullname
+             elif name_prefix:
+                 prefix = name_prefix.strip('.')
+         if prefix:
+             self.env.ref_context['py:class'] = prefix
+             if self.allow_nesting:
++            if classes:
++                classes.pop()
+                 classes = self.env.ref_context.setdefault('py:classes', [])
+                 classes.append(prefix)
+         if 'module' in self.options:
+@@ -501,6 +505,8 @@ class PyObject(ObjectDescription):
+         """
+         classes = self.env.ref_context.setdefault('py:classes', [])
+         if self.allow_nesting:
++            if classes:
++                classes.pop()
+             try:
+                 classes.pop()
+             except IndexError:

@@ -1,0 +1,19 @@
+diff --git a/sklearn/impute/_iterative.py b/sklearn/impute/_iterative.py
+index 1d918bc0c..20ca4abe3 100644
+--- a/sklearn/impute/_iterative.py
++++ b/sklearn/impute/_iterative.py
+@@ -610,6 +610,14 @@ class IterativeImputer(_BaseImputer):
+         X_missing_mask = _get_mask(X, self.missing_values)
+         mask_missing_values = X_missing_mask.copy()
+         if self.initial_imputer_ is None:
++            params = {
++                "missing_values": self.missing_values,
++                "strategy": self.initial_strategy,
++                "keep_empty_features": self.keep_empty_features,
++            }
++            if self.initial_strategy == "constant":
++                params["fill_value"] = self.fill_value
++            self.initial_imputer_ = SimpleImputer(**params)
+             self.initial_imputer_ = SimpleImputer(
+                 missing_values=self.missing_values,
+                 strategy=self.initial_strategy,

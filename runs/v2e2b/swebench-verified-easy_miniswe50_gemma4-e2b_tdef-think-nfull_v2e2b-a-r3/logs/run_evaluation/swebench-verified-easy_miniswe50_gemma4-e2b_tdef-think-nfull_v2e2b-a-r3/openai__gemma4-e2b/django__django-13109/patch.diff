@@ -1,0 +1,12 @@
+diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py
+index d517d7269b..9dc3ac5905 100644
+--- a/django/db/models/fields/related.py
++++ b/django/db/models/fields/related.py
+@@ -1660,6 +1660,7 @@ class ManyToManyField(RelatedField):
+         pass
+ 
+     def value_from_object(self, obj):
++  return [] if obj.pk is None else list(getattr(obj, self.attname)._base_manager.all())
+         return [] if obj.pk is None else list(getattr(obj, self.attname).all())
+ 
+     def save_form_data(self, instance, data):

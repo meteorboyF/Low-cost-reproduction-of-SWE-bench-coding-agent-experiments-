@@ -1,0 +1,21 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 52f7ea45ad..b6f2cc0031 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1617,7 +1617,7 @@ def __new__(cls, p, q=None, gcd=None):
+                     except ValueError:
+                         pass  # error will raise below
+                     else:
+-                        return Rational(p.numerator, p.denominator, 1)
++                        return Rational(p.numerator, p.denominator, 1) if q is None else Rational(p.numerator, p.denominator, 1, q)
+ 
+                 if not isinstance(p, Rational):
+                     raise TypeError('invalid input: %s' % p)
+@@ -1626,6 +1626,7 @@ def __new__(cls, p, q=None, gcd=None):
+             gcd = 1
+ 
+         if not isinstance(p, SYMPY_INTS):
++        if isinstance(q, str): q = sympify(q)
+             p = Rational(p)
+             q *= p.q
+             p = p.p

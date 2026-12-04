@@ -1,0 +1,162 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+old mode 100755
+new mode 100644
+index aa21a151bc..e8dab53965
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1140,7 +1140,10 @@ class DateField(DateTimeCheckMixin, Field):
+         return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.auto_now:
+             kwargs['auto_now'] = True
+         if self.auto_now_add:
+@@ -1475,7 +1478,10 @@ class DecimalField(Field):
+         return decimal.Context(prec=self.max_digits)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.max_digits is not None:
+             kwargs['max_digits'] = self.max_digits
+         if self.decimal_places is not None:
+@@ -1585,7 +1591,10 @@ class EmailField(CharField):
+         super().__init__(*args, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         # We do not exclude max_length if it matches default as we want to change
+         # the default in future.
+         return name, path, args, kwargs
+@@ -1627,7 +1636,10 @@ class FilePathField(Field):
+         return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.path != '':
+             kwargs['path'] = self.path
+         if self.match is not None:
+@@ -1822,7 +1834,10 @@ class IPAddressField(Field):
+         super().__init__(*args, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         del kwargs['max_length']
+         return name, path, args, kwargs
+ 
+@@ -1870,7 +1885,10 @@ class GenericIPAddressField(Field):
+         return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.unpack_ipv4 is not False:
+             kwargs['unpack_ipv4'] = self.unpack_ipv4
+         if self.protocol != "both":
+@@ -1929,7 +1947,10 @@ class NullBooleanField(BooleanField):
+         super().__init__(*args, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         del kwargs['null']
+         del kwargs['blank']
+         return name, path, args, kwargs
+@@ -2005,7 +2026,10 @@ class SlugField(CharField):
+         super().__init__(*args, max_length=max_length, db_index=db_index, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if kwargs.get("max_length") == 50:
+             del kwargs['max_length']
+         if self.db_index is False:
+@@ -2122,7 +2146,10 @@ class TimeField(DateTimeCheckMixin, Field):
+         return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.auto_now is not False:
+             kwargs["auto_now"] = self.auto_now
+         if self.auto_now_add is not False:
+@@ -2201,7 +2228,10 @@ class URLField(CharField):
+         super().__init__(verbose_name, name, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if kwargs.get("max_length") == 200:
+             del kwargs['max_length']
+         return name, path, args, kwargs
+@@ -2241,7 +2271,10 @@ class BinaryField(Field):
+         return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         if self.editable:
+             kwargs['editable'] = True
+         else:
+@@ -2291,7 +2324,10 @@ class UUIDField(Field):
+         super().__init__(verbose_name, **kwargs)
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         del kwargs['max_length']
+         return name, path, args, kwargs
+ 
+@@ -2358,7 +2394,10 @@ class AutoFieldMixin:
+             return []
+ 
+     def deconstruct(self):
+-        name, path, args, kwargs = super().deconstruct()
++
++    if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:
++        path = self.__class__.__qualname__
++     if hasattr(self.__class__, "__qualname__") and "." in self.__class__.__qualname__:         path = self.__class__.__qualname__
+         del kwargs['blank']
+         kwargs['primary_key'] = True
+         return name, path, args, kwargs

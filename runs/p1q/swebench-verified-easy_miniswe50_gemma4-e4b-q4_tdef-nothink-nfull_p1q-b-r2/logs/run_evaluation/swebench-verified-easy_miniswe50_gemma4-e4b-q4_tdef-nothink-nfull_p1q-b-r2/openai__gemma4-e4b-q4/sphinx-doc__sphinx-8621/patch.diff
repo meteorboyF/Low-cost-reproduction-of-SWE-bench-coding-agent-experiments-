@@ -1,0 +1,16 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..bc96fcb2d 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -628,3 +628,11 @@ def setup(app: "Sphinx") -> Dict[str, Any]:
+         'parallel_read_safe': True,
+         'parallel_write_safe': True,
+     }
++class KbdRole(SphinxRole):
++    """
++    A custom role for :kbd: to ensure compound key separators 
++    are treated as literal characters within the keystroke.
++    """
++    def run(self) -> Tuple[List[Node], List[system_message]]:
++        # Treat the raw text as a single literal chunk, preventing token splitting
++        return [nodes.literal(self.rawtext, self.rawtext)], []

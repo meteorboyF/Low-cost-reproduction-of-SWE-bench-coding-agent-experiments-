@@ -1,0 +1,17 @@
+diff --git a/django/contrib/admin/views/autocomplete.py b/django/contrib/admin/views/autocomplete.py
+old mode 100755
+new mode 100644
+index 3903e4c98c..ceccaa96c3
+--- a/django/contrib/admin/views/autocomplete.py
++++ b/django/contrib/admin/views/autocomplete.py
+@@ -90,6 +90,10 @@ class AutocompleteJsonView(BaseListView):
+                 type(model_admin).__qualname__
+             )
+ 
++\ \ def serialize_result(self, obj, to_field_name):
++\ \ \ \ return {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++\ \ def serialize_result(self, obj, to_field_name):
++\ \ \ \ return {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
+         to_field_name = getattr(source_field.remote_field, 'field_name', remote_model._meta.pk.attname)
+         to_field_name = remote_model._meta.get_field(to_field_name).attname
+         if not model_admin.to_field_allowed(request, to_field_name):

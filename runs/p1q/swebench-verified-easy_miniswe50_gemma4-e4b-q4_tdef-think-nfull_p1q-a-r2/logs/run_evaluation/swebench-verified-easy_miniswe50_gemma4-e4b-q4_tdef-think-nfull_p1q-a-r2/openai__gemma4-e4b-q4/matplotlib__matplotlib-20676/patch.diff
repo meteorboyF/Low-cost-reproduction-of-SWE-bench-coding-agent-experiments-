@@ -1,0 +1,38 @@
+diff --git a/lib/matplotlib/widgets.py b/lib/matplotlib/widgets.py
+index a199e45d4..a4bb9b85b 100644
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -2105,7 +2105,7 @@ class SpanSelector(_SelectorWidget):
+         props = dict(color=rectprops.get('facecolor', 'r'))
+         props.update(cbook.normalize_kwargs(handle_props, Line2D._alias_map))
+ 
+-        if self._interactive:
++        if self._interactive and self.ax.get_xlim()[0] > 0:
+             self._edge_order = ['min', 'max']
+             self._setup_edge_handle(props)
+ 
+@@ -2205,13 +2205,13 @@ class SpanSelector(_SelectorWidget):
+         if hasattr(self, '_direction') and direction != self._direction:
+             # remove previous artists
+             self._rect.remove()
+-            if self._interactive:
++            if self._interactive and self.ax.get_xlim()[0] > 0:
+                 self._edge_handles.remove()
+                 for artist in self._edge_handles.artists:
+                     self.artists.remove(artist)
+             self._direction = direction
+             self.new_axes(self.ax)
+-            if self._interactive:
++            if self._interactive and self.ax.get_xlim()[0] > 0:
+                 self._setup_edge_handle(self._edge_handles._line_props)
+         else:
+             self._direction = direction
+@@ -2332,7 +2332,7 @@ class SpanSelector(_SelectorWidget):
+     def extents(self, extents):
+         # Update displayed shape
+         self._draw_shape(*extents)
+-        if self._interactive:
++        if self._interactive and self.ax.get_xlim()[0] > 0:
+             # Update displayed handles
+             self._edge_handles.set_data(self.extents)
+         self.set_visible(self.visible)

@@ -1,0 +1,13 @@
+diff --git a/lib/matplotlib/figure.py b/lib/matplotlib/figure.py
+index b4c38368bf..23b77bfaf3 100755
+--- a/lib/matplotlib/figure.py
++++ b/lib/matplotlib/figure.py
+@@ -3612,3 +3612,8 @@ def figaspect(arg):
+     # the min/max dimensions (we don't want figures 10 feet tall!)
+     newsize = np.clip(newsize, figsize_min, figsize_max)
+     return newsize
++    def __getstate__(self):
++        state = self.__dict__.copy()
++        if '_align_label_groups' in state:
++            del state['_align_label_groups']
++        return state

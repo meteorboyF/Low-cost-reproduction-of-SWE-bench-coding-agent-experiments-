@@ -1,0 +1,1828 @@
+diff --git a/sympy/core/operations.py b/sympy/core/operations.py
+index 9de78c20c..bfd09cb4f 100644
+--- a/sympy/core/operations.py
++++ b/sympy/core/operations.py
+@@ -1,457 +1,1823 @@
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from __future__ import print_function, division
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.sympify import _sympify, sympify
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.basic import Basic, _aresame
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.cache import cacheit
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.compatibility import ordered, range
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.logic import fuzzy_and
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.core.evaluate import global_evaluate
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ from sympy.utilities.iterables import sift
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ class AssocOp(Basic):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     """ Associative operations, can separate noncommutative and
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     commutative parts.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     (a op b) op c == a op (b op c) == a op b op c.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     Base class for Add and Mul.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     This is an abstract base class, concrete derived classes must define
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     the attribute `identity`.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     # for performance reason, we don't let is_commutative go to assumptions,
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     # and keep it right here
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     __slots__ = ['is_commutative']
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @cacheit
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def __new__(cls, *args, **options):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from sympy import Order
+++ from sympy import Order, oo, neg_oo
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         args = list(map(_sympify, args))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         args = [a for a in args if a is not cls.identity]
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         evaluate = options.get('evaluate')
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if evaluate is None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             evaluate = global_evaluate[0]
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if not evaluate:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return cls._from_args(args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
+         if len(args) == 0:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return cls.identity
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if len(args) == 1:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return args[0]
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         c_part, nc_part, order_symbols = cls.flatten(args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         is_commutative = not nc_part
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         obj = cls._from_args(c_part + nc_part, is_commutative)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         obj = cls._exec_constructor_postprocessors(obj)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if order_symbols is not None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return Order(obj, *order_symbols)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return obj
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @classmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _from_args(cls, args, is_commutative=None):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """Create new instance with already-processed args"""
+         if len(args) == 0:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return cls.identity
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         elif len(args) == 1:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return args[0]
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         obj = super(AssocOp, cls).__new__(cls, *args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if is_commutative is None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             is_commutative = fuzzy_and(a.is_commutative for a in args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         obj.is_commutative = is_commutative
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return obj
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _new_rawargs(self, *args, **kwargs):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """Create new instance of own class with args exactly as provided by
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         caller but returning the self class identity if args is empty.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            This is handy when we want to optimize things, e.g.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> from sympy import Mul, S
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> from sympy.abc import x, y
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> e = Mul(3, x, y)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> e.args
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                (3, x, y)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> Mul(*e.args[1:])
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                x*y
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> e._new_rawargs(*e.args[1:])  # the same as above, but faster
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                x*y
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            Note: use this with caution. There is no checking of arguments at
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            all. This is best used when you are rebuilding an Add or Mul after
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            simply removing one or more args. If, for example, modifications,
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            result in extra 1s being inserted (as when collecting an
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            expression's numerators and denominators) they will not show up in
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            the result but a Mul will be returned nonetheless:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> m = (x*y)._new_rawargs(S.One, x); m
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                x
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> m == x
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                False
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                >>> m.is_Mul
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            Another issue to be aware of is that the commutativity of the result
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            is based on the commutativity of self. If you are rebuilding the
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            terms that came from a commutative object then there will be no
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            problem, but if self was non-commutative then what you are
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            rebuilding may now be commutative.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            Although this routine tries to do as little as possible with the
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            input, getting the commutativity right is important, so this level
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            of safety is enforced: commutativity will always be recomputed if
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            self is non-commutative and kwarg `reeval=False` has not been
++f cls is Min:
++f cls is Min:
++f cls is Min:
+            passed.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if kwargs.pop('reeval', True) and self.is_commutative is False:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             is_commutative = None
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             is_commutative = self.is_commutative
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return self._from_args(args, is_commutative)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @classmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def flatten(cls, seq):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """Return seq so that none of the elements are of type `cls`. This is
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         the vanilla routine that will be used if a class derived from AssocOp
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         does not define its own flatten routine."""
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # apply associativity, no commutativity property is used
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         new_seq = []
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         while seq:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             o = seq.pop()
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if o.__class__ is cls:  # classes must match exactly
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 seq.extend(o.args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 new_seq.append(o)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # c_part, nc_part, order_symbols
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return [], new_seq, None
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _matches_commutative(self, expr, repl_dict={}, old=False):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         Matches Add/Mul "pattern" to an expression "expr".
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         repl_dict ... a dictionary of (wild: expression) pairs, that get
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                       returned with the results
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         This function is the main workhorse for Add/Mul.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         For instance:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> from sympy import symbols, Wild, sin
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> a = Wild("a")
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> b = Wild("b")
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> c = Wild("c")
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> x, y, z = symbols("x y z")
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> (a+sin(b)*c)._matches_commutative(x+sin(y)*z)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         {a_: x, b_: y, c_: z}
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         In the example above, "a+sin(b)*c" is the pattern, and "x+sin(y)*z" is
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         the expression.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         The repl_dict contains parts that were already matched. For example
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         here:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> (x+sin(b)*c)._matches_commutative(x+sin(y)*z, repl_dict={a: x})
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         {a_: x, b_: y, c_: z}
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         the only function of the repl_dict is to return it in the
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         result, e.g. if you omit it:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> (x+sin(b)*c)._matches_commutative(x+sin(y)*z)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         {b_: y, c_: z}
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         the "a: x" is not returned in the result, but otherwise it is
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         equivalent.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # make sure expr is Expr if pattern is Expr
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .expr import Add, Expr
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from sympy import Mul
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if isinstance(self, Expr) and not isinstance(expr, Expr):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return None
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # handle simple patterns
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if self == expr:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return repl_dict
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         d = self._matches_simple(expr, repl_dict)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if d is not None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return d
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # eliminate exact part from pattern: (2+a+w1+w2).matches(expr) -> (w1+w2).matches(expr-a-2)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .function import WildFunction
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .symbol import Wild
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         wild_part, exact_part = sift(self.args, lambda p:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             p.has(Wild, WildFunction) and not expr.has(p),
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             binary=True)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if not exact_part:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             wild_part = list(ordered(wild_part))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             exact = self._new_rawargs(*exact_part)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             free = expr.free_symbols
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if free and (exact.free_symbols - free):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # there are symbols in the exact part that are not
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # in the expr; but if there are no free symbols, let
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # the matching continue
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 return None
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             newexpr = self._combine_inverse(expr, exact)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if not old and (expr.is_Add or expr.is_Mul):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 if newexpr.count_ops() > expr.count_ops():
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     return None
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             newpattern = self._new_rawargs(*wild_part)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return newpattern.matches(newexpr, repl_dict)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # now to real work ;)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         i = 0
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         saw = set()
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         while expr not in saw:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             saw.add(expr)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             expr_list = (self.identity,) + tuple(ordered(self.make_args(expr)))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             for last_op in reversed(expr_list):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 for w in reversed(wild_part):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     d1 = w.matches(last_op, repl_dict)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if d1 is not None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         d2 = self.xreplace(d1).matches(expr, d1)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         if d2 is not None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             return d2
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if i == 0:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 if self.is_Mul:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # make e**i look like Mul
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if expr.is_Pow and expr.exp.is_Integer:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         if expr.exp > 0:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             expr = Mul(*[expr.base, expr.base**(expr.exp - 1)], evaluate=False)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             expr = Mul(*[1/expr.base, expr.base**(expr.exp + 1)], evaluate=False)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         i += 1
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         continue
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 elif self.is_Add:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # make i*e look like Add
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     c, e = expr.as_coeff_Mul()
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if abs(c) > 1:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         if c > 0:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             expr = Add(*[e, (c - 1)*e], evaluate=False)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             expr = Add(*[-e, (c + 1)*e], evaluate=False)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         i += 1
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         continue
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # try collection on non-Wild symbols
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     from sympy.simplify.radsimp import collect
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     was = expr
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     did = set()
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     for w in reversed(wild_part):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         c, w = w.as_coeff_mul(Wild)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         free = c.free_symbols - did
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         if free:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             did.update(free)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             expr = collect(expr, free)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if expr != was:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         i += 0
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         continue
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 break  # if we didn't continue, there is nothing more to do
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _has_matcher(self):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """Helper for .has()"""
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         def _ncsplit(expr):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # this is not the same as args_cnc because here
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # we don't assume expr is a Mul -- hence deal with args --
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # and always return a set.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             cpart, ncpart = sift(expr.args,
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 lambda arg: arg.is_commutative is True, binary=True)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return set(cpart), ncpart
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         c, nc = _ncsplit(self)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         cls = self.__class__
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         def is_in(expr):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if expr == self:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 return True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             elif not isinstance(expr, Basic):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 return False
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             elif isinstance(expr, cls):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 _c, _nc = _ncsplit(expr)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 if (c & _c) == c:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if not nc:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         return True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     elif len(nc) <= len(_nc):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         for i in range(len(_nc) - len(nc) + 1):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                             if _nc[i:i + len(nc)] == nc:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                                 return True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return False
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return is_in
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _eval_evalf(self, prec):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         Evaluate the parts of self that are numbers; if the whole thing
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         was a number with no functions it would have been evaluated, but
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         it wasn't so we must judiciously extract the numbers and reconstruct
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         the object. This is *not* simply replacing numbers with evaluated
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         numbers. Nunmbers should be handled in the largest pure-number
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         expression as possible. So the code below separates ``self`` into
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         number and non-number parts and evaluates the number parts and
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         walks the args of the non-number part recursively (doing the same
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         thing).
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .add import Add
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .mul import Mul
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .symbol import Symbol
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         from .function import AppliedUndef
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if isinstance(self, (Mul, Add)):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             x, tail = self.as_independent(Symbol, AppliedUndef)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # if x is an AssocOp Function then the _evalf below will
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # call _eval_evalf (here) so we must break the recursion
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if not (tail is self.identity or
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     isinstance(x, AssocOp) and x.is_Function or
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     x is self.identity and isinstance(tail, AssocOp)):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # here, we have a number so we just call to _evalf with prec;
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # prec is not the same as n, it is the binary precision so
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 # that's why we don't call to evalf.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 x = x._evalf(prec) if x is not self.identity else self.identity
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 args = []
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 tail_args = tuple(self.func.make_args(tail))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 for a in tail_args:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # here we call to _eval_evalf since we don't know what we
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # are dealing with and all other _eval_evalf routines should
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # be doing the same thing (i.e. taking binary prec and
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     # finding the evalf-able args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     newa = a._eval_evalf(prec)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     if newa is None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         args.append(a)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                         args.append(newa)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 return self.func(x, *args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # this is the same as above, but there were no pure-number args to
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         # deal with
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         args = []
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         for a in self.args:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             newa = a._eval_evalf(prec)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if newa is None:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 args.append(a)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 args.append(newa)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return self.func(*args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @classmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def make_args(cls, expr):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         Return a sequence of elements `args` such that cls(*args) == expr
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> from sympy import Symbol, Mul, Add
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> x, y = map(Symbol, 'xy')
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> Mul.make_args(x*y)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         (x, y)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> Add.make_args(x*y)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         (x*y,)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         >>> set(Add.make_args(x*y + y)) == set([y, x*y])
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if isinstance(expr, cls):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return expr.args
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return (sympify(expr),)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ class ShortCircuit(Exception):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     pass
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ class LatticeOp(AssocOp):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     Join/meet operations of an algebraic lattice[1].
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     These binary operations are associative (op(op(a, b), c) = op(a, op(b, c))),
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     commutative (op(a, b) = op(b, a)) and idempotent (op(a, a) = op(a) = a).
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     Common examples are AND, OR, Union, Intersection, max or min. They have an
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     identity element (op(identity, a) = a) and an absorbing element
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     conventionally called zero (op(zero, a) = zero).
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     This is an abstract base class, concrete derived classes must declare
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     attributes zero and identity. All defining properties are then respected.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> from sympy import Integer
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> from sympy.core.operations import LatticeOp
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> class my_join(LatticeOp):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     ...     zero = Integer(0)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     ...     identity = Integer(1)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> my_join(2, 3) == my_join(3, 2)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> my_join(2, my_join(3, 4)) == my_join(2, 3, 4)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> my_join(0, 1, 4, 2, 3, 4)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     0
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     >>> my_join(1, 2)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     2
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     References:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     [1] - https://en.wikipedia.org/wiki/Lattice_%28order%29
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     is_commutative = True
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def __new__(cls, *args, **options):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         args = (_sympify(arg) for arg in args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         try:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # /!\ args is a generator and _new_args_filter
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # must be careful to handle as such; this
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # is done so short-circuiting can be done
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # without having to sympify all values
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             _args = frozenset(cls._new_args_filter(args))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         except ShortCircuit:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return sympify(cls.zero)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if not _args:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return sympify(cls.identity)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         elif len(_args) == 1:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return set(_args).pop()
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # XXX in almost every other case for __new__, *_args is
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             # passed along, but the expectation here is for _args
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             obj = super(AssocOp, cls).__new__(cls, _args)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             obj._argset = _args
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return obj
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @classmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _new_args_filter(cls, arg_sequence, call_cls=None):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """Generator filtering args"""
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         ncls = call_cls or cls
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         for arg in arg_sequence:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             if arg == ncls.zero:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 raise ShortCircuit(arg)
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             elif arg == ncls.identity:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 continue
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             elif arg.func == ncls:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 for x in arg.args:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                     yield x
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+                 yield arg
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @classmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def make_args(cls, expr):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         Return a set of args such that cls(*arg_set) == expr.
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         """
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         if isinstance(expr, cls):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return expr._argset
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         else:
++f cls is Min:
++f cls is Min:
++f cls is Min:
+             return frozenset([sympify(expr)])
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @property
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @cacheit
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def args(self):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return tuple(ordered(self._argset))
++f cls is Min:
++f cls is Min:
++f cls is Min:
+ 
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     @staticmethod
++f cls is Min:
++f cls is Min:
++f cls is Min:
+     def _compare_pretty(a, b):
++f cls is Min:
++f cls is Min:
++f cls is Min:
+         return (str(a) > str(b)) - (str(a) < str(b))

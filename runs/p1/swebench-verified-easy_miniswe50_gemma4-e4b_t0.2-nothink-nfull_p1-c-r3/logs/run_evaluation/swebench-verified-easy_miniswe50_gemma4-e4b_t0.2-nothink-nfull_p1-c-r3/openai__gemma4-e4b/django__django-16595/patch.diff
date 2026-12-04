@@ -1,0 +1,49 @@
+diff --git a/django/db/migrations/operations/fields.py b/django/db/migrations/operations/fields.py
+index cd3aab43ad..d22a013854 100755
+--- a/django/db/migrations/operations/fields.py
++++ b/django/db/migrations/operations/fields.py
+@@ -67,6 +67,8 @@ class FieldOperation(Operation):
+         )
+ 
+     def reduce(self, operation, app_label):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++                    return [operation]
+         return super().reduce(operation, app_label) or not operation.references_field(
+             self.model_name, self.name, app_label
+         )
+@@ -127,6 +129,8 @@ class AddField(FieldOperation):
+         return "%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++                    return [operation]
+         if isinstance(operation, FieldOperation) and self.is_same_field_operation(
+             operation
+         ):
+@@ -185,6 +189,8 @@ class RemoveField(FieldOperation):
+         return "remove_%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++                    return [operation]
+         from .models import DeleteModel
+ 
+         if (
+@@ -247,6 +253,8 @@ class AlterField(FieldOperation):
+         return "alter_%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++                    return [operation]
+         if isinstance(operation, RemoveField) and self.is_same_field_operation(
+             operation
+         ):
+@@ -337,6 +345,8 @@ class RenameField(FieldOperation):
+         )
+ 
+     def reduce(self, operation, app_label):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++                    return [operation]
+         if (
+             isinstance(operation, RenameField)
+             and self.is_same_model_operation(operation)

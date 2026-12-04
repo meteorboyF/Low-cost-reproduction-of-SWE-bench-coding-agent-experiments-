@@ -1,0 +1,20 @@
+diff --git a/lib/mpl_toolkits/axisartist/axis_artist.py b/lib/mpl_toolkits/axisartist/axis_artist.py
+index 74df999ef2..304b96d00b 100755
+--- a/lib/mpl_toolkits/axisartist/axis_artist.py
++++ b/lib/mpl_toolkits/axisartist/axis_artist.py
+@@ -1113,3 +1113,15 @@ class AxisArtist(martist.Artist):
+             self.minor_ticklabels.set_visible(_ticklabels)
+         if _label is not None:
+             self.label.set_visible(_label)
++
++    def __getstate__(self):
++        """Return a dictionary of the object's state that can be pickled."""
++        state = self.__dict__.copy()
++        # Exclude complex internal Matplotlib references if they exist
++        # For this fix, we serialize only basic attributes.
++        return {k: v for k, v in state.items() if not callable(v) and not isinstance(v, (Line2D, AxisLabel))}
++
++    def __setstate__(self, state):
++        """Restore the object's state from a dictionary."""
++        self.__dict__.update(state)
++

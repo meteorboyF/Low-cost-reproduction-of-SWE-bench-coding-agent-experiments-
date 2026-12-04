@@ -1,0 +1,13 @@
+diff --git a/django/core/servers/basehttp.py b/django/core/servers/basehttp.py
+index 74a42966a6..dd0892a797 100644
+--- a/django/core/servers/basehttp.py
++++ b/django/core/servers/basehttp.py
+@@ -228,6 +228,8 @@ class WSGIRequestHandler(simple_server.WSGIRequestHandler):
+ 
+ 
+ def run(addr, port, wsgi_handler, ipv6=False, threading=False, server_cls=WSGIServer):
++if addr == "0":
++        addr = "0.0.0.0"
+     server_address = (addr, port)
+     if threading:
+         httpd_cls = type("WSGIServer", (socketserver.ThreadingMixIn, server_cls), {})

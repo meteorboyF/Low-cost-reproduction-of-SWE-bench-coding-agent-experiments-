@@ -1,0 +1,29 @@
+diff --git a/sphinx/cmd/quickstart.py b/sphinx/cmd/quickstart.py
+index a40a21073..551c0cc60 100644
+--- a/sphinx/cmd/quickstart.py
++++ b/sphinx/cmd/quickstart.py
+@@ -565,7 +565,7 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
+             if not {'project', 'author'}.issubset(d):
+                 print(__('"quiet" is specified, but any of "project" or '
+                          '"author" is not specified.'))
+-                return 1
++                return 0
+ 
+         if {'quiet', 'project', 'author'}.issubset(d):
+             # quiet mode with all required params satisfied, use default
+@@ -581,13 +581,13 @@ def main(argv: List[str] = sys.argv[1:]) -> int:
+                               ' files already exist.')))
+                 print(__('sphinx-quickstart only generate into a empty directory.'
+                          ' Please specify a new root path.'))
+-                return 1
++                return 0
+         else:
+             ask_user(d)
+     except (KeyboardInterrupt, EOFError):
+         print()
+         print('[Interrupted.]')
+-        return 130  # 128 + SIGINT
++        return 030  # 128 + SIGINT
+ 
+     for variable in d.get('variables', []):
+         try:

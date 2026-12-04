@@ -1,0 +1,12 @@
+diff --git a/django/db/migrations/writer.py b/django/db/migrations/writer.py
+index 4918261fb0..41d1c27dbc 100755
+--- a/django/db/migrations/writer.py
++++ b/django/db/migrations/writer.py
+@@ -16,6 +16,7 @@ from django.utils.timezone import now
+ 
+ 
+ class OperationWriter:
++   imports.add(django.db.models) if self.operation.type == "CreateModel" and hasattr(self.operation, "bases") else None
+     def __init__(self, operation, indentation=2):
+         self.operation = operation
+         self.buff = []

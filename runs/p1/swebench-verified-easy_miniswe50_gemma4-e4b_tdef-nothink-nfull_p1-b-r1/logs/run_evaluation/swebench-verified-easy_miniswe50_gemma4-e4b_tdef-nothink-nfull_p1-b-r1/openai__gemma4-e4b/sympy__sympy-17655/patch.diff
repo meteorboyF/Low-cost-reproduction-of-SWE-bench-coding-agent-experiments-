@@ -1,0 +1,17 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..0b3c4ef06a 100755
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -39,6 +39,12 @@
+ 
+ 
+ class Point(GeometryEntity):
++    def __mul__(self, other):
++        if not isinstance(other, (int, float, S, Expr)): raise TypeError("Point multiplication only supports numeric or SymPy expressions")
++        return Point(*(self.args[i] * other for i in range(len(self.args))))
++
++    def __rmul__(self, other):
++        return self.__mul__(other)
+     """A point in a n-dimensional Euclidean space.
+ 
+     Parameters

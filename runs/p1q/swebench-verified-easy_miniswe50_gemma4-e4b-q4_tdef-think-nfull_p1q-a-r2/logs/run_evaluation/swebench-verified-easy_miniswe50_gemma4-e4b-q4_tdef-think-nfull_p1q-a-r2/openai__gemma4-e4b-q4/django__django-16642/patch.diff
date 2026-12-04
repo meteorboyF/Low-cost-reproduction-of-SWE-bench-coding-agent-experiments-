@@ -1,0 +1,14 @@
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..8ec52af260 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -606,6 +606,9 @@ class FileResponse(StreamingHttpResponse):
+         if self._no_explicit_content_type:
+             if filename:
+                 content_type, encoding = mimetypes.guess_type(filename)
++if filename.lower().endswith(".z"): content_type = "application/zip"
++
++elif filename.lower().endswith(".br"): content_type = "application/x-brotli"
+                 # Encoding isn't set to prevent browsers from automatically
+                 # uncompressing files.
+                 content_type = {

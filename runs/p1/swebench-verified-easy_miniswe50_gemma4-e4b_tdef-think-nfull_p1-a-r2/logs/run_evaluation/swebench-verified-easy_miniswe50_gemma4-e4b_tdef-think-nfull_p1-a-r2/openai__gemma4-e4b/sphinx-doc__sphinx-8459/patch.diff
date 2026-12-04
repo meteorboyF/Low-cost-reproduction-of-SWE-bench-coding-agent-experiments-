@@ -1,0 +1,10 @@
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -40,6 +40,10 @@
+     annotations = app.env.temp_data.get('annotations', {})
++    aliases = app.config.autodoc_type_aliases or {}
++    for k, v in annotations.items():
++        annotations[k] = aliases.get(v, v)
+     if annotations.get(fullname, {}):
+         field_lists = [n for n in contentnode if isinstance(n, nodes.field_list)]
+         if field_lists == []:

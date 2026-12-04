@@ -1,0 +1,232 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+old mode 100755
+new mode 100644
+index 982816be3a..6c8f1bce41
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -125,8 +125,21 @@ class CreateModel(ModelOperation):
+         if (isinstance(operation, DeleteModel) and
+                 self.name_lower == operation.name_lower and
+                 not self.options.get("proxy", False)):
+-            return []
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++]
+         elif isinstance(operation, RenameModel) and self.name_lower == operation.old_name_lower:
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
+             return [
+                 CreateModel(
+                     operation.new_name,
+@@ -136,12 +149,45 @@ class CreateModel(ModelOperation):
+                     managers=self.managers,
+                 ),
+             ]
++
++        elif isinstance(operation, RenameModel) and self.name_lower == operation.old_name_lower:
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
+         elif isinstance(operation, AlterModelOptions) and self.name_lower == operation.name_lower:
+             options = {**self.options, **operation.options}
+             for key in operation.ALTER_OPTION_KEYS:
+                 if key not in operation.options:
+                     options.pop(key, None)
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
+             return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                 CreateModel(
+                     self.name,
+                     fields=self.fields,
+@@ -151,7 +197,18 @@ class CreateModel(ModelOperation):
+                 ),
+             ]
+         elif isinstance(operation, AlterTogetherOptionOperation) and self.name_lower == operation.name_lower:
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
+             return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                 CreateModel(
+                     self.name,
+                     fields=self.fields,
+@@ -161,7 +218,18 @@ class CreateModel(ModelOperation):
+                 ),
+             ]
+         elif isinstance(operation, AlterOrderWithRespectTo) and self.name_lower == operation.name_lower:
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
+             return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                 CreateModel(
+                     self.name,
+                     fields=self.fields,
+@@ -172,7 +240,18 @@ class CreateModel(ModelOperation):
+             ]
+         elif isinstance(operation, FieldOperation) and self.name_lower == operation.model_name_lower:
+             if isinstance(operation, AddField):
+-                return [
++                
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                     CreateModel(
+                         self.name,
+                         fields=self.fields + [(operation.name, operation.field)],
+@@ -182,7 +261,18 @@ class CreateModel(ModelOperation):
+                     ),
+                 ]
+             elif isinstance(operation, AlterField):
+-                return [
++                
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                     CreateModel(
+                         self.name,
+                         fields=[
+@@ -207,7 +297,18 @@ class CreateModel(ModelOperation):
+                 order_with_respect_to = options.get('order_with_respect_to')
+                 if order_with_respect_to == operation.name_lower:
+                     del options['order_with_respect_to']
+-                return [
++                
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                     CreateModel(
+                         self.name,
+                         fields=[
+@@ -232,7 +333,18 @@ class CreateModel(ModelOperation):
+                 order_with_respect_to = options.get('order_with_respect_to')
+                 if order_with_respect_to == operation.old_name:
+                     options['order_with_respect_to'] = operation.new_name
+-                return [
++                
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                     CreateModel(
+                         self.name,
+                         fields=[
+@@ -392,7 +504,18 @@ class RenameModel(ModelOperation):
+     def reduce(self, operation, app_label):
+         if (isinstance(operation, RenameModel) and
+                 self.new_name_lower == operation.old_name_lower):
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
+             return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++
+                 RenameModel(
+                     self.old_name,
+                     operation.new_name,
+@@ -409,7 +532,18 @@ class RenameModel(ModelOperation):
+ class ModelOptionOperation(ModelOperation):
+     def reduce(self, operation, app_label):
+         if isinstance(operation, (self.__class__, DeleteModel)) and self.name_lower == operation.name_lower:
+-            return [operation]
++            
++            if hasattr(operation, "db_table") and operation.db_table is not None: return []
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ]
++operation]
+         return super().reduce(operation, app_label)
+ 
+ 

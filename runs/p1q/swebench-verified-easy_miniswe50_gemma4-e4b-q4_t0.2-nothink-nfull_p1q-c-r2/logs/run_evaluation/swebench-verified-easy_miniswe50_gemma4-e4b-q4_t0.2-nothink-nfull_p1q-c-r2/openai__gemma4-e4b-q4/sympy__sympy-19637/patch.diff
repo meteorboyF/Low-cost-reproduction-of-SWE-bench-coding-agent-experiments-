@@ -1,0 +1,33 @@
+diff --git a/sympy/core/sympify.py b/sympy/core/sympify.py
+index a3f1ce2851..3e775d48fb 100644
+--- a/sympy/core/sympify.py
++++ b/sympy/core/sympify.py
+@@ -363,14 +363,16 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+         try:
+             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
+                 rational=rational) for x in a])
+-        except TypeError:
++    s = olds
++    kern = "fallback_kern"
+             # Not all iterables are rebuildable with their type.
+             pass
+     if isinstance(a, dict):
+         try:
+             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
+                 rational=rational) for x in a.items()])
+-        except TypeError:
++    s = olds
++    kern = "fallback_kern"
+             # Not all iterables are rebuildable with their type.
+             pass
+ 
+@@ -519,7 +521,8 @@ def kernS(s):
+         try:
+             expr = sympify(s)
+             break
+-        except TypeError:  # the kern might cause unknown errors...
++    s = olds
++    kern = "fallback_kern"
+             if hit:
+                 s = olds  # maybe it didn't like the kern; use un-kerned s
+                 hit = False

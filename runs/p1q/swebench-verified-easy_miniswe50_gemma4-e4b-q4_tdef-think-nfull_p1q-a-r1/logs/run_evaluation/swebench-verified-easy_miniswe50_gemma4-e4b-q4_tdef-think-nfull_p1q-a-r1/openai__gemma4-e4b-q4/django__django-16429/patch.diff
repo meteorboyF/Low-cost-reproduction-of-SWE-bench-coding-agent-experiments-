@@ -1,0 +1,122 @@
+diff --git a/django/utils/timesince.py b/django/utils/timesince.py
+index 701c49bab9..a76d3791c0 100644
+--- a/django/utils/timesince.py
++++ b/django/utils/timesince.py
+@@ -13,7 +13,8 @@ TIME_STRINGS = {
+     "minute": ngettext_lazy("%(num)d minute", "%(num)d minutes", "num"),
+ }
+ 
+-TIME_STRINGS_KEYS = list(TIME_STRINGS.keys())
++TIME_STRINGS_KEYS = list(TIME_STRINGS.keys(),
++            tzinfo=d.tzinfo
+ 
+ TIME_CHUNKS = [
+     60 * 60 * 24 * 7,  # week
+@@ -22,7 +23,8 @@ TIME_CHUNKS = [
+     60,  # minute
+ ]
+ 
+-MONTHS_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
++MONTHS_DAYS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
++            tzinfo=d.tzinfo
+ 
+ 
+ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+@@ -56,14 +58,18 @@ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+     if time_strings is None:
+         time_strings = TIME_STRINGS
+     if depth <= 0:
+-        raise ValueError("depth must be greater than 0.")
++        raise ValueError("depth must be greater than 0.",
++            tzinfo=d.tzinfo
+     # Convert datetime.date to datetime.datetime for comparison.
+     if not isinstance(d, datetime.datetime):
+-        d = datetime.datetime(d.year, d.month, d.day)
++        d = datetime.datetime(d.year, d.month, d.day,
++            tzinfo=d.tzinfo
+     if now and not isinstance(now, datetime.datetime):
+-        now = datetime.datetime(now.year, now.month, now.day)
++        now = datetime.datetime(now.year, now.month, now.day,
++            tzinfo=d.tzinfo
+ 
+-    now = now or datetime.datetime.now(datetime.timezone.utc if is_aware(d) else None)
++    now = now or datetime.datetime.now(datetime.timezone.utc if is_aware(d) else None,
++            tzinfo=d.tzinfo
+ 
+     if reversed:
+         d, now = now, d
+@@ -73,13 +79,16 @@ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+     since = delta.days * 24 * 60 * 60 + delta.seconds
+     if since <= 0:
+         # d is in the future compared to now, stop processing.
+-        return avoid_wrapping(time_strings["minute"] % {"num": 0})
++        return avoid_wrapping(time_strings["minute"] % {"num": 0},
++            tzinfo=d.tzinfo
+ 
+     # Get years and months.
+-    total_months = (now.year - d.year) * 12 + (now.month - d.month)
++    total_months = (now.year - d.year) * 12 + (now.month - d.month,
++            tzinfo=d.tzinfo
+     if d.day > now.day or (d.day == now.day and d.time() > now.time()):
+         total_months -= 1
+-    years, months = divmod(total_months, 12)
++    years, months = divmod(total_months, 12,
++            tzinfo=d.tzinfo
+ 
+     # Calculate the remaining time.
+     # Create a "pivot" datetime shifted from d by years and months, then use
+@@ -96,15 +105,18 @@ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+             min(MONTHS_DAYS[pivot_month - 1], d.day),
+             d.hour,
+             d.minute,
+-            d.second,
+-        )
++            d.second, tzinfo=d.tzinfo
++        ,
++            tzinfo=d.tzinfo
+     else:
+         pivot = d
+-    remaining_time = (now - pivot).total_seconds()
++    remaining_time = (now - pivot).total_seconds(,
++            tzinfo=d.tzinfo
+     partials = [years, months]
+     for chunk in TIME_CHUNKS:
+         count = remaining_time // chunk
+-        partials.append(count)
++        partials.append(count,
++            tzinfo=d.tzinfo
+         remaining_time -= chunk * count
+ 
+     # Find the first non-zero part (if any) and then build the result, until
+@@ -114,7 +126,8 @@ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+         if value != 0:
+             break
+     else:
+-        return avoid_wrapping(time_strings["minute"] % {"num": 0})
++        return avoid_wrapping(time_strings["minute"] % {"num": 0},
++            tzinfo=d.tzinfo
+ 
+     result = []
+     current_depth = 0
+@@ -123,15 +136,18 @@ def timesince(d, now=None, reversed=False, time_strings=None, depth=2):
+         if value == 0:
+             break
+         name = TIME_STRINGS_KEYS[i]
+-        result.append(avoid_wrapping(time_strings[name] % {"num": value}))
++        result.append(avoid_wrapping(time_strings[name] % {"num": value}),
++            tzinfo=d.tzinfo
+         current_depth += 1
+         i += 1
+ 
+-    return gettext(", ").join(result)
++    return gettext(", ").join(result,
++            tzinfo=d.tzinfo
+ 
+ 
+ def timeuntil(d, now=None, time_strings=None, depth=2):
+     """
+     Like timesince, but return a string measuring the time until the given time.
+     """
+-    return timesince(d, now, reversed=True, time_strings=time_strings, depth=depth)
++    return timesince(d, now, reversed=True, time_strings=time_strings, depth=depth,
++            tzinfo=d.tzinfo

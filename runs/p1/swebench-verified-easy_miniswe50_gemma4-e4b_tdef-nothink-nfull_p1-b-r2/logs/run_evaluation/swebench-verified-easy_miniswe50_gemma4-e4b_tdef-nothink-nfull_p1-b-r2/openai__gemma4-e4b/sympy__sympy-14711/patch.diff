@@ -1,0 +1,54 @@
+diff --git a/sympy/physics/vector/vector.py b/sympy/physics/vector/vector.py
+index a048ee57f..df8372c91 100644
+--- a/sympy/physics/vector/vector.py
++++ b/sympy/physics/vector/vector.py
+@@ -57,6 +57,7 @@ def __hash__(self):
+ 
+     def __add__(self, other):
+         """The add operator for Vector. """
++        if other == 0: return self
+         other = _check_vector(other)
+         return Vector(self.args + other.args)
+ 
+@@ -91,6 +92,7 @@ def __and__(self, other):
+         from sympy.physics.vector.dyadic import Dyadic
+         if isinstance(other, Dyadic):
+             return NotImplemented
++        if other == 0: return self
+         other = _check_vector(other)
+         out = S(0)
+         for i, v1 in enumerate(self.args):
+@@ -124,7 +126,8 @@ def __eq__(self, other):
+         if other == 0:
+             other = Vector(0)
+         try:
+-            other = _check_vector(other)
++            if other == 0: return self
++        other = _check_vector(other)
+         except TypeError:
+             return False
+         if (self.args == []) and (other.args == []):
+@@ -193,6 +196,7 @@ def __or__(self, other):
+         """
+ 
+         from sympy.physics.vector.dyadic import Dyadic
++        if other == 0: return self
+         other = _check_vector(other)
+         ol = Dyadic(0)
+         for i, v in enumerate(self.args):
+@@ -319,6 +323,7 @@ def __ror__(self, other):
+         """
+ 
+         from sympy.physics.vector.dyadic import Dyadic
++        if other == 0: return self
+         other = _check_vector(other)
+         ol = Dyadic(0)
+         for i, v in enumerate(other.args):
+@@ -417,6 +422,7 @@ def __xor__(self, other):
+         from sympy.physics.vector.dyadic import Dyadic
+         if isinstance(other, Dyadic):
+             return NotImplemented
++        if other == 0: return self
+         other = _check_vector(other)
+         if other.args == []:
+             return Vector(0)

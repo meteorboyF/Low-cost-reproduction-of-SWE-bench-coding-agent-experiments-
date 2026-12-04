@@ -1,0 +1,13 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index b48d0df9c0..8aa14b2a98 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -189,6 +189,8 @@ class QuerySet:
+         self._db = using
+         self._hints = hints or {}
+         self._query = query or sql.Query(self.model)
++ if hasattr(self._query, "values_query") and self._query.values_query: 
++     self._iterable_class = ValuesIterable
+         self._result_cache = None
+         self._sticky_filter = False
+         self._for_write = False

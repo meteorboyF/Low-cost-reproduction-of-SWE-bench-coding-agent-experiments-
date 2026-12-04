@@ -1,0 +1,15 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index aa21a151bc..cc9e50878c 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -563,8 +563,9 @@ class Field(RegisterLookupMixin):
+                              self.name)
+ 
+     def get_pk_value_on_save(self, instance):
++    if instance.pk is not None: return instance.pk
+         """
+-        Hook to generate new PK values on save. This method is called when
++        Hook to generate new PK values on save. If pk is explicitly set on instance, use it.
+         saving instances with no primary key value set. If this method returns
+         something else than None, then the returned value is used when saving
+         the new instance.

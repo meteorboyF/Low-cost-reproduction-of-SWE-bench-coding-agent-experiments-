@@ -1,0 +1,28 @@
+diff --git a/sympy/simplify/simplify.py b/sympy/simplify/simplify.py
+index c6b511f20..02eed3f6d 100644
+--- a/sympy/simplify/simplify.py
++++ b/sympy/simplify/simplify.py
+@@ -200,7 +200,17 @@ def _is_sum_surds(p):
+ 
+ 
+ def posify(eq):
++    if hasattr(eq, "_assumptions") and eq._assumptions.get("finite") is True:
++        finite_assumption_present = True
++    else:
++        finite_assumption_present = False
++
+     """Return eq (with generic symbols made positive) and a
++    if hasattr(eq, "_assumptions") and eq._assumptions.get("finite") is True:
++        finite_assumption_present = True
++    else:
++        finite_assumption_present = False
++
+     dictionary containing the mapping between the old and new
+     symbols.
+ 
+@@ -1827,3 +1837,5 @@ def compare(s, alt_s):
+     else:
+         simp = simp.doit(inv_expand=False)
+     return simp
++    if finite_assumption_present and hasattr(eq, '_assumptions'):
++        eq._assumptions.update({'finite': True})

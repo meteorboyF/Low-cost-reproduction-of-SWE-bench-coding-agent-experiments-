@@ -1,0 +1,23 @@
+diff --git a/sphinx/util/docfields.py b/sphinx/util/docfields.py
+index 3a3367ebe..4d38ce934 100644
+--- a/sphinx/util/docfields.py
++++ b/sphinx/util/docfields.py
+@@ -237,8 +237,9 @@ class DocFieldTransformer:
+             field_name = cast(nodes.field_name, field[0])
+             field_body = cast(nodes.field_body, field[1])
+             try:
++tfieldtype_name, fieldarg = fieldtype_name_full.rsplit(None, 1) if " " in fieldtype_name_full else (fieldtype_name_full, "")
+                 # split into field type and argument
+-                fieldtype_name, fieldarg = field_name.astext().split(None, 1)
++                fieldtype_name_full = field_name.astext()
+             except ValueError:
+                 # maybe an argument-less field type?
+                 fieldtype_name, fieldarg = field_name.astext(), ''
+@@ -298,6 +299,7 @@ class DocFieldTransformer:
+             # also support syntax like ``:param type name:``
+             if typedesc.is_typed:
+                 try:
++tfieldtype_name, fieldarg = fieldtype_name_full.rsplit(None, 1) if " " in fieldtype_name_full else (fieldtype_name_full, "")
+                     argtype, argname = fieldarg.split(None, 1)
+                 except ValueError:
+                     pass

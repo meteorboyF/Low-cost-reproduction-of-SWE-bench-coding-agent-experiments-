@@ -1,0 +1,86 @@
+--- a/testbed/sklearn/feature_selection/_sequential.py
++++ b/testbed/sklearn/feature_selection/_sequential.py
+@@ -102,16 +102,27 @@
+     def _get_best_new_feature_score(self, estimator, X, y, current_mask):
+         # Return the best new feature and its score to add to the current_mask,
+         # i.e. return the best new feature and its score to add (resp. remove)
+-        # when doing forward selection (resp. backward selection).
+-        # Feature will be added if the current score and past score are greater
+-        # than tol when n_feature is auto,
+-        candidate_feature_indices = np.flatnonzero(~current_mask)
+-        scores = {}
+-        for feature_idx in candidate_feature_indices:
+-            candidate_mask = current_mask.copy()
+-            candidate_mask[feature_idx] = True
+-            if self.direction == "backward":
+-                candidate_mask = ~candidate_mask
+-            X_new = X[:, candidate_mask]
+-            scores[feature_idx] = cross_val_score(
+-                estimator,
+-                X_new,
+-                y,
+-                cv=self.cv,
+-                scoring=self.scoring,
+-                n_jobs=self.n_jobs,
+-            ).mean()
+-        new_feature_idx = max(scores, key=lambda feature_idx: scores[feature_idx])
+-        return new_feature_idx, scores[new_feature_idx]
++        candidate_feature_indices = np.flatnonzero(~current_mask)
++        scores = {}
++
++        if hasattr(self.cv, '__iter__') and not isinstance(self.cv, (int, float)):
++            # Handle iterable CV splits (like those from cv.split())
++            mean_scores = []
++            for split in self.cv:
++                train_indices, test_indices = split
++                X_train, X_test = X[train_indices], X[test_indices]
++                y_train, y_test = y[train_indices], y[test_indices]
++
++                score = cross_val_score(
++                    estimator,
++                    X_train,
++                    y_train,
++                    cv=self.cv,
++                    scoring=self.scoring,
++                    n_jobs=self.n_jobs,
++                ).mean()
++                mean_scores.append(score)
++            
++            mean_score = np.mean(mean_scores)
++
++            # Calculate score for each candidate feature using the aggregated mean score logic
++            for feature_idx in candidate_feature_indices:
++                candidate_mask = current_mask.copy()
++                candidate_mask[feature_idx] = True
++                if self.direction == "backward":
++                    candidate_mask = ~candidate_mask
++                X_new = X[:, candidate_mask]
++                
++                score = cross_val_score(
++                    estimator,
++                    X_new,
++                    y,
++                    cv=self.cv,
++                    scoring=self.scoring,
++                    n_jobs=self.n_jobs,
++                ).mean()
++                scores[feature_idx] = score
++        else:
++            # Handle single CV integer or None
++            for feature_idx in candidate_feature_indices:
++                candidate_mask = current_mask.copy()
++                candidate_mask[feature_idx] = True
++                if self.direction == "backward":
++                    candidate_mask = ~candidate_mask
++                X_new = X[:, candidate_mask]
++                scores[feature_idx] = cross_val_score(
++                    estimator,
++                    X_new,
++                    y,
++                    cv=self.cv,
++                    scoring=self.scoring,
++                    n_jobs=self.n_jobs,
++                ).mean()
++
+         new_feature_idx = max(scores, key=lambda feature_idx: scores[feature_idx])
+         return new_feature_idx, scores[new_feature_idx]

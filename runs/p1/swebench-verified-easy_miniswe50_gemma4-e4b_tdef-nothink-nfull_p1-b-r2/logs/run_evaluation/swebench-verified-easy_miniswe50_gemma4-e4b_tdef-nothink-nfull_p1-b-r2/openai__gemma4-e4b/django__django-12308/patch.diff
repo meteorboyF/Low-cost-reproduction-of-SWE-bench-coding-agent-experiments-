@@ -1,0 +1,22 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..70a0ac2f25 100755
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -386,6 +386,8 @@ def display_for_field(value, field, empty_value_display):
+     # general null test.
+     elif isinstance(field, models.BooleanField):
+         return _boolean_icon(value)
++ elif isinstance(field, models.JSONField) and value is not None:
++		return value.prepare_value()
+     elif value is None:
+         return empty_value_display
+     elif isinstance(field, models.DateTimeField):
+@@ -407,6 +409,8 @@ def display_for_value(value, empty_value_display, boolean=False):
+ 
+     if boolean:
+         return _boolean_icon(value)
++ elif isinstance(field, models.JSONField) and value is not None:
++		return value.prepare_value()
+     elif value is None:
+         return empty_value_display
+     elif isinstance(value, bool):

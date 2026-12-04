@@ -1,0 +1,74 @@
+diff --git a/django/db/migrations/operations/fields.py b/django/db/migrations/operations/fields.py
+index cd3aab43ad..2305533b47 100755
+--- a/django/db/migrations/operations/fields.py
++++ b/django/db/migrations/operations/fields.py
+@@ -67,6 +67,13 @@ class FieldOperation(Operation):
+         )
+ 
+     def reduce(self, operation, app_label):
++        if isinstance(operation, AlterField) and self.is_same_field_operation(
++            operation
++        ):
++            return [operation]
++        return super().reduce(operation, app_label) or not operation.references_field(
++            self.model_name, self.name, app_label
++        )
+         return super().reduce(operation, app_label) or not operation.references_field(
+             self.model_name, self.name, app_label
+         )
+@@ -127,6 +134,13 @@ class AddField(FieldOperation):
+         return "%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++        if isinstance(operation, AlterField) and self.is_same_field_operation(
++            operation
++        ):
++            return [operation]
++        return super().reduce(operation, app_label) or not operation.references_field(
++            self.model_name, self.name, app_label
++        )
+         if isinstance(operation, FieldOperation) and self.is_same_field_operation(
+             operation
+         ):
+@@ -185,6 +199,13 @@ class RemoveField(FieldOperation):
+         return "remove_%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++        if isinstance(operation, AlterField) and self.is_same_field_operation(
++            operation
++        ):
++            return [operation]
++        return super().reduce(operation, app_label) or not operation.references_field(
++            self.model_name, self.name, app_label
++        )
+         from .models import DeleteModel
+ 
+         if (
+@@ -247,6 +268,13 @@ class AlterField(FieldOperation):
+         return "alter_%s_%s" % (self.model_name_lower, self.name_lower)
+ 
+     def reduce(self, operation, app_label):
++        if isinstance(operation, AlterField) and self.is_same_field_operation(
++            operation
++        ):
++            return [operation]
++        return super().reduce(operation, app_label) or not operation.references_field(
++            self.model_name, self.name, app_label
++        )
+         if isinstance(operation, RemoveField) and self.is_same_field_operation(
+             operation
+         ):
+@@ -337,6 +365,13 @@ class RenameField(FieldOperation):
+         )
+ 
+     def reduce(self, operation, app_label):
++        if isinstance(operation, AlterField) and self.is_same_field_operation(
++            operation
++        ):
++            return [operation]
++        return super().reduce(operation, app_label) or not operation.references_field(
++            self.model_name, self.name, app_label
++        )
+         if (
+             isinstance(operation, RenameField)
+             and self.is_same_model_operation(operation)

@@ -1,0 +1,22 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 3ce711f3f1..f4b3966856 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1732,17 +1732,6 @@ class Model(metaclass=ModelBase):
+         # Any field name that is not present in field_names does not exist.
+         # Also, ordering by m2m fields is not allowed.
+         opts = cls._meta
+-        valid_fields = set(chain.from_iterable(
+-            (f.name, f.attname) if not (f.auto_created and not f.concrete) else (f.field.related_query_name(),)
+-            for f in chain(opts.fields, opts.related_objects)
+-        ))
+-
+-        invalid_fields.extend(fields - valid_fields)
+-
+-        for invalid_field in invalid_fields:
+-            errors.append(
+-                checks.Error(
+-                    "'ordering' refers to the nonexistent field, related "
+                     "field, or lookup '%s'." % invalid_field,
+                     obj=cls,
+                     id='models.E015',

@@ -1,0 +1,36 @@
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index af4b47bb0..3193e929c 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -91,7 +91,14 @@ def modify_field_list(node: nodes.field_list, annotations: Dict[str, str]) -> No
+                 # :param xxx:
+                 arg = arguments.setdefault(parts[1], {})
+                 arg['param'] = True
+-            elif len(parts) > 2:
++                elif len(parts) > 2:
++                    # :param type name: or :param type arg1 arg2:
++                    name = parts[-1]
++                    type_str = ' '.join(parts[:-1])
++                    arg = arguments.setdefault(name, {})
++                    arg['param'] = True
++                    arg['type'] = True
++                    arg['type_str'] = type_str
+                 # :param xxx yyy:
+                 name = ' '.join(parts[2:])
+                 arg = arguments.setdefault(name, {})
+@@ -141,7 +148,14 @@ def augment_descriptions_with_types(
+             if len(parts) == 2:
+                 # :param xxx:
+                 has_description.add(parts[1])
+-            elif len(parts) > 2:
++                elif len(parts) > 2:
++                    # :param type name: or :param type arg1 arg2:
++                    name = parts[-1]
++                    type_str = ' '.join(parts[:-1])
++                    arg = arguments.setdefault(name, {})
++                    arg['param'] = True
++                    arg['type'] = True
++                    arg['type_str'] = type_str
+                 # :param xxx yyy:
+                 name = ' '.join(parts[2:])
+                 has_description.add(name)

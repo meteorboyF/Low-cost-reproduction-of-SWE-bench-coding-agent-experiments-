@@ -1,0 +1,18 @@
+diff --git a/sympy/parsing/sympy_parser.py b/sympy/parsing/sympy_parser.py
+index e403654cb4..7b5d7d0e07 100755
+--- a/sympy/parsing/sympy_parser.py
++++ b/sympy/parsing/sympy_parser.py
+@@ -1200,6 +1200,13 @@ def visit_BinOp(self, node):
+         return node
+ 
+     def visit_Call(self, node):
++    new_node = self.generic_visit(node)
++    if isinstance(node.func, ast.Name) and node.func.id in self.functions:
++        if node.func.id in ("Point2D", "Point3D"): 
++            pass
++        else:
++            new_node.keywords.append(ast.keyword(arg="evaluate", value=ast.NameConstant(value=False, ctx=ast.Load())))
++    return new_node
+         new_node = self.generic_visit(node)
+         if isinstance(node.func, ast.Name) and node.func.id in self.functions:
+             new_node.keywords.append(ast.keyword(arg='evaluate', value=ast.NameConstant(value=False, ctx=ast.Load())))

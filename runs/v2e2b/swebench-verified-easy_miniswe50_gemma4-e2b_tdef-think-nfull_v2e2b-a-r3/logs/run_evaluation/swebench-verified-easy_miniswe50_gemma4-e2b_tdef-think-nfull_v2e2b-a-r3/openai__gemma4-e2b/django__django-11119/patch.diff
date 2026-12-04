@@ -1,0 +1,45 @@
+diff --git a/django/template/engine.py b/django/template/engine.py
+index dfaa67ba12..08345bb244 100644
+--- a/django/template/engine.py
++++ b/django/template/engine.py
+@@ -30,6 +30,7 @@ class Engine:
+                 loaders += ['django.template.loaders.app_directories.Loader']
+             if not debug:
+                 loaders = [('django.template.loaders.cached.Loader', loaders)]
++        else:
+         else:
+             if app_dirs:
+                 raise ImproperlyConfigured(
+@@ -108,12 +109,14 @@ class Engine:
+     def find_template_loader(self, loader):
+         if isinstance(loader, (tuple, list)):
+             loader, *args = loader
++        else:
+         else:
+             args = []
+ 
+         if isinstance(loader, str):
+             loader_class = import_string(loader)
+             return loader_class(self, *args)
++        else:
+         else:
+             raise ImproperlyConfigured(
+                 "Invalid value in template loaders configuration: %r" % loader)
+@@ -153,6 +156,7 @@ class Engine:
+         """
+         if isinstance(template_name, (list, tuple)):
+             t = self.select_template(template_name)
++        else:
+         else:
+             t = self.get_template(template_name)
+         # Django < 1.8 accepted a Context in `context` even though that's
+@@ -160,7 +164,8 @@ class Engine:
+         if isinstance(context, Context):
+             return t.render(context)
+         else:
+-            return t.render(Context(context))
++        else:
++            return t.render(Context(context, autoescape=self.autoescape))
+ 
+     def select_template(self, template_name_list):
+         """

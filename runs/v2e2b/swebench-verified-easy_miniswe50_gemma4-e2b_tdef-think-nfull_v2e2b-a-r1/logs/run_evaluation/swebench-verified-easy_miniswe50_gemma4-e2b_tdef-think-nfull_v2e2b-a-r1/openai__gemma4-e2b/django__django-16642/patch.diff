@@ -1,0 +1,12 @@
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..b42bb93637 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -604,6 +604,7 @@ class FileResponse(StreamingHttpResponse):
+ 
+         filename = os.path.basename(self.filename or filename)
+         if self._no_explicit_content_type:
++    self.headers["Content-Type"] = ( or "application/octet-stream")
+             if filename:
+                 content_type, encoding = mimetypes.guess_type(filename)
+                 # Encoding isn't set to prevent browsers from automatically

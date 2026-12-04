@@ -1,0 +1,13 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..0379d67828 100755
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -322,6 +322,8 @@ class ModelBase(type):
+         return new_class
+ 
+     def add_to_class(cls, name, value):
++   if hasattr(value, "__qualname__") and "." in value.__qualname__ and value.__qualname__.count(".") > 1:
++       alue._meta.field_type_name = value.__qualname__
+         if _has_contribute_to_class(value):
+             value.contribute_to_class(cls, name)
+         else:

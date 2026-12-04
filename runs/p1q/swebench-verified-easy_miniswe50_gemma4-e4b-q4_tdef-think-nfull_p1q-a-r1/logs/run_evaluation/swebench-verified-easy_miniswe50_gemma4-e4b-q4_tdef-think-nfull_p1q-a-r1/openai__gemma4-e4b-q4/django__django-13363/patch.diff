@@ -1,0 +1,112 @@
+diff --git a/django/db/models/functions/datetime.py b/django/db/models/functions/datetime.py
+index b6594b043b..c648e3a495 100644
+--- a/django/db/models/functions/datetime.py
++++ b/django/db/models/functions/datetime.py
+@@ -41,6 +41,22 @@ class Extract(TimezoneMixin, Transform):
+         super().__init__(expression, **extra)
+ 
+     def as_sql(self, compiler, connection):
++        # Cast to time rather than truncate to time.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_time_sql(lhs, tzname)
++        return sql, lhs_params
++        # Cast to date rather than truncate to date.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
++        return sql, lhs_params
+         sql, params = compiler.compile(self.lhs)
+         lhs_output_field = self.lhs.output_field
+         if isinstance(lhs_output_field, DateTimeField):
+@@ -190,6 +206,22 @@ class TruncBase(TimezoneMixin, Transform):
+         super().__init__(expression, output_field=output_field, **extra)
+ 
+     def as_sql(self, compiler, connection):
++        # Cast to time rather than truncate to time.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_time_sql(lhs, tzname)
++        return sql, lhs_params
++        # Cast to date rather than truncate to date.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
++        return sql, lhs_params
+         inner_sql, inner_params = compiler.compile(self.lhs)
+         if isinstance(self.output_field, DateTimeField):
+             tzname = self.get_tzname()
+@@ -285,11 +317,30 @@ class TruncDay(TruncBase):
+ 
+ 
+ class TruncDate(TruncBase):
++def __init__(self, *args, tzinfo=None, **kwargs):
++    self.tzinfo = tzinfo
++    super().__init__(self.lhs, *args, **kwargs)
+     kind = 'date'
+     lookup_name = 'date'
+     output_field = DateField()
+ 
+     def as_sql(self, compiler, connection):
++        # Cast to time rather than truncate to time.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_time_sql(lhs, tzname)
++        return sql, lhs_params
++        # Cast to date rather than truncate to date.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
++        return sql, lhs_params
+         # Cast to date rather than truncate to date.
+         lhs, lhs_params = compiler.compile(self.lhs)
+         tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
+@@ -298,11 +349,30 @@ class TruncDate(TruncBase):
+ 
+ 
+ class TruncTime(TruncBase):
++def __init__(self, *args, tzinfo=None, **kwargs):
++    self.tzinfo = tzinfo
++    super().__init__(self.lhs, *args, **kwargs)
+     kind = 'time'
+     lookup_name = 'time'
+     output_field = TimeField()
+ 
+     def as_sql(self, compiler, connection):
++        # Cast to time rather than truncate to time.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_time_sql(lhs, tzname)
++        return sql, lhs_params
++        # Cast to date rather than truncate to date.
++        lhs, lhs_params = compiler.compile(self.lhs)
++        if self.tzinfo:
++            tzname = timezone._get_timezone_name(self.tzinfo)
++        else:
++            tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None
++        sql = connection.ops.datetime_cast_date_sql(lhs, tzname)
++        return sql, lhs_params
+         # Cast to time rather than truncate to time.
+         lhs, lhs_params = compiler.compile(self.lhs)
+         tzname = timezone.get_current_timezone_name() if settings.USE_TZ else None

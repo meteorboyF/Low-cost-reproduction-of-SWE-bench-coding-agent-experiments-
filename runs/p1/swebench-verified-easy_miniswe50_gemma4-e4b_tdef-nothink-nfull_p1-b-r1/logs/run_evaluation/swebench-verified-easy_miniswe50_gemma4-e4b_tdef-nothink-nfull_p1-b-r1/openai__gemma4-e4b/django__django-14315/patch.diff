@@ -1,0 +1,12 @@
+diff --git a/django/db/backends/postgresql/operations.py b/django/db/backends/postgresql/operations.py
+index 8d19872bea..8ed6c7adce 100644
+--- a/django/db/backends/postgresql/operations.py
++++ b/django/db/backends/postgresql/operations.py
+@@ -5,6 +5,7 @@ from django.db.backends.base.operations import BaseDatabaseOperations
+ 
+ 
+ class DatabaseOperations(BaseDatabaseOperations):
++  def normalize_value(self, value):     if isinstance(value, dict) and not value:        return None    return value
+     cast_char_field_without_max_length = 'varchar'
+     explain_prefix = 'EXPLAIN'
+     cast_data_types = {

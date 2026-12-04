@@ -1,0 +1,22 @@
+diff --git a/sklearn/utils/_show_versions.py b/sklearn/utils/_show_versions.py
+index e5d3141bf..fa6e69da3 100644
+--- a/sklearn/utils/_show_versions.py
++++ b/sklearn/utils/_show_versions.py
+@@ -8,6 +8,7 @@ adapted from :func:`pandas.show_versions`
+ import platform
+ import sys
+ import importlib
++import importlib.metadata
+ 
+ 
+ def _get_sys_info():
+@@ -31,6 +32,9 @@ def _get_sys_info():
+ 
+ 
+ def _get_deps_info():
++s_version = importlib.metadata.version("sklearn")
++if s_version and tuple(map(int, s_version.split(.))) > (0, 20):
++    deps.append("joblib")
+     """Overview of the installed version of main dependencies
+ 
+     Returns

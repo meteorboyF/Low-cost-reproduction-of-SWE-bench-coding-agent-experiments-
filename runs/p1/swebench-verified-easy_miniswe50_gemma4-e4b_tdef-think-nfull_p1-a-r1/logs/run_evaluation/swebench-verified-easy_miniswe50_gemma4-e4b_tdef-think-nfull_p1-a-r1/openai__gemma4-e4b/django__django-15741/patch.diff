@@ -1,0 +1,22 @@
+diff --git a/django/utils/formats.py b/django/utils/formats.py
+index 3f38322d84..dc133e4b78 100644
+--- a/django/utils/formats.py
++++ b/django/utils/formats.py
+@@ -87,6 +87,8 @@ def iter_format_modules(lang, format_module_path=None):
+ 
+ 
+ def get_format_modules(lang=None):
++     if callable(format_type) and not isinstance(format_type, str):
++        format_type = format_type()
+     """Return a list of the format modules found."""
+     if lang is None:
+         lang = get_language()
+@@ -98,6 +100,8 @@ def get_format_modules(lang=None):
+ 
+ 
+ def get_format(format_type, lang=None, use_l10n=None):
++     if callable(format_type) and not isinstance(format_type, str):
++        format_type = format_type()
+     """
+     For a specific format type, return the format for the current
+     language (locale). Default to the format in the settings.

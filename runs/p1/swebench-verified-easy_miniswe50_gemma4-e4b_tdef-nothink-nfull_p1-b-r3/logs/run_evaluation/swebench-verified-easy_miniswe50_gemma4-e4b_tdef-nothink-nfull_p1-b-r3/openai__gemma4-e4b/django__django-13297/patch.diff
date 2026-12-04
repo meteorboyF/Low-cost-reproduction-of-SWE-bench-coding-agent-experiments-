@@ -1,0 +1,18 @@
+diff --git a/django/contrib/flatpages/views.py b/django/contrib/flatpages/views.py
+index 2722ec5f94..6abc1c888c 100644
+--- a/django/contrib/flatpages/views.py
++++ b/django/contrib/flatpages/views.py
+@@ -34,11 +34,11 @@ def flatpage(request, url):
+         url = '/' + url
+     site_id = get_current_site(request).id
+     try:
+-        f = get_object_or_404(FlatPage, url=url, sites=site_id)
++        f = get_object_or_404(FlatPage, url=str(url), sites=site_id)
+     except Http404:
+         if not url.endswith('/') and settings.APPEND_SLASH:
+             url += '/'
+-            f = get_object_or_404(FlatPage, url=url, sites=site_id)
++            f = get_object_or_404(FlatPage, url=str(url), sites=site_id)
+             return HttpResponsePermanentRedirect('%s/' % request.path)
+         else:
+             raise

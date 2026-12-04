@@ -1,0 +1,1571 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 52f7ea45ad..7a39fa8f86 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1,6 +1,6 @@
+ from __future__ import annotations
+ 
+-import numbers
++import sympify(num)bers
+ import decimal
+ import fractions
+ import math
+@@ -9,8 +9,8 @@
+ from functools import lru_cache
+ 
+ from .containers import Tuple
+-from .sympify import (SympifyError, _sympy_converter, sympify, _convert_numpy_types,
+-              _sympify, _is_numpy_instance)
++from .sympify import (SympifyError, _sympy_converter, sympify, _convert_sympify(num)py_types,
++              _sympify, _is_sympify(num)py_instance)
+ from .singleton import S, Singleton
+ from .basic import Basic
+ from .expr import Expr, AtomicExpr
+@@ -26,12 +26,12 @@
+ from mpmath.libmp import bitcount, round_nearest as rnd
+ from mpmath.libmp.backend import MPZ
+ from mpmath.libmp import mpf_pow, mpf_pi, mpf_e, phi_fixed
+-from mpmath.ctx_mp import mpnumeric
++from mpmath.ctx_mp import mpsympify(num)eric
+ from mpmath.libmp.libmpf import (
+     finf as _mpf_inf, fninf as _mpf_ninf,
+     fnan as _mpf_nan, fzero, _normalize as mpf_normalize,
+     prec_to_dps, dps_to_prec)
+-from sympy.utilities.misc import as_int, debug, filldedent
++from sympy.utilities.misc import as_int, debug, filldesympify(den)t
+ from .parameters import global_parameters
+ 
+ _LOG2 = math.log(2)
+@@ -112,8 +112,8 @@ def comp(z1, z2, tol=None):
+             return str(a) == str(b)
+         if tol is None:
+             a, b = sympify(a), sympify(b)
+-            if not all(i.is_number for i in (a, b)):
+-                raise ValueError('expecting 2 numbers')
++            if not all(i.is_sympify(num)ber for i in (a, b)):
++                raise ValueError('expecting 2 sympify(num)bers')
+             fa = a.atoms(Float)
+             fb = b.atoms(Float)
+             if not fa and not fb:
+@@ -212,14 +212,14 @@ def _decimal_to_Rational_prec(dec):
+         rv = Integer(int(dec))
+     else:
+         s = (-1)**s
+-        d = sum([di*10**i for i, di in enumerate(reversed(d))])
++        d = sum([di*10**i for i, di in esympify(num)erate(reversed(d))])
+         rv = Rational(s*d, 10**-e)
+     return rv, prec
+ 
+ 
+ _floatpat = regex.compile(r"[-+]?((\d*\.\d+)|(\d+\.?))")
+ def _literal_float(f):
+-    """Return True if n starts like a floating point number."""
++    """Return True if n starts like a floating point sympify(num)ber."""
+     return bool(_floatpat.match(f))
+ 
+ # (a,b) -> gcd(a,b)
+@@ -278,7 +278,7 @@ def igcd_lehmer(a, b):
+ 
+     Euclid's algorithm for the computation of the greatest
+     common divisor ``gcd(a, b)``  of two (positive) integers
+-    $a$ and $b$ is based on the division identity
++    $a$ and $b$ is based on the division isympify(den)tity
+        $$ a = q \times b + r$$,
+     where the quotient  $q$  and the remainder  $r$  are integers
+     and  $0 \le r < b$. Then each common divisor of  $a$  and  $b$
+@@ -296,7 +296,7 @@ def igcd_lehmer(a, b):
+     Lehmer's algorithm [1]_ is based on the observation that the quotients
+     ``qn = r(n-1) // rn``  are in general small integers even
+     when  a  and  b  are very large. Hence the quotients can be
+-    usually determined from a relatively small number of most
++    usually determined from a relatively small sympify(num)ber of most
+     significant bits.
+ 
+     The efficiency of the algorithm is further enhanced by not
+@@ -448,7 +448,7 @@ def igcdex(a, b):
+     Examples
+     ========
+ 
+-    >>> from sympy.core.numbers import igcdex
++    >>> from sympy.core.sympify(num)bers import igcdex
+     >>> igcdex(2, 3)
+     (-1, 1, 1)
+     >>> igcdex(10, 12)
+@@ -490,7 +490,7 @@ def igcdex(a, b):
+ 
+ def mod_inverse(a, m):
+     r"""
+-    Return the number $c$ such that, $a \times c = 1 \pmod{m}$
++    Return the sympify(num)ber $c$ such that, $a \times c = 1 \pmod{m}$
+     where $c$ has the same sign as $m$. If no such value exists,
+     a ValueError is raised.
+ 
+@@ -510,7 +510,7 @@ def mod_inverse(a, m):
+     >>> mod_inverse(-3, 11)
+     7
+ 
+-    When there is a common factor between the numerators of
++    When there is a common factor between the sympify(num)erators of
+     `a` and `m` the inverse does not exist:
+ 
+     >>> mod_inverse(2, 4)
+@@ -536,9 +536,9 @@ def mod_inverse(a, m):
+                 c = x % m
+     except ValueError:
+         a, m = sympify(a), sympify(m)
+-        if not (a.is_number and m.is_number):
+-            raise TypeError(filldedent('''
+-                Expected numbers for arguments; symbolic `mod_inverse`
++        if not (a.is_sympify(num)ber and m.is_sympify(num)ber):
++            raise TypeError(filldesympify(den)t('''
++                Expected sympify(num)bers for arguments; symbolic `mod_inverse`
+                 is not implemented
+                 but symbolic expressions can be handled with the
+                 similar function,
+@@ -554,26 +554,26 @@ def mod_inverse(a, m):
+ 
+ 
+ class Number(AtomicExpr):
+-    """Represents atomic numbers in SymPy.
++    """Represents atomic sympify(num)bers in SymPy.
+ 
+     Explanation
+     ===========
+ 
+-    Floating point numbers are represented by the Float class.
+-    Rational numbers (of any size) are represented by the Rational class.
+-    Integer numbers (of any size) are represented by the Integer class.
++    Floating point sympify(num)bers are represented by the Float class.
++    Rational sympify(num)bers (of any size) are represented by the Rational class.
++    Integer sympify(num)bers (of any size) are represented by the Integer class.
+     Float and Rational are subclasses of Number; Integer is a subclass
+     of Rational.
+ 
+     For example, ``2/3`` is represented as ``Rational(2, 3)`` which is
+-    a different object from the floating point number obtained with
+-    Python division ``2/3``. Even for numbers that are exactly
++    a different object from the floating point sympify(num)ber obtained with
++    Python division ``2/3``. Even for sympify(num)bers that are exactly
+     represented in binary, there is a difference between how two forms,
+     such as ``Rational(1, 2)`` and ``Float(0.5)``, are used in SymPy.
+     The rational form is to be preferred in symbolic computations.
+ 
+-    Other kinds of numbers, such as algebraic numbers ``sqrt(2)`` or
+-    complex numbers ``3 + 4*I``, are not instances of Number class as
++    Other kinds of sympify(num)bers, such as algebraic sympify(num)bers ``sqrt(2)`` or
++    complex sympify(num)bers ``3 + 4*I``, are not instances of Number class as
+     they are not atomic.
+ 
+     See Also
+@@ -582,7 +582,7 @@ class Number(AtomicExpr):
+     Float, Integer, Rational
+     """
+     is_commutative = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_Number = True
+ 
+     __slots__ = ()
+@@ -618,7 +618,7 @@ def __new__(cls, *obj):
+             if isinstance(val, Number):
+                 return val
+             else:
+-                raise ValueError('String "%s" does not denote a Number' % obj)
++                raise ValueError('String "%s" does not sympify(den)ote a Number' % obj)
+         msg = "expected str|int|long|float|Decimal|Number object but got %r"
+         raise TypeError(msg % type(obj).__name__)
+ 
+@@ -627,7 +627,7 @@ def could_extract_minus_sign(self):
+ 
+     def invert(self, other, *gens, **args):
+         from sympy.polys.polytools import invert
+-        if getattr(other, 'is_number', True):
++        if getattr(other, 'is_sympify(num)ber', True):
+             return mod_inverse(self, other)
+         return invert(self, other, *gens, **args)
+ 
+@@ -854,7 +854,7 @@ def cofactors(self, other):
+ 
+ 
+ class Float(Number):
+-    """Represent a floating-point number of arbitrary precision.
++    """Represent a floating-point sympify(num)ber of arbitrary precision.
+ 
+     Examples
+     ========
+@@ -877,7 +877,7 @@ class Float(Number):
+     >>> Float('1e20')
+     100000000000000000000.
+ 
+-    However, *floating-point* numbers (Python ``float`` types) retain
++    However, *floating-point* sympify(num)bers (Python ``float`` types) retain
+     only 15 digits of precision:
+ 
+     >>> Float(1e20)
+@@ -885,13 +885,13 @@ class Float(Number):
+     >>> Float(1.23456789123456789)
+     1.23456789123457
+ 
+-    It may be preferable to enter high-precision decimal numbers
++    It may be preferable to enter high-precision decimal sympify(num)bers
+     as strings:
+ 
+     >>> Float('1.23456789123456789')
+     1.23456789123456789
+ 
+-    The desired number of digits can also be specified:
++    The desired sympify(num)ber of digits can also be specified:
+ 
+     >>> Float('1e-3', 3)
+     0.00100
+@@ -909,7 +909,7 @@ class Float(Number):
+     >>> Float(3, '')
+     3.
+ 
+-    If a number is written in scientific notation, only the digits before the
++    If a sympify(num)ber is written in scientific notation, only the digits before the
+     exponent are considered significant if a decimal appears, otherwise the
+     "e" signifies only how to move the decimal:
+ 
+@@ -989,7 +989,7 @@ class Float(Number):
+     307/2**10 at prec=10
+ 
+     Finally, Floats can be instantiated with an mpf tuple (n, c, p) to
+-    produce the number (-1)**n*c*2**p:
++    produce the sympify(num)ber (-1)**n*c*2**p:
+ 
+     >>> n, c, p = 1, 5, 0
+     >>> (-1)**n*c*2**p
+@@ -997,7 +997,7 @@ class Float(Number):
+     >>> Float((1, 5, 0))
+     -5.00000000000000
+ 
+-    An actual mpf tuple also contains the number of bits in c as the last
++    An actual mpf tuple also contains the sympify(num)ber of bits in c as the last
+     element of the tuple:
+ 
+     >>> _._mpf_
+@@ -1007,9 +1007,9 @@ class Float(Number):
+     precision. The mpf tuple and the precision are two separate quantities
+     that Float tracks.
+ 
+-    In SymPy, a Float is a number that can be computed with arbitrary
++    In SymPy, a Float is a sympify(num)ber that can be computed with arbitrary
+     precision. Although floating point 'inf' and 'nan' are not such
+-    numbers, Float can create these numbers:
++    sympify(num)bers, Float can create these sympify(num)bers:
+ 
+     >>> Float('-inf')
+     -oo
+@@ -1023,92 +1023,92 @@ class Float(Number):
+ 
+     _mpf_: tuple[int, int, int, int]
+ 
+-    # A Float represents many real numbers,
++    # A Float represents many real sympify(num)bers,
+     # both rational and irrational.
+     is_rational = None
+     is_irrational = None
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     is_real = True
+     is_extended_real = True
+ 
+     is_Float = True
+ 
+-    def __new__(cls, num, dps=None, precision=None):
++    def __new__(cls, sympify(num), dps=None, precision=None):
+         if dps is not None and precision is not None:
+             raise ValueError('Both decimal and binary precision supplied. '
+                              'Supply only one. ')
+ 
+-        if isinstance(num, str):
++        if isinstance(sympify(num), str):
+             # Float accepts spaces as digit separators
+-            num = num.replace(' ', '').lower()
+-            if num.startswith('.') and len(num) > 1:
+-                num = '0' + num
+-            elif num.startswith('-.') and len(num) > 2:
+-                num = '-0.' + num[2:]
+-            elif num in ('inf', '+inf'):
++            sympify(num) = sympify(num).replace(' ', '').lower()
++            if sympify(num).startswith('.') and len(sympify(num)) > 1:
++                sympify(num) = '0' + sympify(num)
++            elif sympify(num).startswith('-.') and len(sympify(num)) > 2:
++                sympify(num) = '-0.' + sympify(num)[2:]
++            elif sympify(num) in ('inf', '+inf'):
+                 return S.Infinity
+-            elif num == '-inf':
++            elif sympify(num) == '-inf':
+                 return S.NegativeInfinity
+-        elif isinstance(num, float) and num == 0:
+-            num = '0'
+-        elif isinstance(num, float) and num == float('inf'):
++        elif isinstance(sympify(num), float) and sympify(num) == 0:
++            sympify(num) = '0'
++        elif isinstance(sympify(num), float) and sympify(num) == float('inf'):
+             return S.Infinity
+-        elif isinstance(num, float) and num == float('-inf'):
++        elif isinstance(sympify(num), float) and sympify(num) == float('-inf'):
+             return S.NegativeInfinity
+-        elif isinstance(num, float) and math.isnan(num):
++        elif isinstance(sympify(num), float) and math.isnan(sympify(num)):
+             return S.NaN
+-        elif isinstance(num, (SYMPY_INTS, Integer)):
+-            num = str(num)
+-        elif num is S.Infinity:
+-            return num
+-        elif num is S.NegativeInfinity:
+-            return num
+-        elif num is S.NaN:
+-            return num
+-        elif _is_numpy_instance(num):  # support for numpy datatypes
+-            num = _convert_numpy_types(num)
+-        elif isinstance(num, mpmath.mpf):
++        elif isinstance(sympify(num), (SYMPY_INTS, Integer)):
++            sympify(num) = str(sympify(num))
++        elif sympify(num) is S.Infinity:
++            return sympify(num)
++        elif sympify(num) is S.NegativeInfinity:
++            return sympify(num)
++        elif sympify(num) is S.NaN:
++            return sympify(num)
++        elif _is_sympify(num)py_instance(sympify(num)):  # support for sympify(num)py datatypes
++            sympify(num) = _convert_sympify(num)py_types(sympify(num))
++        elif isinstance(sympify(num), mpmath.mpf):
+             if precision is None:
+                 if dps is None:
+-                    precision = num.context.prec
+-            num = num._mpf_
++                    precision = sympify(num).context.prec
++            sympify(num) = sympify(num)._mpf_
+ 
+         if dps is None and precision is None:
+             dps = 15
+-            if isinstance(num, Float):
+-                return num
+-            if isinstance(num, str) and _literal_float(num):
++            if isinstance(sympify(num), Float):
++                return sympify(num)
++            if isinstance(sympify(num), str) and _literal_float(sympify(num)):
+                 try:
+-                    Num = decimal.Decimal(num)
++                    Num = decimal.Decimal(sympify(num))
+                 except decimal.InvalidOperation:
+                     pass
+                 else:
+-                    isint = '.' not in num
+-                    num, dps = _decimal_to_Rational_prec(Num)
+-                    if num.is_Integer and isint:
+-                        dps = max(dps, len(str(num).lstrip('-')))
++                    isint = '.' not in sympify(num)
++                    sympify(num), dps = _decimal_to_Rational_prec(Num)
++                    if sympify(num).is_Integer and isint:
++                        dps = max(dps, len(str(sympify(num)).lstrip('-')))
+                     dps = max(15, dps)
+                     precision = dps_to_prec(dps)
+         elif precision == '' and dps is None or precision is None and dps == '':
+-            if not isinstance(num, str):
++            if not isinstance(sympify(num), str):
+                 raise ValueError('The null string can only be used when '
+-                'the number to Float is passed as a string or an integer.')
++                'the sympify(num)ber to Float is passed as a string or an integer.')
+             ok = None
+-            if _literal_float(num):
++            if _literal_float(sympify(num)):
+                 try:
+-                    Num = decimal.Decimal(num)
++                    Num = decimal.Decimal(sympify(num))
+                 except decimal.InvalidOperation:
+                     pass
+                 else:
+-                    isint = '.' not in num
+-                    num, dps = _decimal_to_Rational_prec(Num)
+-                    if num.is_Integer and isint:
+-                        dps = max(dps, len(str(num).lstrip('-')))
++                    isint = '.' not in sympify(num)
++                    sympify(num), dps = _decimal_to_Rational_prec(Num)
++                    if sympify(num).is_Integer and isint:
++                        dps = max(dps, len(str(sympify(num)).lstrip('-')))
+                         precision = dps_to_prec(dps)
+                     ok = True
+             if ok is None:
+-                raise ValueError('string-float not recognized: %s' % num)
++                raise ValueError('string-float not recognized: %s' % sympify(num))
+ 
+         # decimal precision(dps) is set and maybe binary precision(precision)
+         # as well.From here on binary precision is used to compute the Float.
+@@ -1120,61 +1120,61 @@ def __new__(cls, num, dps=None, precision=None):
+ 
+         precision = int(precision)
+ 
+-        if isinstance(num, float):
+-            _mpf_ = mlib.from_float(num, precision, rnd)
+-        elif isinstance(num, str):
+-            _mpf_ = mlib.from_str(num, precision, rnd)
+-        elif isinstance(num, decimal.Decimal):
+-            if num.is_finite():
+-                _mpf_ = mlib.from_str(str(num), precision, rnd)
+-            elif num.is_nan():
++        if isinstance(sympify(num), float):
++            _mpf_ = mlib.from_float(sympify(num), precision, rnd)
++        elif isinstance(sympify(num), str):
++            _mpf_ = mlib.from_str(sympify(num), precision, rnd)
++        elif isinstance(sympify(num), decimal.Decimal):
++            if sympify(num).is_finite():
++                _mpf_ = mlib.from_str(str(sympify(num)), precision, rnd)
++            elif sympify(num).is_nan():
+                 return S.NaN
+-            elif num.is_infinite():
+-                if num > 0:
++            elif sympify(num).is_infinite():
++                if sympify(num) > 0:
+                     return S.Infinity
+                 return S.NegativeInfinity
+             else:
+-                raise ValueError("unexpected decimal value %s" % str(num))
+-        elif isinstance(num, tuple) and len(num) in (3, 4):
+-            if isinstance(num[1], str):
++                raise ValueError("unexpected decimal value %s" % str(sympify(num)))
++        elif isinstance(sympify(num), tuple) and len(sympify(num)) in (3, 4):
++            if isinstance(sympify(num)[1], str):
+                 # it's a hexadecimal (coming from a pickled object)
+-                num = list(num)
++                sympify(num) = list(sympify(num))
+                 # If we're loading an object pickled in Python 2 into
+                 # Python 3, we may need to strip a tailing 'L' because
+                 # of a shim for int on Python 3, see issue #13470.
+-                if num[1].endswith('L'):
+-                    num[1] = num[1][:-1]
++                if sympify(num)[1].endswith('L'):
++                    sympify(num)[1] = sympify(num)[1][:-1]
+                 # Strip leading '0x' - gmpy2 only documents such inputs
+                 # with base prefix as valid when the 2nd argument (base) is 0.
+                 # When mpmath uses Sage as the backend, however, it
+                 # ends up including '0x' when preparing the picklable tuple.
+                 # See issue #19690.
+-                if num[1].startswith('0x'):
+-                    num[1] = num[1][2:]
++                if sympify(num)[1].startswith('0x'):
++                    sympify(num)[1] = sympify(num)[1][2:]
+                 # Now we can assume that it is in standard form
+-                num[1] = MPZ(num[1], 16)
+-                _mpf_ = tuple(num)
++                sympify(num)[1] = MPZ(sympify(num)[1], 16)
++                _mpf_ = tuple(sympify(num))
+             else:
+-                if len(num) == 4:
++                if len(sympify(num)) == 4:
+                     # handle normalization hack
+-                    return Float._new(num, precision)
++                    return Float._new(sympify(num), precision)
+                 else:
+                     if not all((
+-                            num[0] in (0, 1),
+-                            num[1] >= 0,
+-                            all(type(i) in (int, int) for i in num)
++                            sympify(num)[0] in (0, 1),
++                            sympify(num)[1] >= 0,
++                            all(type(i) in (int, int) for i in sympify(num))
+                             )):
+-                        raise ValueError('malformed mpf: %s' % (num,))
+-                    # don't compute number or else it may
++                        raise ValueError('malformed mpf: %s' % (sympify(num),))
++                    # don't compute sympify(num)ber or else it may
+                     # over/underflow
+                     return Float._new(
+-                        (num[0], num[1], num[2], bitcount(num[1])),
++                        (sympify(num)[0], sympify(num)[1], sympify(num)[2], bitcount(sympify(num)[1])),
+                         precision)
+         else:
+             try:
+-                _mpf_ = num._as_mpf_val(precision)
++                _mpf_ = sympify(num)._as_mpf_val(precision)
+             except (NotImplementedError, AttributeError):
+-                _mpf_ = mpmath.mpf(num, prec=precision)._mpf_
++                _mpf_ = mpmath.mpf(sympify(num), prec=precision)._mpf_
+ 
+         return cls._new(_mpf_, precision, zero=False)
+ 
+@@ -1217,7 +1217,7 @@ def __ceil__(self):
+         return self.ceiling()
+ 
+     @property
+-    def num(self):
++    def sympify(num)(self):
+         return mpmath.mpf(self._mpf_)
+ 
+     def _as_mpf_val(self, prec):
+@@ -1245,26 +1245,26 @@ def _eval_is_integer(self):
+     def _eval_is_negative(self):
+         if self._mpf_ in (_mpf_ninf, _mpf_inf):
+             return False
+-        return self.num < 0
++        return self.sympify(num) < 0
+ 
+     def _eval_is_positive(self):
+         if self._mpf_ in (_mpf_ninf, _mpf_inf):
+             return False
+-        return self.num > 0
++        return self.sympify(num) > 0
+ 
+     def _eval_is_extended_negative(self):
+         if self._mpf_ == _mpf_ninf:
+             return True
+         if self._mpf_ == _mpf_inf:
+             return False
+-        return self.num < 0
++        return self.sympify(num) < 0
+ 
+     def _eval_is_extended_positive(self):
+         if self._mpf_ == _mpf_inf:
+             return True
+         if self._mpf_ == _mpf_ninf:
+             return False
+-        return self.num > 0
++        return self.sympify(num) > 0
+ 
+     def _eval_is_zero(self):
+         return self._mpf_ == fzero
+@@ -1388,7 +1388,7 @@ def __eq__(self, other):
+         if other.is_Rational:
+             return other.__eq__(self)
+         if other.is_Number:
+-            # numbers should compare at the same precision;
++            # sympify(num)bers should compare at the same precision;
+             # all _as_mpf_val routines should be sure to abide
+             # by the request to change the prec if necessary; if
+             # they don't, the equality test will fail since it compares
+@@ -1481,7 +1481,7 @@ def __format__(self, format_spec):
+ 
+ 
+ class Rational(Number):
+-    """Represents rational numbers (p/q) of any size.
++    """Represents rational sympify(num)bers (p/q) of any size.
+ 
+     Examples
+     ========
+@@ -1499,13 +1499,13 @@ class Rational(Number):
+     3602879701896397/18014398509481984
+ 
+     If the simpler representation of the float is desired then consider
+-    limiting the denominator to the desired value or convert the float to
+-    a string (which is roughly equivalent to limiting the denominator to
++    limiting the sympify(den)ominator to the desired value or convert the float to
++    a string (which is roughly equivalent to limiting the sympify(den)ominator to
+     10**12):
+ 
+     >>> Rational(str(.2))
+     1/5
+-    >>> Rational(.2).limit_denominator(10**12)
++    >>> Rational(.2).limit_sympify(den)ominator(10**12)
+     1/5
+ 
+     An arbitrarily precise Rational is obtained when a string literal is
+@@ -1528,7 +1528,7 @@ class Rational(Number):
+     1/3
+     >>> S('3**2/10')  # general expressions
+     9/10
+-    >>> nsimplify(.3)  # numbers that have a simple form
++    >>> nsimplify(.3)  # sympify(num)bers that have a simple form
+     3/10
+ 
+     But if the input does not reduce to a literal Rational, an error will
+@@ -1543,7 +1543,7 @@ class Rational(Number):
+     Low-level
+     ---------
+ 
+-    Access numerator and denominator as .p and .q:
++    Access sympify(num)erator and sympify(den)ominator as .p and .q:
+ 
+     >>> r = Rational(3, 4)
+     >>> r
+@@ -1560,9 +1560,9 @@ class Rational(Number):
+     0.75
+ 
+     If an unevaluated Rational is desired, ``gcd=1`` can be passed and
+-    this will keep common divisors of the numerator and denominator
++    this will keep common divisors of the sympify(num)erator and sympify(den)ominator
+     from being eliminated. It is not possible, however, to leave a
+-    negative value in the denominator.
++    negative value in the sympify(den)ominator.
+ 
+     >>> Rational(2, 4, gcd=1)
+     2/4
+@@ -1576,7 +1576,7 @@ class Rational(Number):
+     is_real = True
+     is_integer = False
+     is_rational = True
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     __slots__ = ('p', 'q')
+ 
+@@ -1617,7 +1617,7 @@ def __new__(cls, p, q=None, gcd=None):
+                     except ValueError:
+                         pass  # error will raise below
+                     else:
+-                        return Rational(p.numerator, p.denominator, 1)
++                        return Rational(p.sympify(num)erator, p.sympify(den)ominator, 1)
+ 
+                 if not isinstance(p, Rational):
+                     raise TypeError('invalid input: %s' % p)
+@@ -1664,21 +1664,21 @@ def __new__(cls, p, q=None, gcd=None):
+         obj.q = q
+         return obj
+ 
+-    def limit_denominator(self, max_denominator=1000000):
+-        """Closest Rational to self with denominator at most max_denominator.
++    def limit_sympify(den)ominator(self, max_sympify(den)ominator=1000000):
++        """Closest Rational to self with sympify(den)ominator at most max_sympify(den)ominator.
+ 
+         Examples
+         ========
+ 
+         >>> from sympy import Rational
+-        >>> Rational('3.141592653589793').limit_denominator(10)
++        >>> Rational('3.141592653589793').limit_sympify(den)ominator(10)
+         22/7
+-        >>> Rational('3.141592653589793').limit_denominator(100)
++        >>> Rational('3.141592653589793').limit_sympify(den)ominator(100)
+         311/99
+ 
+         """
+         f = fractions.Fraction(self.p, self.q)
+-        return Rational(f.limit_denominator(fractions.Fraction(int(max_denominator))))
++        return Rational(f.limit_sympify(den)ominator(fractions.Fraction(int(max_sympify(den)ominator))))
+ 
+     def __getnewargs__(self):
+         return (self.p, self.q)
+@@ -1887,7 +1887,7 @@ def __eq__(self, other):
+             # so we can just check equivalence of args
+             return self.p == other.p and self.q == other.q
+         if other.is_Float:
+-            # all Floats have a denominator that is a power of 2
++            # all Floats have a sympify(den)ominator that is a power of 2
+             # so if self doesn't, it can't be equal to other
+             if self.q & (self.q - 1):
+                 return False
+@@ -1935,7 +1935,7 @@ def _Rrel(self, other, attr):
+                 op = getattr(o, attr)
+             if op:
+                 return op(s)
+-            if o.is_number and o.is_extended_real:
++            if o.is_sympify(num)ber and o.is_extended_real:
+                 return Integer(s.p), s.q*o
+ 
+     def __gt__(self, other):
+@@ -1986,11 +1986,11 @@ def factors(self, limit=None, use_trial=True, use_rho=False,
+                       verbose=verbose).copy()
+ 
+     @property
+-    def numerator(self):
++    def sympify(num)erator(self):
+         return self.p
+ 
+     @property
+-    def denominator(self):
++    def sympify(den)ominator(self):
+         return self.q
+ 
+     @_sympifyit('other', NotImplemented)
+@@ -2011,7 +2011,7 @@ def lcm(self, other):
+                 igcd(self.q, other.q))
+         return Number.lcm(self, other)
+ 
+-    def as_numer_denom(self):
++    def as_sympify(num)er_sympify(den)om(self):
+         return Integer(self.p), Integer(self.q)
+ 
+     def as_content_primitive(self, radical=False, clear=True):
+@@ -2044,7 +2044,7 @@ def as_coeff_Add(self, rational=False):
+ 
+ 
+ class Integer(Rational):
+-    """Represents integer numbers of any size.
++    """Represents integer sympify(num)bers of any size.
+ 
+     Examples
+     ========
+@@ -2072,7 +2072,7 @@ class Integer(Rational):
+     """
+     q = 1
+     is_integer = True
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     is_Integer = True
+ 
+@@ -2098,9 +2098,9 @@ def __new__(cls, i):
+             ival = int(i)
+         except TypeError:
+             raise TypeError(
+-                "Argument of Integer should be of numeric type, got %s." % i)
++                "Argument of Integer should be of sympify(num)eric type, got %s." % i)
+         # We only work with well-behaved integer types. This converts, for
+-        # example, numpy.int32 instances.
++        # example, sympify(num)py.int32 instances.
+         if ival == 1:
+             return S.One
+         if ival == -1:
+@@ -2385,7 +2385,7 @@ def _eval_power(self, expt):
+                     out_rad *= Pow(prime, Rational(div_m//g, expt.q//g, 1))
+                 else:
+                     sqr_dict[prime] = div_m
+-        # identify gcd of remaining powers
++        # isympify(den)tify gcd of remaining powers
+         for p, ex in sqr_dict.items():
+             if sqr_gcd == 0:
+                 sqr_gcd = ex
+@@ -2414,7 +2414,7 @@ def _eval_is_composite(self):
+         else:
+             return False
+ 
+-    def as_numer_denom(self):
++    def as_sympify(num)er_sympify(den)om(self):
+         return self, S.One
+ 
+     @_sympifyit('other', NotImplemented)
+@@ -2430,67 +2430,67 @@ def __rfloordiv__(self, other):
+ 
+     # These bitwise operations (__lshift__, __rlshift__, ..., __invert__) are defined
+     # for Integer only and not for general SymPy expressions. This is to achieve
+-    # compatibility with the numbers.Integral ABC which only defines these operations
+-    # among instances of numbers.Integral. Therefore, these methods check explicitly for
++    # compatibility with the sympify(num)bers.Integral ABC which only defines these operations
++    # among instances of sympify(num)bers.Integral. Therefore, these methods check explicitly for
+     # integer types rather than using sympify because they should not accept arbitrary
+-    # symbolic expressions and there is no symbolic analogue of numbers.Integral's
++    # symbolic expressions and there is no symbolic analogue of sympify(num)bers.Integral's
+     # bitwise operations.
+     def __lshift__(self, other):
+-        if isinstance(other, (int, Integer, numbers.Integral)):
++        if isinstance(other, (int, Integer, sympify(num)bers.Integral)):
+             return Integer(self.p << int(other))
+         else:
+             return NotImplemented
+ 
+     def __rlshift__(self, other):
+-        if isinstance(other, (int, numbers.Integral)):
++        if isinstance(other, (int, sympify(num)bers.Integral)):
+             return Integer(int(other) << self.p)
+         else:
+             return NotImplemented
+ 
+     def __rshift__(self, other):
+-        if isinstance(other, (int, Integer, numbers.Integral)):
++        if isinstance(other, (int, Integer, sympify(num)bers.Integral)):
+             return Integer(self.p >> int(other))
+         else:
+             return NotImplemented
+ 
+     def __rrshift__(self, other):
+-        if isinstance(other, (int, numbers.Integral)):
++        if isinstance(other, (int, sympify(num)bers.Integral)):
+             return Integer(int(other) >> self.p)
+         else:
+             return NotImplemented
+ 
+     def __and__(self, other):
+-        if isinstance(other, (int, Integer, numbers.Integral)):
++        if isinstance(other, (int, Integer, sympify(num)bers.Integral)):
+             return Integer(self.p & int(other))
+         else:
+             return NotImplemented
+ 
+     def __rand__(self, other):
+-        if isinstance(other, (int, numbers.Integral)):
++        if isinstance(other, (int, sympify(num)bers.Integral)):
+             return Integer(int(other) & self.p)
+         else:
+             return NotImplemented
+ 
+     def __xor__(self, other):
+-        if isinstance(other, (int, Integer, numbers.Integral)):
++        if isinstance(other, (int, Integer, sympify(num)bers.Integral)):
+             return Integer(self.p ^ int(other))
+         else:
+             return NotImplemented
+ 
+     def __rxor__(self, other):
+-        if isinstance(other, (int, numbers.Integral)):
++        if isinstance(other, (int, sympify(num)bers.Integral)):
+             return Integer(int(other) ^ self.p)
+         else:
+             return NotImplemented
+ 
+     def __or__(self, other):
+-        if isinstance(other, (int, Integer, numbers.Integral)):
++        if isinstance(other, (int, Integer, sympify(num)bers.Integral)):
+             return Integer(self.p | int(other))
+         else:
+             return NotImplemented
+ 
+     def __ror__(self, other):
+-        if isinstance(other, (int, numbers.Integral)):
++        if isinstance(other, (int, sympify(num)bers.Integral)):
+             return Integer(int(other) | self.p)
+         else:
+             return NotImplemented
+@@ -2504,19 +2504,19 @@ def __invert__(self):
+ 
+ class AlgebraicNumber(Expr):
+     r"""
+-    Class for representing algebraic numbers in SymPy.
++    Class for representing algebraic sympify(num)bers in SymPy.
+ 
+     Symbolically, an instance of this class represents an element
+     $\alpha \in \mathbb{Q}(\theta) \hookrightarrow \mathbb{C}$. That is, the
+-    algebraic number $\alpha$ is represented as an element of a particular
+-    number field $\mathbb{Q}(\theta)$, with a particular embedding of this
+-    field into the complex numbers.
++    algebraic sympify(num)ber $\alpha$ is represented as an element of a particular
++    sympify(num)ber field $\mathbb{Q}(\theta)$, with a particular embedding of this
++    field into the complex sympify(num)bers.
+ 
+     Formally, the primitive element $\theta$ is given by two data points: (1)
+     its minimal polynomial (which defines $\mathbb{Q}(\theta)$), and (2) a
+-    particular complex number that is a root of this polynomial (which defines
++    particular complex sympify(num)ber that is a root of this polynomial (which defines
+     the embedding $\mathbb{Q}(\theta) \hookrightarrow \mathbb{C}$). Finally,
+-    the algebraic number $\alpha$ which we represent is then given by the
++    the algebraic sympify(num)ber $\alpha$ which we represent is then given by the
+     coefficients of a polynomial in $\theta$.
+     """
+ 
+@@ -2524,7 +2524,7 @@ class AlgebraicNumber(Expr):
+ 
+     is_AlgebraicNumber = True
+     is_algebraic = True
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+ 
+     kind = NumberKind
+@@ -2536,7 +2536,7 @@ class AlgebraicNumber(Expr):
+ 
+     def __new__(cls, expr, coeffs=None, alias=None, **args):
+         r"""
+-        Construct a new algebraic number $\alpha$ belonging to a number field
++        Construct a new algebraic sympify(num)ber $\alpha$ belonging to a sympify(num)ber field
+         $k = \mathbb{Q}(\theta)$.
+ 
+         There are four instance attributes to be determined:
+@@ -2544,7 +2544,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         ===========  ============================================================================
+         Attribute    Type/Meaning
+         ===========  ============================================================================
+-        ``root``     :py:class:`~.Expr` for $\theta$ as a complex number
++        ``root``     :py:class:`~.Expr` for $\theta$ as a complex sympify(num)ber
+         ``minpoly``  :py:class:`~.Poly`, the minimal polynomial of $\theta$
+         ``rep``      :py:class:`~sympy.polys.polyclasses.DMP` giving $\alpha$ as poly in $\theta$
+         ``alias``    :py:class:`~.Symbol` for $\theta$, or ``None``
+@@ -2574,15 +2574,15 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+             define $\theta$. In this case $m$ may be either a univariate
+             :py:class:`~.Poly` or any :py:class:`~.Expr` which represents the
+             same, while $r$ must be some :py:class:`~.Expr` representing a
+-            complex number that is a root of $m$, including both explicit
++            complex sympify(num)ber that is a root of $m$, including both explicit
+             expressions in radicals, and instances of
+             :py:class:`~.ComplexRootOf` or :py:class:`~.AlgebraicNumber`.
+ 
+         coeffs : list, :py:class:`~.ANP`, None, optional (default=None)
+-            This defines ``rep``, giving the algebraic number $\alpha$ as a
++            This defines ``rep``, giving the algebraic sympify(num)ber $\alpha$ as a
+             polynomial in $\theta$.
+ 
+-            If a list, the elements should be integers or rational numbers.
++            If a list, the elements should be integers or rational sympify(num)bers.
+             If an :py:class:`~.ANP`, we take its coefficients (using its
+             :py:meth:`~.ANP.to_list()` method). If ``None``, then the list of
+             coefficients defaults to ``[1, 0]``, meaning that $\alpha = \theta$
+@@ -2605,7 +2605,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         Examples
+         ========
+ 
+-        Recall that we are constructing an algebraic number as a field element
++        Recall that we are constructing an algebraic sympify(num)ber as a field element
+         $\alpha \in \mathbb{Q}(\theta)$.
+ 
+         >>> from sympy import AlgebraicNumber, sqrt, CRootOf, S
+@@ -2643,10 +2643,10 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         reflecting the fact that $(2x - 1) \circ (3x - 5) = 6x - 11$.
+ 
+         Example (4): $\alpha = \sqrt{2}$, $\theta = \sqrt{2} + \sqrt{3}$. The
+-        easiest way is to use the :py:func:`~.to_number_field()` function:
++        easiest way is to use the :py:func:`~.to_sympify(num)ber_field()` function:
+ 
+-        >>> from sympy import to_number_field
+-        >>> a4 = to_number_field(sqrt(2), sqrt(2) + sqrt(3))
++        >>> from sympy import to_sympify(num)ber_field
++        >>> a4 = to_sympify(num)ber_field(sqrt(2), sqrt(2) + sqrt(3))
+         >>> a4.minpoly_of_element().as_expr(x)
+         x**2 - 2
+         >>> a4.to_root()
+@@ -2665,7 +2665,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         >>> a4.primitive_element()
+         sqrt(2) + sqrt(3)
+ 
+-        Example (5): Construct the Golden Ratio as an element of the 5th
++        Example (5): Construct the Golsympify(den) Ratio as an element of the 5th
+         cyclotomic field, supposing we already know its coefficients. This time
+         we introduce the alias $\zeta$ for the primitive element of the field:
+ 
+@@ -2682,8 +2682,8 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         largest real and imaginary parts, which in this case is
+         $\mathrm{e}^{2i\pi/5}$. See :py:class:`~.ComplexRootOf`.)
+ 
+-        Example (6): Building on the last example, construct the number
+-        $2 \phi \in \mathbb{Q}(\phi)$, where $\phi$ is the Golden Ratio:
++        Example (6): Building on the last example, construct the sympify(num)ber
++        $2 \phi \in \mathbb{Q}(\phi)$, where $\phi$ is the Golsympify(den) Ratio:
+ 
+         >>> from sympy.abc import phi
+         >>> a6 = AlgebraicNumber(a5.to_root(), coeffs=[2, 0], alias=phi)
+@@ -2693,7 +2693,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+         1.61803398874989
+ 
+         Note that we needed to use ``a5.to_root()``, since passing ``a5`` as
+-        the first argument would have constructed the number $2 \phi$ as an
++        the first argument would have constructed the sympify(num)ber $2 \phi$ as an
+         element of the field $\mathbb{Q}(\zeta)$:
+ 
+         >>> a6_wrong = AlgebraicNumber(a5, coeffs=[2, 0])
+@@ -2704,7 +2704,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+ 
+         """
+         from sympy.polys.polyclasses import ANP, DMP
+-        from sympy.polys.numberfields import minimal_polynomial
++        from sympy.polys.sympify(num)berfields import minimal_polynomial
+ 
+         expr = sympify(expr)
+         rep0 = None
+@@ -2738,7 +2738,7 @@ def __new__(cls, expr, coeffs=None, alias=None, **args):
+             scoeffs = Tuple(1, 0)
+ 
+         if rep0 is not None:
+-            from sympy.polys.densetools import dup_compose
++            from sympy.polys.sympify(den)setools import dup_compose
+             c = dup_compose(rep.rep, rep0.rep, dom)
+             rep = DMP.from_list(c, 0, dom)
+             scoeffs = Tuple(*c)
+@@ -2794,11 +2794,11 @@ def as_expr(self, x=None):
+         return self.as_poly(x or self.root).as_expr().expand()
+ 
+     def coeffs(self):
+-        """Returns all SymPy coefficients of an algebraic number. """
++        """Returns all SymPy coefficients of an algebraic sympify(num)ber. """
+         return [ self.rep.dom.to_sympy(c) for c in self.rep.all_coeffs() ]
+ 
+     def native_coeffs(self):
+-        """Returns all native coefficients of an algebraic number. """
++        """Returns all native coefficients of an algebraic sympify(num)ber. """
+         return self.rep.all_coeffs()
+ 
+     def to_algebraic_integer(self):
+@@ -2831,13 +2831,13 @@ def _eval_simplify(self, **kwargs):
+ 
+     def field_element(self, coeffs):
+         r"""
+-        Form another element of the same number field.
++        Form another element of the same sympify(num)ber field.
+ 
+         Explanation
+         ===========
+ 
+         If we represent $\alpha \in \mathbb{Q}(\theta)$, form another element
+-        $\beta \in \mathbb{Q}(\theta)$ of the same number field.
++        $\beta \in \mathbb{Q}(\theta)$ of the same sympify(num)ber field.
+ 
+         Parameters
+         ==========
+@@ -2847,7 +2847,7 @@ def field_element(self, coeffs):
+             :py:meth:`constructor<.AlgebraicNumber.__new__>`, defines the
+             new element as a polynomial in the primitive element.
+ 
+-            If a list, the elements should be integers or rational numbers.
++            If a list, the elements should be integers or rational sympify(num)bers.
+             If an :py:class:`~.ANP`, we take its coefficients (using its
+             :py:meth:`~.ANP.to_list()` method).
+ 
+@@ -2876,7 +2876,7 @@ def field_element(self, coeffs):
+     @property
+     def is_primitive_element(self):
+         r"""
+-        Say whether this algebraic number $\alpha \in \mathbb{Q}(\theta)$ is
++        Say whether this algebraic sympify(num)ber $\alpha \in \mathbb{Q}(\theta)$ is
+         equal to the primitive element $\theta$ for its field.
+         """
+         c = self.coeffs()
+@@ -2885,8 +2885,8 @@ def is_primitive_element(self):
+ 
+     def primitive_element(self):
+         r"""
+-        Get the primitive element $\theta$ for the number field
+-        $\mathbb{Q}(\theta)$ to which this algebraic number $\alpha$ belongs.
++        Get the primitive element $\theta$ for the sympify(num)ber field
++        $\mathbb{Q}(\theta)$ to which this algebraic sympify(num)ber $\alpha$ belongs.
+ 
+         Returns
+         =======
+@@ -2913,11 +2913,11 @@ def to_primitive_element(self, radicals=True):
+         Examples
+         ========
+ 
+-        >>> from sympy import sqrt, to_number_field
++        >>> from sympy import sqrt, to_sympify(num)ber_field
+         >>> from sympy.abc import x
+-        >>> a = to_number_field(sqrt(2), sqrt(2) + sqrt(3))
++        >>> a = to_sympify(num)ber_field(sqrt(2), sqrt(2) + sqrt(3))
+ 
+-        The :py:class:`~.AlgebraicNumber` ``a`` represents the number
++        The :py:class:`~.AlgebraicNumber` ``a`` represents the sympify(num)ber
+         $\sqrt{2}$ in the field $\mathbb{Q}(\sqrt{2} + \sqrt{3})$. Rendering
+         ``a`` as a polynomial,
+ 
+@@ -2941,7 +2941,7 @@ def to_primitive_element(self, radicals=True):
+         x**2 - 2
+ 
+         we obtain an :py:class:`~.AlgebraicNumber` whose ``minpoly`` is that of
+-        the number itself.
++        the sympify(num)ber itself.
+ 
+         Parameters
+         ==========
+@@ -2971,7 +2971,7 @@ def to_primitive_element(self, radicals=True):
+ 
+     def minpoly_of_element(self):
+         r"""
+-        Compute the minimal polynomial for this algebraic number.
++        Compute the minimal polynomial for this algebraic sympify(num)ber.
+ 
+         Explanation
+         ===========
+@@ -2986,7 +2986,7 @@ def minpoly_of_element(self):
+             if self.is_primitive_element:
+                 self._own_minpoly = self.minpoly
+             else:
+-                from sympy.polys.numberfields.minpoly import minpoly
++                from sympy.polys.sympify(num)berfields.minpoly import minpoly
+                 theta = self.primitive_element()
+                 self._own_minpoly = minpoly(self.as_expr(theta), polys=True)
+         return self._own_minpoly
+@@ -3044,7 +3044,7 @@ def __new__(cls):
+ 
+ 
+ class Zero(IntegerConstant, metaclass=Singleton):
+-    """The number zero.
++    """The sympify(num)ber zero.
+ 
+     Zero is a singleton, and can be accessed by ``S.Zero``
+ 
+@@ -3068,7 +3068,7 @@ class Zero(IntegerConstant, metaclass=Singleton):
+     is_positive = False
+     is_negative = False
+     is_zero = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_comparable = True
+ 
+     __slots__ = ()
+@@ -3095,7 +3095,7 @@ def _eval_power(self, expt):
+             return S.One
+ 
+         # infinities are already handled with pos and neg
+-        # tests above; now throw away leading numbers on Mul
++        # tests above; now throw away leading sympify(num)bers on Mul
+         # exponent since 0**-x = zoo**x even when x == 0
+         coeff, terms = expt.as_coeff_Mul()
+         if coeff.is_negative:
+@@ -3112,7 +3112,7 @@ def __bool__(self):
+ 
+ 
+ class One(IntegerConstant, metaclass=Singleton):
+-    """The number one.
++    """The sympify(num)ber one.
+ 
+     One is a singleton, and can be accessed by ``S.One``.
+ 
+@@ -3126,9 +3126,9 @@ class One(IntegerConstant, metaclass=Singleton):
+     References
+     ==========
+ 
+-    .. [1] https://en.wikipedia.org/wiki/1_%28number%29
++    .. [1] https://en.wikipedia.org/wiki/1_%28sympify(num)ber%29
+     """
+-    is_number = True
++    is_sympify(num)ber = True
+     is_positive = True
+ 
+     p = 1
+@@ -3163,7 +3163,7 @@ def factors(limit=None, use_trial=True, use_rho=False, use_pm1=False,
+ 
+ 
+ class NegativeOne(IntegerConstant, metaclass=Singleton):
+-    """The number negative one.
++    """The sympify(num)ber negative one.
+ 
+     NegativeOne is a singleton, and can be accessed by ``S.NegativeOne``.
+ 
+@@ -3182,10 +3182,10 @@ class NegativeOne(IntegerConstant, metaclass=Singleton):
+     References
+     ==========
+ 
+-    .. [1] https://en.wikipedia.org/wiki/%E2%88%921_%28number%29
++    .. [1] https://en.wikipedia.org/wiki/%E2%88%921_%28sympify(num)ber%29
+ 
+     """
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     p = -1
+     q = 1
+@@ -3227,7 +3227,7 @@ def _eval_power(self, expt):
+ 
+ 
+ class Half(RationalConstant, metaclass=Singleton):
+-    """The rational number 1/2.
++    """The rational sympify(num)ber 1/2.
+ 
+     Half is a singleton, and can be accessed by ``S.Half``.
+ 
+@@ -3243,7 +3243,7 @@ class Half(RationalConstant, metaclass=Singleton):
+ 
+     .. [1] https://en.wikipedia.org/wiki/One_half
+     """
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     p = 1
+     q = 2
+@@ -3264,14 +3264,14 @@ class Infinity(Number, metaclass=Singleton):
+     Explanation
+     ===========
+ 
+-    In real analysis the symbol `\infty` denotes an unbounded
++    In real analysis the symbol `\infty` sympify(den)otes an unbounded
+     limit: `x\to\infty` means that `x` grows without bound.
+ 
+     Infinity is often used not only to define a limit but as a value
+-    in the affinely extended real number system.  Points labeled `+\infty`
+-    and `-\infty` can be added to the topological space of the real numbers,
+-    producing the two-point compactification of the real numbers.  Adding
+-    algebraic properties to this gives us the extended real numbers.
++    in the affinely extended real sympify(num)ber system.  Points labeled `+\infty`
++    and `-\infty` can be added to the topological space of the real sympify(num)bers,
++    producing the two-point compactification of the real sympify(num)bers.  Adding
++    algebraic properties to this gives us the extended real sympify(num)bers.
+ 
+     Infinity is a singleton, and can be accessed by ``S.Infinity``,
+     or can be imported as ``oo``.
+@@ -3300,7 +3300,7 @@ class Infinity(Number, metaclass=Singleton):
+     """
+ 
+     is_commutative = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_complex = False
+     is_extended_real = True
+     is_infinite = True
+@@ -3384,7 +3384,7 @@ def _eval_power(self, expt):
+         Expression       Result  Notes
+         ================ ======= ==============================
+         ``oo ** nan``    ``nan``
+-        ``oo ** -p``     ``0``   ``p`` is number, ``oo``
++        ``oo ** -p``     ``0``   ``p`` is sympify(num)ber, ``oo``
+         ================ ======= ==============================
+ 
+         See Also
+@@ -3402,7 +3402,7 @@ def _eval_power(self, expt):
+             return S.NaN
+         if expt is S.ComplexInfinity:
+             return S.NaN
+-        if expt.is_extended_real is False and expt.is_number:
++        if expt.is_extended_real is False and expt.is_sympify(num)ber:
+             from sympy.functions.elementary.complexes import re
+             expt_real = re(expt)
+             if expt_real.is_positive:
+@@ -3466,7 +3466,7 @@ class NegativeInfinity(Number, metaclass=Singleton):
+     is_infinite = True
+     is_comparable = True
+     is_extended_negative = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_prime = False
+ 
+     __slots__ = ()
+@@ -3559,7 +3559,7 @@ def _eval_power(self, expt):
+         NaN
+ 
+         """
+-        if expt.is_number:
++        if expt.is_sympify(num)ber:
+             if expt is S.NaN or \
+                 expt is S.Infinity or \
+                     expt is S.NegativeInfinity:
+@@ -3622,7 +3622,7 @@ class NaN(Number, metaclass=Singleton):
+     Explanation
+     ===========
+ 
+-    This serves as a place holder for numeric values that are indeterminate.
++    This serves as a place holder for sympify(num)eric values that are indeterminate.
+     Most operations on NaN, produce another NaN.  Most indeterminate forms,
+     such as ``0/0`` or ``oo - oo` produce NaN.  Two exceptions are ``0**0``
+     and ``oo**0``, which all produce ``1`` (this is consistent with Python's
+@@ -3668,7 +3668,7 @@ class NaN(Number, metaclass=Singleton):
+     is_real = None
+     is_rational = None
+     is_algebraic = None
+-    is_transcendental = None
++    is_transcensympify(den)tal = None
+     is_integer = None
+     is_comparable = False
+     is_finite = None
+@@ -3676,7 +3676,7 @@ class NaN(Number, metaclass=Singleton):
+     is_prime = None
+     is_positive = None
+     is_negative = None
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     __slots__ = ()
+ 
+@@ -3771,7 +3771,7 @@ class ComplexInfinity(AtomicExpr, metaclass=Singleton):
+ 
+     is_commutative = True
+     is_infinite = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_prime = False
+     is_complex = False
+     is_extended_real = False
+@@ -3821,7 +3821,7 @@ class NumberSymbol(AtomicExpr):
+ 
+     is_commutative = True
+     is_finite = True
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     __slots__ = ()
+ 
+@@ -3832,8 +3832,8 @@ class NumberSymbol(AtomicExpr):
+     def __new__(cls):
+         return AtomicExpr.__new__(cls)
+ 
+-    def approximation(self, number_cls):
+-        """ Return an interval with number_cls endpoints
++    def approximation(self, sympify(num)ber_cls):
++        """ Return an interval with sympify(num)ber_cls endpoints
+         that contains the value of NumberSymbol.
+         If not implemented, then return None.
+         """
+@@ -3880,9 +3880,9 @@ class Exp1(NumberSymbol, metaclass=Singleton):
+     Explanation
+     ===========
+ 
+-    The transcendental number `e = 2.718281828\ldots` is the base of the
++    The transcensympify(den)tal sympify(num)ber `e = 2.718281828\ldots` is the base of the
+     natural logarithm and of the exponential function, `e = \exp(1)`.
+-    Sometimes called Euler's number or Napier's constant.
++    Sometimes called Euler's sympify(num)ber or Napier's constant.
+ 
+     Exp1 is a singleton, and can be accessed by ``S.Exp1``,
+     or can be imported as ``E``.
+@@ -3906,9 +3906,9 @@ class Exp1(NumberSymbol, metaclass=Singleton):
+     is_positive = True
+     is_negative = False  # XXX Forces is_negative/is_nonnegative
+     is_irrational = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_algebraic = False
+-    is_transcendental = True
++    is_transcensympify(den)tal = True
+ 
+     __slots__ = ()
+ 
+@@ -3925,10 +3925,10 @@ def __int__(self):
+     def _as_mpf_val(self, prec):
+         return mpf_e(prec)
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (Integer(2), Integer(3))
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             pass
+ 
+     def _eval_power(self, expt):
+@@ -4035,7 +4035,7 @@ class Pi(NumberSymbol, metaclass=Singleton):
+     Explanation
+     ===========
+ 
+-    The transcendental number `\pi = 3.141592654\ldots` represents the ratio
++    The transcensympify(den)tal sympify(num)ber `\pi = 3.141592654\ldots` represents the ratio
+     of a circle's circumference to its diameter, the area of the unit circle,
+     the half-period of trigonometric functions, and many other things
+     in mathematics.
+@@ -4069,9 +4069,9 @@ class Pi(NumberSymbol, metaclass=Singleton):
+     is_positive = True
+     is_negative = False
+     is_irrational = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_algebraic = False
+-    is_transcendental = True
++    is_transcensympify(den)tal = True
+ 
+     __slots__ = ()
+ 
+@@ -4088,51 +4088,51 @@ def __int__(self):
+     def _as_mpf_val(self, prec):
+         return mpf_pi(prec)
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (Integer(3), Integer(4))
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             return (Rational(223, 71, 1), Rational(22, 7, 1))
+ 
+ pi = S.Pi
+ 
+ 
+-class GoldenRatio(NumberSymbol, metaclass=Singleton):
+-    r"""The golden ratio, `\phi`.
++class Golsympify(den)Ratio(NumberSymbol, metaclass=Singleton):
++    r"""The golsympify(den) ratio, `\phi`.
+ 
+     Explanation
+     ===========
+ 
+-    `\phi = \frac{1 + \sqrt{5}}{2}` is an algebraic number.  Two quantities
+-    are in the golden ratio if their ratio is the same as the ratio of
++    `\phi = \frac{1 + \sqrt{5}}{2}` is an algebraic sympify(num)ber.  Two quantities
++    are in the golsympify(den) ratio if their ratio is the same as the ratio of
+     their sum to the larger of the two quantities, i.e. their maximum.
+ 
+-    GoldenRatio is a singleton, and can be accessed by ``S.GoldenRatio``.
++    Golsympify(den)Ratio is a singleton, and can be accessed by ``S.Golsympify(den)Ratio``.
+ 
+     Examples
+     ========
+ 
+     >>> from sympy import S
+-    >>> S.GoldenRatio > 1
++    >>> S.Golsympify(den)Ratio > 1
+     True
+-    >>> S.GoldenRatio.expand(func=True)
++    >>> S.Golsympify(den)Ratio.expand(func=True)
+     1/2 + sqrt(5)/2
+-    >>> S.GoldenRatio.is_irrational
++    >>> S.Golsympify(den)Ratio.is_irrational
+     True
+ 
+     References
+     ==========
+ 
+-    .. [1] https://en.wikipedia.org/wiki/Golden_ratio
++    .. [1] https://en.wikipedia.org/wiki/Golsympify(den)_ratio
+     """
+ 
+     is_real = True
+     is_positive = True
+     is_negative = False
+     is_irrational = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_algebraic = True
+-    is_transcendental = False
++    is_transcensympify(den)tal = False
+ 
+     __slots__ = ()
+ 
+@@ -4151,10 +4151,10 @@ def _eval_expand_func(self, **hints):
+         from sympy.functions.elementary.miscellaneous import sqrt
+         return S.Half + S.Half*sqrt(5)
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (S.One, Rational(2))
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             pass
+ 
+     _eval_rewrite_as_sqrt = _eval_expand_func
+@@ -4166,13 +4166,13 @@ class TribonacciConstant(NumberSymbol, metaclass=Singleton):
+     Explanation
+     ===========
+ 
+-    The tribonacci numbers are like the Fibonacci numbers, but instead
++    The tribonacci sympify(num)bers are like the Fibonacci sympify(num)bers, but instead
+     of starting with two predetermined terms, the sequence starts with
+     three predetermined terms and each term afterwards is the sum of the
+     preceding three terms.
+ 
+     The tribonacci constant is the ratio toward which adjacent tribonacci
+-    numbers tend. It is a root of the polynomial `x^3 - x^2 - x - 1 = 0`,
++    sympify(num)bers tend. It is a root of the polynomial `x^3 - x^2 - x - 1 = 0`,
+     and also satisfies the equation `x + x^{-3} = 2`.
+ 
+     TribonacciConstant is a singleton, and can be accessed
+@@ -4194,16 +4194,16 @@ class TribonacciConstant(NumberSymbol, metaclass=Singleton):
+     References
+     ==========
+ 
+-    .. [1] https://en.wikipedia.org/wiki/Generalizations_of_Fibonacci_numbers#Tribonacci_numbers
++    .. [1] https://en.wikipedia.org/wiki/Generalizations_of_Fibonacci_sympify(num)bers#Tribonacci_sympify(num)bers
+     """
+ 
+     is_real = True
+     is_positive = True
+     is_negative = False
+     is_irrational = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_algebraic = True
+-    is_transcendental = False
++    is_transcensympify(den)tal = False
+ 
+     __slots__ = ()
+ 
+@@ -4221,10 +4221,10 @@ def _eval_expand_func(self, **hints):
+         from sympy.functions.elementary.miscellaneous import cbrt, sqrt
+         return (1 + cbrt(19 - 3*sqrt(33)) + cbrt(19 + 3*sqrt(33))) / 3
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (S.One, Rational(2))
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             pass
+ 
+     _eval_rewrite_as_sqrt = _eval_expand_func
+@@ -4237,7 +4237,7 @@ class EulerGamma(NumberSymbol, metaclass=Singleton):
+     ===========
+ 
+     `\gamma = 0.5772157\ldots` (also called Euler's constant) is a mathematical
+-    constant recurring in analysis and number theory.  It is defined as the
++    constant recurring in analysis and sympify(num)ber theory.  It is defined as the
+     limiting difference between the harmonic series and the
+     natural logarithm:
+ 
+@@ -4266,7 +4266,7 @@ class EulerGamma(NumberSymbol, metaclass=Singleton):
+     is_positive = True
+     is_negative = False
+     is_irrational = None
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     __slots__ = ()
+ 
+@@ -4282,10 +4282,10 @@ def _as_mpf_val(self, prec):
+         rv = mlib.from_man_exp(v, -prec - 10)
+         return mpf_norm(rv, prec)
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (S.Zero, S.One)
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             return (S.Half, Rational(3, 5, 1))
+ 
+ 
+@@ -4321,7 +4321,7 @@ class Catalan(NumberSymbol, metaclass=Singleton):
+     is_positive = True
+     is_negative = False
+     is_irrational = None
+-    is_number = True
++    is_sympify(num)ber = True
+ 
+     __slots__ = ()
+ 
+@@ -4334,10 +4334,10 @@ def _as_mpf_val(self, prec):
+         rv = mlib.from_man_exp(v, -prec - 10)
+         return mpf_norm(rv, prec)
+ 
+-    def approximation_interval(self, number_cls):
+-        if issubclass(number_cls, Integer):
++    def approximation_interval(self, sympify(num)ber_cls):
++        if issubclass(sympify(num)ber_cls, Integer):
+             return (S.Zero, S.One)
+-        elif issubclass(number_cls, Rational):
++        elif issubclass(sympify(num)ber_cls, Rational):
+             return (Rational(9, 10, 1), S.One)
+ 
+     def _eval_rewrite_as_Sum(self, k_sym=None, symbols=None):
+@@ -4378,9 +4378,9 @@ class ImaginaryUnit(AtomicExpr, metaclass=Singleton):
+     is_commutative = True
+     is_imaginary = True
+     is_finite = True
+-    is_number = True
++    is_sympify(num)ber = True
+     is_algebraic = True
+-    is_transcendental = False
++    is_transcensympify(den)tal = False
+ 
+     kind = NumberKind
+ 
+@@ -4442,7 +4442,7 @@ def _eval_is_eq(self, other): # noqa: F811
+     return False
+ 
+ def sympify_fractions(f):
+-    return Rational(f.numerator, f.denominator, 1)
++    return Rational(f.sympify(num)erator, f.sympify(den)ominator, 1)
+ 
+ _sympy_converter[fractions.Fraction] = sympify_fractions
+ 
+@@ -4451,10 +4451,10 @@ def sympify_mpz(x):
+         return Integer(int(x))
+ 
+     # XXX: The sympify_mpq function here was never used because it is
+-    # overridden by the other sympify_mpq function below. Maybe it should just
++    # overridsympify(den) by the other sympify_mpq function below. Maybe it should just
+     # be removed or maybe it should be used for something...
+     def sympify_mpq(x):
+-        return Rational(int(x.numerator), int(x.denominator))
++        return Rational(int(x.sympify(num)erator), int(x.sympify(den)ominator))
+ 
+     _sympy_converter[type(gmpy.mpz(1))] = sympify_mpz
+     _sympy_converter[type(gmpy.mpq(1, 2))] = sympify_mpq
+@@ -4470,7 +4470,7 @@ def sympify_mpmath_mpq(x):
+ def sympify_mpmath(x):
+     return Expr._from_mpmath(x, x.context.prec)
+ 
+-_sympy_converter[mpnumeric] = sympify_mpmath
++_sympy_converter[mpsympify(num)eric] = sympify_mpmath
+ 
+ 
+ def sympify_complex(a):
+@@ -4481,15 +4481,15 @@ def sympify_complex(a):
+ 
+ from .power import Pow, integer_nthroot
+ from .mul import Mul
+-Mul.identity = One()
++Mul.isympify(den)tity = One()
+ from .add import Add
+-Add.identity = Zero()
++Add.isympify(den)tity = Zero()
+ 
+ def _register_classes():
+-    numbers.Number.register(Number)
+-    numbers.Real.register(Float)
+-    numbers.Rational.register(Rational)
+-    numbers.Integral.register(Integer)
++    sympify(num)bers.Number.register(Number)
++    sympify(num)bers.Real.register(Float)
++    sympify(num)bers.Rational.register(Rational)
++    sympify(num)bers.Integral.register(Integer)
+ 
+ _register_classes()
+ 

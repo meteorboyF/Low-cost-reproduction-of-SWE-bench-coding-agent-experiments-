@@ -1,0 +1,25 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..5d216c57fd 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -127,6 +127,20 @@ class CreateModel(ModelOperation):
+                 not self.options.get("proxy", False)):
+             return []
+         elif isinstance(operation, RenameModel) and self.name_lower == operation.old_name_lower:
++    elif hasattr(self, "db_table"): 
++        return []
++            if hasattr(self, "db_table"): 
++                return [] 
++            return [
++                CreateModel(
++                    operation.new_name,
++                    fields=self.fields,
++                    options=self.options,
++                    bases=self.bases,
++                    managers=self.managers,
++                ),
++            ] 
++
+             return [
+                 CreateModel(
+                     operation.new_name,

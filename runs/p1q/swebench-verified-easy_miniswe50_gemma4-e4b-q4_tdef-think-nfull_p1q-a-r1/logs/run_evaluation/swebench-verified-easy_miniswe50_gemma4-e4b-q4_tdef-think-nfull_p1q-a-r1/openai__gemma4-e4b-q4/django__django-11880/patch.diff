@@ -1,0 +1,31 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index 03cd8af8d7..b40253687d 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -200,6 +200,8 @@ class Field:
+         memo[id(self)] = result
+         result.widget = copy.deepcopy(self.widget, memo)
+         result.validators = self.validators[:]
++        if hasattr(self, "error_messages") and isinstance(self.error_messages, dict):
++            result.error_messages = copy.deepcopy(self.error_messages)
+         return result
+ 
+ 
+@@ -767,6 +769,8 @@ class ChoiceField(Field):
+     def __deepcopy__(self, memo):
+         result = super().__deepcopy__(memo)
+         result._choices = copy.deepcopy(self._choices, memo)
++        if hasattr(self, "error_messages") and isinstance(self.error_messages, dict):
++            result.error_messages = copy.deepcopy(self.error_messages)
+         return result
+ 
+     def _get_choices(self):
+@@ -985,6 +989,8 @@ class MultiValueField(Field):
+     def __deepcopy__(self, memo):
+         result = super().__deepcopy__(memo)
+         result.fields = tuple(x.__deepcopy__(memo) for x in self.fields)
++        if hasattr(self, "error_messages") and isinstance(self.error_messages, dict):
++            result.error_messages = copy.deepcopy(self.error_messages)
+         return result
+ 
+     def validate(self, value):

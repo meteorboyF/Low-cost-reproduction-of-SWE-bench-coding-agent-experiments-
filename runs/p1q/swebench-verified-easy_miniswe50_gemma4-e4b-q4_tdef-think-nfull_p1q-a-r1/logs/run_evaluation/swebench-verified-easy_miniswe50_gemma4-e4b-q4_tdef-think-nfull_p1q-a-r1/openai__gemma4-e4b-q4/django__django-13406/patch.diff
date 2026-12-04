@@ -1,0 +1,36 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index b48d0df9c0..264dff3574 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -34,10 +34,11 @@ MAX_GET_RESULTS = 21
+ REPR_OUTPUT_SIZE = 20
+ 
+ 
+-class BaseIterable:
++class BaseIterable
+     def __init__(self, queryset, chunked_fetch=False, chunk_size=GET_ITERATOR_CHUNK_SIZE):
+         self.queryset = queryset
+-        self.chunked_fetch = chunked_fetch
++40        self.is_values = False
++
+         self.chunk_size = chunk_size
+ 
+ 
+@@ -47,7 +48,6 @@ class ModelIterable(BaseIterable):
+     def __iter__(self):
+         queryset = self.queryset
+         db = queryset.db
+-        compiler = queryset.query.get_compiler(using=db)
+         # Execute the query. This will also fill compiler.select, klass_info,
+         # and annotations.
+         results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)
+@@ -92,6 +92,9 @@ class ModelIterable(BaseIterable):
+ 
+ 
+ class ValuesIterable(BaseIterable):
++    def __init__(self, queryset, chunked_fetch=False, chunk_size=GET_ITERATOR_CHUNK_SIZE):
++        super().__init__(queryset, chunked_fetch, chunk_size)
++        self.is_values = True
+     """
+     Iterable returned by QuerySet.values() that yields a dict for each row.
+     """

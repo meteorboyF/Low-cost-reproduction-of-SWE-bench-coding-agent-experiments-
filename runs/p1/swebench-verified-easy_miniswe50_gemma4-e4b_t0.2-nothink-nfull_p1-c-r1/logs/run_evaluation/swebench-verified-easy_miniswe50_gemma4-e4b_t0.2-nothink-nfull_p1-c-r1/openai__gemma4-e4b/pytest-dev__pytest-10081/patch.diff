@@ -1,0 +1,14 @@
+diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py
+index 851e4943b..5a2175365 100644
+--- a/src/_pytest/unittest.py
++++ b/src/_pytest/unittest.py
+@@ -299,6 +299,9 @@ class TestCaseFunction(Function):
+         pass
+ 
+     def runtest(self) -> None:
++        if _is_skipped(self.obj):
++            return
++        from _pytest.debugging import maybe_wrap_pytest_function_for_tracing
+         from _pytest.debugging import maybe_wrap_pytest_function_for_tracing
+ 
+         assert self._testcase is not None

@@ -1,0 +1,17 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 88c9ca9f28..bdc2f18e77 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -543,6 +543,12 @@ class Field(RegisterLookupMixin):
+ 
+     def __hash__(self):
+         return hash((
++        self.__class__.__name__,
++        self.unique,
++        self.null,
++        self.max_length,
++        self.name,
++    )
+             self.creation_counter,
+             self.model._meta.app_label if hasattr(self, 'model') else None,
+             self.model._meta.model_name if hasattr(self, 'model') else None,

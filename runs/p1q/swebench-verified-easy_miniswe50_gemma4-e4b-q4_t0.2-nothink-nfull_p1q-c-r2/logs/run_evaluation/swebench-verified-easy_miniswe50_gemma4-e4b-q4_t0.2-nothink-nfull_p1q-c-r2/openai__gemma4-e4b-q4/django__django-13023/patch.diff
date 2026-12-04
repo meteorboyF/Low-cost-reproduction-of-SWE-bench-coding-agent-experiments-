@@ -1,0 +1,130 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0fd69059ee..2f02fd5b6b 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -579,6 +579,8 @@ class Field(RegisterLookupMixin):
+         return None
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         """
+         Convert the input value into the expected Python data type, raising
+         django.core.exceptions.ValidationError if the data can't be converted.
+@@ -945,6 +947,8 @@ class BooleanField(Field):
+         return "BooleanField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if self.null and value in self.empty_values:
+             return None
+         if value in (True, False):
+@@ -1022,6 +1026,8 @@ class CharField(Field):
+         return "CharField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if isinstance(value, str) or value is None:
+             return value
+         return str(value)
+@@ -1163,6 +1169,8 @@ class DateField(DateTimeCheckMixin, Field):
+         return "DateField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         if isinstance(value, datetime.datetime):
+@@ -1295,6 +1303,8 @@ class DateTimeField(DateField):
+         return "DateTimeField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         if isinstance(value, datetime.datetime):
+@@ -1495,6 +1505,8 @@ class DecimalField(Field):
+         return "DecimalField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         if isinstance(value, float):
+@@ -1542,6 +1554,8 @@ class DurationField(Field):
+         return "DurationField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         if isinstance(value, datetime.timedelta):
+@@ -1694,6 +1708,8 @@ class FloatField(Field):
+         return "FloatField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         try:
+@@ -1781,6 +1797,8 @@ class IntegerField(Field):
+         return "IntegerField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return value
+         try:
+@@ -1892,6 +1910,8 @@ class GenericIPAddressField(Field):
+         return "GenericIPAddressField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return None
+         if not isinstance(value, str):
+@@ -2058,6 +2078,8 @@ class TextField(Field):
+         return "TextField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if isinstance(value, str) or value is None:
+             return value
+         return str(value)
+@@ -2153,6 +2175,8 @@ class TimeField(DateTimeCheckMixin, Field):
+         return "TimeField"
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is None:
+             return None
+         if isinstance(value, datetime.time):
+@@ -2290,6 +2314,8 @@ class BinaryField(Field):
+         return b64encode(self.value_from_object(obj)).decode('ascii')
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         # If it's a string, it should be base64-encoded data
+         if isinstance(value, str):
+             return memoryview(b64decode(value.encode('ascii')))
+@@ -2330,6 +2356,8 @@ class UUIDField(Field):
+         return value.hex
+ 
+     def to_python(self, value):
++   if isinstance(value, dict):
++      raise exceptions.ValidationError("DecimalField received a dictionary instead of a valid value.")
+         if value is not None and not isinstance(value, uuid.UUID):
+             input_form = 'int' if isinstance(value, int) else 'hex'
+             try:

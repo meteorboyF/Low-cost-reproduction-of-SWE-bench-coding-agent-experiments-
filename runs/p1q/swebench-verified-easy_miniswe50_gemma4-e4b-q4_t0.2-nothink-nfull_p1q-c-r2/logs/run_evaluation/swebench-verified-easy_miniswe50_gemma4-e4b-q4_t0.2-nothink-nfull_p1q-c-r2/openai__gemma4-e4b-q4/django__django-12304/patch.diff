@@ -1,0 +1,56 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index c5374c7e9d..dcf74e7626 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -768,6 +768,7 @@ class CallableChoiceIterator:
+ 
+ 
+ class ChoiceField(Field):
++                 do_not_call_in_templates = True
+     widget = Select
+     default_error_messages = {
+         'invalid_choice': _('Select a valid choice. %(value)s is not one of the available choices.'),
+@@ -830,6 +831,7 @@ class ChoiceField(Field):
+ 
+ 
+ class TypedChoiceField(ChoiceField):
++                 do_not_call_in_templates = True
+     def __init__(self, *, coerce=lambda val: val, empty_value='', **kwargs):
+         self.coerce = coerce
+         self.empty_value = empty_value
+@@ -857,6 +859,7 @@ class TypedChoiceField(ChoiceField):
+ 
+ 
+ class MultipleChoiceField(ChoiceField):
++                 do_not_call_in_templates = True
+     hidden_widget = MultipleHiddenInput
+     widget = SelectMultiple
+     default_error_messages = {
+@@ -1087,6 +1090,7 @@ class MultiValueField(Field):
+ 
+ 
+ class FilePathField(ChoiceField):
++                 do_not_call_in_templates = True
+     def __init__(self, path, *, match=None, recursive=False, allow_files=True,
+                  allow_folders=False, **kwargs):
+         self.path, self.match, self.recursive = path, match, recursive
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 40ac1d3162..4e956eb2f1 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -544,6 +544,7 @@ class CheckboxInput(Input):
+ 
+ 
+ class ChoiceWidget(Widget):
++                 do_not_call_in_templates = True
+     allow_multiple_selected = False
+     input_type = None
+     template_name = None
+@@ -667,6 +668,7 @@ class ChoiceWidget(Widget):
+ 
+ 
+ class Select(ChoiceWidget):
++                 do_not_call_in_templates = True
+     input_type = 'select'
+     template_name = 'django/forms/widgets/select.html'
+     option_template_name = 'django/forms/widgets/select_option.html'

@@ -1,0 +1,101 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index 18649433b..d2916825d 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -93,7 +93,7 @@ def restify(cls: Optional["Type"]) -> str:
+     elif cls is Ellipsis:
+         return '...'
+     elif cls.__module__ in ('__builtin__', 'builtins'):
+-        return ':class:`%s`' % cls.__name__
++        return \':class:`%s`\' % (type_aliases.get(cls.__name__, cls.__name__) if type_aliases else cls.__name__)
+     else:
+         if sys.version_info >= (3, 7):  # py37+
+             return _restify_py37(cls)
+@@ -110,12 +110,12 @@ def _restify_py37(cls: Optional["Type"]) -> str:
+         # Union
+         if len(cls.__args__) > 1 and cls.__args__[-1] is NoneType:
+             if len(cls.__args__) > 2:
+-                args = ', '.join(restify(a) for a in cls.__args__[:-1])
++                args = ', '.join(restify(a, type_aliases) for a in cls.__args__[:-1])
+                 return ':obj:`Optional`\\ [:obj:`Union`\\ [%s]]' % args
+             else:
+                 return ':obj:`Optional`\\ [%s]' % restify(cls.__args__[0])
+         else:
+-            args = ', '.join(restify(a) for a in cls.__args__)
++            args = ', '.join(restify(a, type_aliases) for a in cls.__args__)
+             return ':obj:`Union`\\ [%s]' % args
+     elif inspect.isgenericalias(cls):
+         if getattr(cls, '_name', None):
+@@ -132,10 +132,10 @@ def _restify_py37(cls: Optional["Type"]) -> str:
+             # Suppress arguments if all system defined TypeVars (ex. Dict[KT, VT])
+             pass
+         elif cls.__module__ == 'typing' and cls._name == 'Callable':
+-            args = ', '.join(restify(a) for a in cls.__args__[:-1])
++            args = ', '.join(restify(a, type_aliases) for a in cls.__args__[:-1])
+             text += r"\ [[%s], %s]" % (args, restify(cls.__args__[-1]))
+         elif cls.__args__:
+-            text += r"\ [%s]" % ", ".join(restify(a) for a in cls.__args__)
++            text += r"\ [%s]" % ", ".join(restify(a, type_aliases) for a in cls.__args__)
+ 
+         return text
+     elif hasattr(cls, '__qualname__'):
+@@ -176,7 +176,7 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+             not hasattr(cls, '__tuple_params__')):  # for Python 3.6
+         params = cls.__args__
+         if params:
+-            param_str = ', '.join(restify(p) for p in params)
++            param_str = ', '.join(restify(p, type_aliases) for p in params)
+             return ':class:`%s`\\ [%s]' % (qualname, param_str)
+         else:
+             return ':class:`%s`' % qualname
+@@ -197,7 +197,7 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+             params = cls.__parameters__  # type: ignore
+ 
+         if params:
+-            param_str = ', '.join(restify(p) for p in params)
++            param_str = ', '.join(restify(p, type_aliases) for p in params)
+             return ':class:`%s`\\ [%s]' % (qualname, param_str)
+         else:
+             return ':class:`%s`' % qualname
+@@ -209,7 +209,7 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+             if len(params) == 2 and params[1] is NoneType:
+                 return ':obj:`Optional`\\ [%s]' % restify(params[0])
+             else:
+-                param_str = ', '.join(restify(p) for p in params)
++                param_str = ', '.join(restify(p, type_aliases) for p in params)
+                 return ':obj:`%s`\\ [%s]' % (qualname, param_str)
+         else:
+             return ':obj:`%s`' % qualname
+@@ -219,12 +219,12 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+         if params is not None:
+             if len(params) > 1 and params[-1] is NoneType:
+                 if len(params) > 2:
+-                    param_str = ", ".join(restify(p) for p in params[:-1])
++                    param_str = ", ".join(restify(p, type_aliases) for p in params[:-1])
+                     return ':obj:`Optional`\\ [:obj:`Union`\\ [%s]]' % param_str
+                 else:
+                     return ':obj:`Optional`\\ [%s]' % restify(params[0])
+             else:
+-                param_str = ', '.join(restify(p) for p in params)
++                param_str = ', '.join(restify(p, type_aliases) for p in params)
+                 return ':obj:`Union`\\ [%s]' % param_str
+         else:
+             return ':obj:`Union`'
+@@ -238,7 +238,7 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+         elif args is Ellipsis:
+             args_str = '...'
+         else:
+-            formatted_args = (restify(a) for a in args)  # type: ignore
++            formatted_args = (restify(a, type_aliases) for a in args)  # type: ignore
+             args_str = '[%s]' % ', '.join(formatted_args)
+ 
+         return ':class:`%s`\\ [%s, %s]' % (qualname, args_str, stringify(cls.__result__))
+@@ -247,7 +247,7 @@ def _restify_py36(cls: Optional["Type"]) -> str:
+           hasattr(cls, '__tuple_use_ellipsis__')):  # for Python 3.5
+         params = cls.__tuple_params__
+         if params is not None:
+-            param_strings = [restify(p) for p in params]
++            param_strings = [restify(p, type_aliases) for p in params]
+             if cls.__tuple_use_ellipsis__:
+                 param_strings.append('...')
+             return ':class:`%s`\\ [%s]' % (qualname, ', '.join(param_strings))

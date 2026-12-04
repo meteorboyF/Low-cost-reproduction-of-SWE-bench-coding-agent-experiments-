@@ -1,0 +1,14 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 88c9ca9f28..ba80cff82c 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -84,6 +84,9 @@ def return_None():
+ 
+ @total_ordering
+ class Field(RegisterLookupMixin):
++    def __hash__(self):
++        return hash((self.name, self.__class__.__name__))
++
+     """Base class for all field types"""
+ 
+     # Designates whether empty strings fundamentally are allowed at the

@@ -1,0 +1,23 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index af6edcae0..68a422ade 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -1,3 +1,4 @@
++from enum import Enum
+ """
+     sphinx.util.typing
+     ~~~~~~~~~~~~~~~~~~
+@@ -393,11 +394,11 @@ def _stringify_py36(annotation: Any) -> str:
+         elif getattr(annotation, '__origin__', None):
+             qualname = stringify(annotation.__origin__)  # ex. Union
+         else:
+-            qualname = repr(annotation).replace('typing.', '')
++            qualname = annotation.__name__ if hasattr(annotation, "__name__") and isinstance(annotation, Enum) else repr(annotation).replace('typing.', '')
+     elif hasattr(annotation, '__qualname__'):
+         qualname = '%s.%s' % (module, annotation.__qualname__)
+     else:
+-        qualname = repr(annotation)
++        qualname = annotation.__name__ if hasattr(annotation, "__name__") and isinstance(annotation, Enum) else repr(annotation)
+ 
+     if (isinstance(annotation, typing.TupleMeta) and  # type: ignore
+             not hasattr(annotation, '__tuple_params__')):  # for Python 3.6

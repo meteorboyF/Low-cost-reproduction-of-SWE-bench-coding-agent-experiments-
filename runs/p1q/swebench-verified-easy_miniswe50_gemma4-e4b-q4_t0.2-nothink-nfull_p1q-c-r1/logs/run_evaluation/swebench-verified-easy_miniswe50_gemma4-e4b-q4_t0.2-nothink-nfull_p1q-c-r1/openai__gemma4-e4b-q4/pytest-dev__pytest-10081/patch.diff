@@ -1,0 +1,13 @@
+diff --git a/src/_pytest/runner.py b/src/_pytest/runner.py
+index 584c3229d..30ef9fca7 100644
+--- a/src/_pytest/runner.py
++++ b/src/_pytest/runner.py
+@@ -129,7 +129,7 @@ def runtestprotocol(
+             show_test_item(item)
+         if not item.config.getoption("setuponly", False):
+             reports.append(call_and_report(item, "call", log))
+-    reports.append(call_and_report(item, "teardown", log, nextitem=nextitem))
++    if rep.outcome != "skipped": reports.append(call_and_report(item, "teardown", log, nextitem=nextitem))
+     # After all teardown hooks have been called
+     # want funcargs and request info to go away.
+     if hasrequest:

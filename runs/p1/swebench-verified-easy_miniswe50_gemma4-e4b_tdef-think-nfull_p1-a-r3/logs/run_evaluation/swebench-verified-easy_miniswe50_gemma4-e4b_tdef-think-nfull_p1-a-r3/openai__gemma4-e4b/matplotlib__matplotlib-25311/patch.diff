@@ -1,0 +1,20 @@
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index ff6abdb958..52774aba26 100755
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -90,6 +90,15 @@ class DraggableLegend(DraggableOffsetBox):
+         self.legend._loc = tuple(_bbox_transform.transform(loc_in_canvas))
+ 
+     def _update_bbox_to_anchor(self, loc_in_canvas):
++def __getstate__(self):
++    return {
++        "legend": self.legend,
++        "_update": self._update,
++    }
++
++def __setstate__(self, state):
++    self.legend = state["legend"]
++    self._update = state["_update"]
+         loc_in_bbox = self.legend.axes.transAxes.transform(loc_in_canvas)
+         self.legend.set_bbox_to_anchor(loc_in_bbox)
+ 

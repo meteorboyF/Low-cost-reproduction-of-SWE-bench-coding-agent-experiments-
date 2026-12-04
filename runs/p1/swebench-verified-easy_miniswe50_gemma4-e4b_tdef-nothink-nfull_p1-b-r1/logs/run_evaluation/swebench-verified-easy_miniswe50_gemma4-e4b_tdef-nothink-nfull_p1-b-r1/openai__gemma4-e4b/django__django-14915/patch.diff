@@ -1,0 +1,15 @@
+diff --git a/django/forms/models.py b/django/forms/models.py
+index 5dcf923c12..fa1455b05c 100755
+--- a/django/forms/models.py
++++ b/django/forms/models.py
+@@ -1159,6 +1159,10 @@ class InlineForeignKeyField(Field):
+ 
+ 
+ class ModelChoiceIteratorValue:
++  return self.object == other.object if isinstance(other, ModelChoiceIteratorValue) else NotImplemented
++  def __eq__(self, other):
++  return hash(self.object)
++  def __hash__(self):
+     def __init__(self, value, instance):
+         self.value = value
+         self.instance = instance

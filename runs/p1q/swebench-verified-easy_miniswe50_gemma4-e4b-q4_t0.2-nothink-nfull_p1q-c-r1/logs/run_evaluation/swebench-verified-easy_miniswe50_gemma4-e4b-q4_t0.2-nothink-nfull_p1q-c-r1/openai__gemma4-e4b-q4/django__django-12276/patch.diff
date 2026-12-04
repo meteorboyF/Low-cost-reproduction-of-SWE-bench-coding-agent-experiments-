@@ -1,0 +1,76 @@
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 338d54d72f..e8c33ca534 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -258,6 +258,8 @@ class Widget(metaclass=MediaDefiningClass):
+         return data.get(name)
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         return name not in data
+ 
+     def id_for_label(self, id_):
+@@ -385,6 +387,8 @@ class FileInput(Input):
+         return files.get(name)
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         return name not in files
+ 
+ 
+@@ -455,6 +459,8 @@ class ClearableFileInput(FileInput):
+         return super().use_required_attribute(initial) and not initial
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         return (
+             super().value_omitted_from_data(data, files, name) and
+             self.clear_checkbox_name(name) not in data
+@@ -538,6 +544,8 @@ class CheckboxInput(Input):
+         return bool(value)
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         # HTML checkboxes don't appear in POST data if not checked, so it's
+         # never known if the value is actually omitted.
+         return False
+@@ -749,6 +757,8 @@ class SelectMultiple(Select):
+         return getter(name)
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         # An unselected <select multiple> doesn't appear in POST data, so it's
+         # never known if the value is actually omitted.
+         return False
+@@ -772,6 +782,8 @@ class CheckboxSelectMultiple(ChoiceWidget):
+         return False
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         # HTML checkboxes don't appear in POST data if not checked, so it's
+         # never known if the value is actually omitted.
+         return False
+@@ -846,6 +858,8 @@ class MultiWidget(Widget):
+         return [widget.value_from_datadict(data, files, name + '_%s' % i) for i, widget in enumerate(self.widgets)]
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         return all(
+             widget.value_omitted_from_data(data, files, name + '_%s' % i)
+             for i, widget in enumerate(self.widgets)
+@@ -1068,6 +1082,8 @@ class SelectDateWidget(Widget):
+         return data.get(name)
+ 
+     def value_omitted_from_data(self, data, files, name):
++   def use_required_attribute(self, initial):
++      return not initial
+         return not any(
+             ('{}_{}'.format(name, interval) in data)
+             for interval in ('year', 'month', 'day')

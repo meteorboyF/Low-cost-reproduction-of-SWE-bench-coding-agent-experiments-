@@ -1,0 +1,20 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..d9c8792d9 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -596,6 +596,15 @@ class Index(ReferenceRole):
+         return [index, target, text], []
+ 
+ 
++class KbdRole(SphinxRole): 
++    nodeclass = addnodes.literal 
++    innernodeclass = nodes.TextElement 
++
++    def run(self) -> Tuple[List[Node], List[system_message]]: 
++        text = utils.unescape(self.text) 
++        # Return a single literal node as per original mapping logic, but through a class instance. 
++        return [nodes.literal(text, text)], [] 
++
+ specific_docroles = {
+     # links to download references
+     'download': XRefRole(nodeclass=addnodes.download_reference),

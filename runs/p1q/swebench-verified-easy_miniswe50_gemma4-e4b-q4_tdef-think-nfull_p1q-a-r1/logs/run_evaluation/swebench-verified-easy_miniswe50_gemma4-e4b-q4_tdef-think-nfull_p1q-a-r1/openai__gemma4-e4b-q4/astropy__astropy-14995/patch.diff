@@ -1,0 +1,30 @@
+diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py
+index 4153dfccb..930eeed6a 100755
+--- a/astropy/nddata/mixins/ndarithmetic.py
++++ b/astropy/nddata/mixins/ndarithmetic.py
+@@ -702,6 +702,12 @@ class NDArithmeticMixin:
+                 # This is important so that always the correct _arithmetics is
+                 # called later that method.
+                 operand = cls(operand)
++if hasattr(operand, "mask") and operand.mask is None:
++    import numpy as np
++    operand.mask = np.zeros_like(operand.data, dtype=bool)/g
++if hasattr(operand, "mask") and operand.mask is None:
++    import numpy as np
++    operand.mask = np.zeros_like(operand.data, dtype=bool)
+ 
+         else:
+             # It was used as classmethod so self_or_cls represents the cls
+@@ -716,6 +722,12 @@ class NDArithmeticMixin:
+ 
+             # Convert to this class. See above comment why.
+             operand = cls(operand)
++if hasattr(operand, "mask") and operand.mask is None:
++    import numpy as np
++    operand.mask = np.zeros_like(operand.data, dtype=bool)/g
++if hasattr(operand, "mask") and operand.mask is None:
++    import numpy as np
++    operand.mask = np.zeros_like(operand.data, dtype=bool)
+ 
+         # At this point operand, operand2, kwargs and cls are determined.
+         if operand2 is not None and not issubclass(

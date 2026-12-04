@@ -1,0 +1,23 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..5e536a3377 100755
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -214,7 +214,17 @@ def __add__(self, other):
+ 
+         """
+         try:
+-            s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
++            
++        # Handle scalar multiplication of a Point (e.g., 2.0 * point2)
++        if isinstance(other, Mul) and len(other.args) == 2 and isinstance(other.args[1], Point) and other.args[0].is_number:
++            scalar = other.args[0]
++            point_other = other.args[1]
++            coords = [simplify(coord * scalar) for coord in point_other.args]
++            o_val = Point(coords, evaluate=False)
++        else:
++            o_val = Point(other, evaluate=False)
++        s, o = Point._normalize_dimension(self, o_val)
++    
+         except TypeError:
+             raise GeometryError("Don't know how to add {} and a Point object".format(other))
+ 

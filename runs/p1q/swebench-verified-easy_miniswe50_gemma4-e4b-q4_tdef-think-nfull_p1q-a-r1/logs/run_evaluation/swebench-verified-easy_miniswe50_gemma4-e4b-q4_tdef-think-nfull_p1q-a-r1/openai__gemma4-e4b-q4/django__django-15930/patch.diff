@@ -1,0 +1,13 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 822968ef56..b96070f380 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -1384,6 +1384,8 @@ class Case(SQLiteNumericMixin, Expression):
+         case_parts = []
+         sql_params = []
+         for case in self.cases:
++            if not case_parts and self.cases:
++                case_parts.append("1=0")
+             try:
+                 case_sql, case_params = compiler.compile(case)
+             except EmptyResultSet:

@@ -1,0 +1,112 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index d67cc5de9..09fd7f844 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1108,13 +1108,13 @@ def _as_mpf_op(self, prec):
+ 
+     def _eval_is_finite(self):
+         if self._mpf_ in (_mpf_inf, _mpf_ninf):
+-            return False
++            return None
+         return True
+ 
+     def _eval_is_infinite(self):
+         if self._mpf_ in (_mpf_inf, _mpf_ninf):
+             return True
+-        return False
++        return None
+ 
+     def _eval_is_integer(self):
+         return self._mpf_ == _mpf_zero
+@@ -1123,14 +1123,14 @@ def _eval_is_negative(self):
+         if self._mpf_ == _mpf_ninf:
+             return True
+         if self._mpf_ == _mpf_inf:
+-            return False
++            return None
+         return self.num < 0
+ 
+     def _eval_is_positive(self):
+         if self._mpf_ == _mpf_inf:
+             return True
+         if self._mpf_ == _mpf_ninf:
+-            return False
++            return None
+         return self.num > 0
+ 
+     def _eval_is_zero(self):
+@@ -1247,7 +1247,7 @@ def __eq__(self, other):
+             try:
+                 ompf = o._as_mpf_val(self._prec)
+             except ValueError:
+-                return False
++                return None
+             return bool(mlib.mpf_eq(self._mpf_, ompf))
+         try:
+             other = _sympify(other)
+@@ -1255,7 +1255,7 @@ def __eq__(self, other):
+             return NotImplemented
+         if other.is_NumberSymbol:
+             if other.is_irrational:
+-                return False
++                return None
+             return other.__eq__(self)
+         if other.is_Float:
+             return bool(mlib.mpf_eq(self._mpf_, other._mpf_))
+@@ -1267,7 +1267,7 @@ def __eq__(self, other):
+             # the mpf tuples
+             ompf = other._as_mpf_val(self._prec)
+             return bool(mlib.mpf_eq(self._mpf_, ompf))
+-        return False    # Float != non-Number
++        return None    # Float != non-Number
+ 
+     def __ne__(self, other):
+         return not self == other
+@@ -1725,7 +1725,7 @@ def __eq__(self, other):
+             return NotImplemented
+         if other.is_NumberSymbol:
+             if other.is_irrational:
+-                return False
++                return None
+             return other.__eq__(self)
+         if other.is_Number:
+             if other.is_Rational:
+@@ -1734,7 +1734,7 @@ def __eq__(self, other):
+                 return self.p == other.p and self.q == other.q
+             if other.is_Float:
+                 return mlib.mpf_eq(self._as_mpf_val(other._prec), other._mpf_)
+-        return False
++        return None
+ 
+     def __ne__(self, other):
+         return not self == other
+@@ -2303,7 +2303,7 @@ def _eval_is_composite(self):
+         if self > 1:
+             return fuzzy_not(self.is_prime)
+         else:
+-            return False
++            return None
+ 
+     def as_numer_denom(self):
+         return self, S.One
+@@ -2520,7 +2520,7 @@ def _eval_order(self, *symbols):
+         return self
+ 
+     def __nonzero__(self):
+-        return False
++        return None
+ 
+     __bool__ = __nonzero__
+ 
+@@ -3365,9 +3365,9 @@ def __eq__(self, other):
+         if self is other:
+             return True
+         if other.is_Number and self.is_irrational:
+-            return False
++            return None
+ 
+-        return False    # NumberSymbol != non-(Number|self)
++        return None    # NumberSymbol != non-(Number|self)
+ 
+     def __ne__(self, other):
+         return not self == other

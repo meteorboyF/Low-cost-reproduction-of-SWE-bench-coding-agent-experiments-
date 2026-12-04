@@ -1,0 +1,28 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..737152ceea 100755
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -377,6 +377,7 @@ def help_text_for_field(name, model):
+     return help_text
+ 
+ 
++from django.contrib.postgres.fields import JSONField
+ def display_for_field(value, field, empty_value_display):
+     from django.contrib.admin.templatetags.admin_list import _boolean_icon
+ 
+@@ -411,6 +412,7 @@ def display_for_value(value, empty_value_display, boolean=False):
+         return empty_value_display
+     elif isinstance(value, bool):
+         return str(value)
++    if isinstance(field, JSONField) and field.is_readonly:        return field.prepare_value(value)
+     elif isinstance(value, datetime.datetime):
+         return formats.localize(timezone.template_localtime(value))
+     elif isinstance(value, (datetime.date, datetime.time)):
+@@ -421,6 +423,7 @@ def display_for_value(value, empty_value_display, boolean=False):
+         return ', '.join(str(v) for v in value)
+     else:
+         return str(value)
++    if isinstance(field, JSONField) and field.is_readonly:        return field.prepare_value(value)
+ 
+ 
+ class NotRelationField(Exception):

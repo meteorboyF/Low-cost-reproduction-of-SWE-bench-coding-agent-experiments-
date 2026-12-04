@@ -1,0 +1,32 @@
+diff --git a/lib/matplotlib/backends/backend_qtagg.py b/lib/matplotlib/backends/backend_qtagg.py
+index f64264d712..7a73623e04 100755
+--- a/lib/matplotlib/backends/backend_qtagg.py
++++ b/lib/matplotlib/backends/backend_qtagg.py
+@@ -14,6 +14,27 @@ from .backend_qt import (  # noqa: F401 # pylint: disable=W0611
+ 
+ 
+ class FigureCanvasQTAgg(FigureCanvasAgg, FigureCanvasQT):
++n    def __setstate__(self, state):
++        # Restore the state from the pickled data
++        self.__dict__.update(state)
++        # Re-initialization logic would go here if needed
++        pass
++n    def __getstate__(self):
++        # Serialize only the state that is pickleable
++        state = self.__dict__.copy()
++        # Simple heuristic to remove common Qt-related attributes if they exist
++        keys_to_remove = [k for k in state if hasattr(getattr(self, k), __class__) and str(getattr(self, k).__class__.__module__) in ["PyQt6", "PySide2", "PyQt5", "PySide2"]]
++        for k in keys_to_remove:
++            del state[k]
++        return state
++n    def __getstate__(self):
++        # Serialize only the state that is pickleable, excluding Qt-specific resources
++        state = self.__dict__.copy()
++        # Attempt to remove non-serializable Qt attributes if they exist
++        keys_to_remove = [k for k in state if hasattr(getattr(self, k), __class__) and str(getattr(self, k).__class__.__module__) in ["PyQt6", "PySide2", "PyQt5", "PySide2"]]
++        for k in keys_to_remove:
++            del state[k]
++        return state
+ 
+     def paintEvent(self, event):
+         """

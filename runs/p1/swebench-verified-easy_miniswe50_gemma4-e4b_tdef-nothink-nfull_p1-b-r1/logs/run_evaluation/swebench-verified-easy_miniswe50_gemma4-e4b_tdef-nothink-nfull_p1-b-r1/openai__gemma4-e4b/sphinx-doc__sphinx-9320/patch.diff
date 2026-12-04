@@ -1,0 +1,17 @@
+diff --git a/sphinx/cmd/quickstart.py b/sphinx/cmd/quickstart.py
+index a40a21073..86f19e2fe 100644
+--- a/sphinx/cmd/quickstart.py
++++ b/sphinx/cmd/quickstart.py
+@@ -89,6 +89,12 @@ class ValidationError(Exception):
+ 
+ 
+ def is_path(x: str) -> str:
++    x = path.expanduser(x)
++    if not x:
++        return x
++    if not path.isdir(x):
++        raise ValidationError(__("Please enter a valid path name."))
++    return x
+     x = path.expanduser(x)
+     if not path.isdir(x):
+         raise ValidationError(__("Please enter a valid path name."))

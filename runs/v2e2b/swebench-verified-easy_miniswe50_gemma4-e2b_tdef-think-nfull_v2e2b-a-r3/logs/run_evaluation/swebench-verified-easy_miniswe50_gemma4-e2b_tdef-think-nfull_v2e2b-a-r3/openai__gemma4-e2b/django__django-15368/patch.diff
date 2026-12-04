@@ -1,0 +1,13 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index f8d848e926..1440c35e7e 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -990,7 +990,7 @@ class QuerySet:
+         expressions = {}
+         counter = 1
+         for field in fields:
+-            if hasattr(field, 'resolve_expression'):
++            if not isinstance(field, (Expression, F)):
+                 field_id_prefix = getattr(field, 'default_alias', field.__class__.__name__.lower())
+                 while True:
+                     field_id = field_id_prefix + str(counter)

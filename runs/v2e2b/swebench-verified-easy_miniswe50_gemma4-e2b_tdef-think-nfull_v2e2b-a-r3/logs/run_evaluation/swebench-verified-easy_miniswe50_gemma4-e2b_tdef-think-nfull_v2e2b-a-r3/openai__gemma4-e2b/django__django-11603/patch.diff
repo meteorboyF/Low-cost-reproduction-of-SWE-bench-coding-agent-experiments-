@@ -1,0 +1,22 @@
+diff --git a/django/db/models/aggregates.py b/django/db/models/aggregates.py
+index da4ff928aa..654f4bfa4b 100644
+--- a/django/db/models/aggregates.py
++++ b/django/db/models/aggregates.py
+@@ -96,7 +96,7 @@ class Aggregate(Func):
+         return options
+ 
+ 
+-class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate):
++class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate, allow_distinct=True):
+     function = 'AVG'
+     name = 'Avg'
+ 
+@@ -139,7 +139,7 @@ class StdDev(NumericOutputFieldMixin, Aggregate):
+         return {**super()._get_repr_options(), 'sample': self.function == 'STDDEV_SAMP'}
+ 
+ 
+-class Sum(FixDurationInputMixin, Aggregate):
++class Sum(FixDurationInputMixin, Aggregate, allow_distinct=True):
+     function = 'SUM'
+     name = 'Sum'
+ 

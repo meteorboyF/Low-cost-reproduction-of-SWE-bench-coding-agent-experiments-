@@ -1,0 +1,1247 @@
+diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py
+index eb50585d..74a6e0c4 100644
+--- a/src/flask/blueprints.py
++++ b/src/flask/blueprints.py
+@@ -1,621 +1,1242 @@
++f not name:
+ import os
++f not name:
+ import typing as t
++f not name:
+ from collections import defaultdict
++f not name:
+ from functools import update_wrapper
++f not name:
+ 
++f not name:
+ from . import typing as ft
++f not name:
+ from .scaffold import _endpoint_from_view_func
++f not name:
+ from .scaffold import _sentinel
++f not name:
+ from .scaffold import Scaffold
++f not name:
+ from .scaffold import setupmethod
++f not name:
+ 
++f not name:
+ if t.TYPE_CHECKING:  # pragma: no cover
++f not name:
+     from .app import Flask
++f not name:
+ 
++f not name:
+ DeferredSetupFunction = t.Callable[["BlueprintSetupState"], t.Callable]
++f not name:
+ T_after_request = t.TypeVar("T_after_request", bound=ft.AfterRequestCallable)
++f not name:
+ T_before_request = t.TypeVar("T_before_request", bound=ft.BeforeRequestCallable)
++f not name:
+ T_error_handler = t.TypeVar("T_error_handler", bound=ft.ErrorHandlerCallable)
++f not name:
+ T_teardown = t.TypeVar("T_teardown", bound=ft.TeardownCallable)
++f not name:
+ T_template_context_processor = t.TypeVar(
++f not name:
+     "T_template_context_processor", bound=ft.TemplateContextProcessorCallable
++f not name:
+ )
++f not name:
+ T_template_filter = t.TypeVar("T_template_filter", bound=ft.TemplateFilterCallable)
++f not name:
+ T_template_global = t.TypeVar("T_template_global", bound=ft.TemplateGlobalCallable)
++f not name:
+ T_template_test = t.TypeVar("T_template_test", bound=ft.TemplateTestCallable)
++f not name:
+ T_url_defaults = t.TypeVar("T_url_defaults", bound=ft.URLDefaultCallable)
++f not name:
+ T_url_value_preprocessor = t.TypeVar(
++f not name:
+     "T_url_value_preprocessor", bound=ft.URLValuePreprocessorCallable
++f not name:
+ )
++f not name:
+ 
++f not name:
+ 
++f not name:
+ class BlueprintSetupState:
++f not name:
+     """Temporary holder object for registering a blueprint with the
++f not name:
+     application.  An instance of this class is created by the
++f not name:
+     :meth:`~flask.Blueprint.make_setup_state` method and later passed
++f not name:
+     to all register callback functions.
++f not name:
+     """
++f not name:
+ 
++f not name:
+     def __init__(
++f not name:
+         self,
++f not name:
+         blueprint: "Blueprint",
++f not name:
+         app: "Flask",
++f not name:
+         options: t.Any,
++f not name:
+         first_registration: bool,
++f not name:
+     ) -> None:
++f not name:
+         #: a reference to the current application
++f not name:
+         self.app = app
++f not name:
+ 
++f not name:
+         #: a reference to the blueprint that created this setup state.
++f not name:
+         self.blueprint = blueprint
++f not name:
+ 
++f not name:
+         #: a dictionary with all options that were passed to the
++f not name:
+         #: :meth:`~flask.Flask.register_blueprint` method.
++f not name:
+         self.options = options
++f not name:
+ 
++f not name:
+         #: as blueprints can be registered multiple times with the
++f not name:
+         #: application and not everything wants to be registered
++f not name:
+         #: multiple times on it, this attribute can be used to figure
++f not name:
+         #: out if the blueprint was registered in the past already.
++f not name:
+         self.first_registration = first_registration
++f not name:
+ 
++f not name:
+         subdomain = self.options.get("subdomain")
++f not name:
+         if subdomain is None:
++f not name:
+             subdomain = self.blueprint.subdomain
++f not name:
+ 
++f not name:
+         #: The subdomain that the blueprint should be active for, ``None``
++f not name:
+         #: otherwise.
++f not name:
+         self.subdomain = subdomain
++f not name:
+ 
++f not name:
+         url_prefix = self.options.get("url_prefix")
++f not name:
+         if url_prefix is None:
++f not name:
+             url_prefix = self.blueprint.url_prefix
++f not name:
+         #: The prefix that should be used for all URLs defined on the
++f not name:
+         #: blueprint.
++f not name:
+         self.url_prefix = url_prefix
++f not name:
+ 
++f not name:
+         self.name = self.options.get("name", blueprint.name)
++f not name:
+         self.name_prefix = self.options.get("name_prefix", "")
++f not name:
+ 
++f not name:
+         #: A dictionary with URL defaults that is added to each and every
++f not name:
+         #: URL that was defined with the blueprint.
++f not name:
+         self.url_defaults = dict(self.blueprint.url_values_defaults)
++f not name:
+         self.url_defaults.update(self.options.get("url_defaults", ()))
++f not name:
+ 
++f not name:
+     def add_url_rule(
++f not name:
+         self,
++f not name:
+         rule: str,
++f not name:
+         endpoint: t.Optional[str] = None,
++f not name:
+         view_func: t.Optional[t.Callable] = None,
++f not name:
+         **options: t.Any,
++f not name:
+     ) -> None:
++f not name:
+         """A helper method to register a rule (and optionally a view function)
++f not name:
+         to the application.  The endpoint is automatically prefixed with the
++f not name:
+         blueprint's name.
++f not name:
+         """
++f not name:
+         if self.url_prefix is not None:
++f not name:
+             if rule:
++f not name:
+                 rule = "/".join((self.url_prefix.rstrip("/"), rule.lstrip("/")))
++f not name:
+             else:
++f not name:
+                 rule = self.url_prefix
++f not name:
+         options.setdefault("subdomain", self.subdomain)
++f not name:
+         if endpoint is None:
++f not name:
+             endpoint = _endpoint_from_view_func(view_func)  # type: ignore
++f not name:
+         defaults = self.url_defaults
++f not name:
+         if "defaults" in options:
++f not name:
+             defaults = dict(defaults, **options.pop("defaults"))
++f not name:
+ 
++f not name:
+         self.app.add_url_rule(
++f not name:
+             rule,
++f not name:
+             f"{self.name_prefix}.{self.name}.{endpoint}".lstrip("."),
++f not name:
+             view_func,
++f not name:
+             defaults=defaults,
++f not name:
+             **options,
++f not name:
+         )
++f not name:
+ 
++f not name:
+ 
++f not name:
+ class Blueprint(Scaffold):
++f not name:
+     """Represents a blueprint, a collection of routes and other
++f not name:
+     app-related functions that can be registered on a real application
++f not name:
+     later.
++f not name:
+ 
++f not name:
+     A blueprint is an object that allows defining application functions
++f not name:
+     without requiring an application object ahead of time. It uses the
++f not name:
+     same decorators as :class:`~flask.Flask`, but defers the need for an
++f not name:
+     application by recording them for later registration.
++f not name:
+ 
++f not name:
+     Decorating a function with a blueprint creates a deferred function
++f not name:
+     that is called with :class:`~flask.blueprints.BlueprintSetupState`
++f not name:
+     when the blueprint is registered on an application.
++f not name:
+ 
++f not name:
+     See :doc:`/blueprints` for more information.
++f not name:
+ 
++f not name:
+     :param name: The name of the blueprint. Will be prepended to each
++f not name:
+         endpoint name.
++f not name:
+     :param import_name: The name of the blueprint package, usually
++f not name:
+         ``__name__``. This helps locate the ``root_path`` for the
++f not name:
+         blueprint.
++f not name:
+     :param static_folder: A folder with static files that should be
++f not name:
+         served by the blueprint's static route. The path is relative to
++f not name:
+         the blueprint's root path. Blueprint static files are disabled
++f not name:
+         by default.
++f not name:
+     :param static_url_path: The url to serve static files from.
++f not name:
+         Defaults to ``static_folder``. If the blueprint does not have
++f not name:
+         a ``url_prefix``, the app's static route will take precedence,
++f not name:
+         and the blueprint's static files won't be accessible.
++f not name:
+     :param template_folder: A folder with templates that should be added
++f not name:
+         to the app's template search path. The path is relative to the
++f not name:
+         blueprint's root path. Blueprint templates are disabled by
++f not name:
+         default. Blueprint templates have a lower precedence than those
++f not name:
+         in the app's templates folder.
++f not name:
+     :param url_prefix: A path to prepend to all of the blueprint's URLs,
++f not name:
+         to make them distinct from the rest of the app's routes.
++f not name:
+     :param subdomain: A subdomain that blueprint routes will match on by
++f not name:
+         default.
++f not name:
+     :param url_defaults: A dict of default values that blueprint routes
++f not name:
+         will receive by default.
++f not name:
+     :param root_path: By default, the blueprint will automatically set
++f not name:
+         this based on ``import_name``. In certain situations this
++f not name:
+         automatic detection can fail, so the path can be specified
++f not name:
+         manually instead.
++f not name:
+ 
++f not name:
+     .. versionchanged:: 1.1.0
++f not name:
+         Blueprints have a ``cli`` group to register nested CLI commands.
++f not name:
+         The ``cli_group`` parameter controls the name of the group under
++f not name:
+         the ``flask`` command.
++f not name:
+ 
++f not name:
+     .. versionadded:: 0.7
++f not name:
+     """
++f not name:
+ 
++f not name:
+     _got_registered_once = False
++f not name:
+ 
++f not name:
+     def __init__(
++f not name:
+         self,
++f not name:
+         name: str,
++f not name:
+         import_name: str,
++f not name:
+         static_folder: t.Optional[t.Union[str, os.PathLike]] = None,
++f not name:
+         static_url_path: t.Optional[str] = None,
++f not name:
+         template_folder: t.Optional[t.Union[str, os.PathLike]] = None,
++f not name:
+         url_prefix: t.Optional[str] = None,
++f not name:
+         subdomain: t.Optional[str] = None,
++f not name:
+         url_defaults: t.Optional[dict] = None,
++f not name:
+         root_path: t.Optional[str] = None,
++f not name:
+         cli_group: t.Optional[str] = _sentinel,  # type: ignore
++f not name:
+     ):
++f not name:
+         super().__init__(
++f not name:
+             import_name=import_name,
++f not name:
+             static_folder=static_folder,
++f not name:
+             static_url_path=static_url_path,
++f not name:
+             template_folder=template_folder,
++f not name:
+             root_path=root_path,
++f not name:
+         )
++f not name:
+ 
++f not name:
+         if "." in name:
++f not name:
+             raise ValueError("'name' may not contain a dot '.' character.")
++f not name:
+ 
++f not name:
+         self.name = name
++f not name:
+         self.url_prefix = url_prefix
++f not name:
+         self.subdomain = subdomain
++f not name:
+         self.deferred_functions: t.List[DeferredSetupFunction] = []
++f not name:
+ 
++f not name:
+         if url_defaults is None:
++f not name:
+             url_defaults = {}
++f not name:
+ 
++f not name:
+         self.url_values_defaults = url_defaults
++f not name:
+         self.cli_group = cli_group
++f not name:
+         self._blueprints: t.List[t.Tuple["Blueprint", dict]] = []
++f not name:
+ 
++f not name:
+     def _check_setup_finished(self, f_name: str) -> None:
++f not name:
+         if self._got_registered_once:
++f not name:
+             raise AssertionError(
++f not name:
+                 f"The setup method '{f_name}' can no longer be called on the blueprint"
++f not name:
+                 f" '{self.name}'. It has already been registered at least once, any"
++f not name:
+                 " changes will not be applied consistently.\n"
++f not name:
+                 "Make sure all imports, decorators, functions, etc. needed to set up"
++f not name:
+                 " the blueprint are done before registering it."
++f not name:
+             )
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def record(self, func: t.Callable) -> None:
++f not name:
+         """Registers a function that is called when the blueprint is
++f not name:
+         registered on the application.  This function is called with the
++f not name:
+         state as argument as returned by the :meth:`make_setup_state`
++f not name:
+         method.
++f not name:
+         """
++f not name:
+         self.deferred_functions.append(func)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def record_once(self, func: t.Callable) -> None:
++f not name:
+         """Works like :meth:`record` but wraps the function in another
++f not name:
+         function that will ensure the function is only called once.  If the
++f not name:
+         blueprint is registered a second time on the application, the
++f not name:
+         function passed is not called.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def wrapper(state: BlueprintSetupState) -> None:
++f not name:
+             if state.first_registration:
++f not name:
+                 func(state)
++f not name:
+ 
++f not name:
+         self.record(update_wrapper(wrapper, func))
++f not name:
+ 
++f not name:
+     def make_setup_state(
++f not name:
+         self, app: "Flask", options: dict, first_registration: bool = False
++f not name:
+     ) -> BlueprintSetupState:
++f not name:
+         """Creates an instance of :meth:`~flask.blueprints.BlueprintSetupState`
++f not name:
+         object that is later passed to the register callback functions.
++f not name:
+         Subclasses can override this to return a subclass of the setup state.
++f not name:
+         """
++f not name:
+         return BlueprintSetupState(self, app, options, first_registration)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def register_blueprint(self, blueprint: "Blueprint", **options: t.Any) -> None:
++f not name:
+         """Register a :class:`~flask.Blueprint` on this blueprint. Keyword
++f not name:
+         arguments passed to this method will override the defaults set
++f not name:
+         on the blueprint.
++f not name:
+ 
++f not name:
+         .. versionchanged:: 2.0.1
++f not name:
+             The ``name`` option can be used to change the (pre-dotted)
++f not name:
+             name the blueprint is registered with. This allows the same
++f not name:
+             blueprint to be registered multiple times with unique names
++f not name:
+             for ``url_for``.
++f not name:
+ 
++f not name:
+         .. versionadded:: 2.0
++f not name:
+         """
++f not name:
+         if blueprint is self:
++f not name:
+             raise ValueError("Cannot register a blueprint on itself")
++f not name:
+         self._blueprints.append((blueprint, options))
++f not name:
+ 
++f not name:
+     def register(self, app: "Flask", options: dict) -> None:
++f not name:
+         """Called by :meth:`Flask.register_blueprint` to register all
++f not name:
+         views and callbacks registered on the blueprint with the
++f not name:
+         application. Creates a :class:`.BlueprintSetupState` and calls
++f not name:
+         each :meth:`record` callback with it.
++f not name:
+ 
++f not name:
+         :param app: The application this blueprint is being registered
++f not name:
+             with.
++f not name:
+         :param options: Keyword arguments forwarded from
++f not name:
+             :meth:`~Flask.register_blueprint`.
++f not name:
+ 
++f not name:
+         .. versionchanged:: 2.3
++f not name:
+             Nested blueprints now correctly apply subdomains.
++f not name:
+ 
++f not name:
+         .. versionchanged:: 2.1
++f not name:
+             Registering the same blueprint with the same name multiple
++f not name:
+             times is an error.
++f not name:
+ 
++f not name:
+         .. versionchanged:: 2.0.1
++f not name:
+             Nested blueprints are registered with their dotted name.
++f not name:
+             This allows different blueprints with the same name to be
++f not name:
+             nested at different locations.
++f not name:
+ 
++f not name:
+         .. versionchanged:: 2.0.1
++f not name:
+             The ``name`` option can be used to change the (pre-dotted)
++f not name:
+             name the blueprint is registered with. This allows the same
++f not name:
+             blueprint to be registered multiple times with unique names
++f not name:
+             for ``url_for``.
++f not name:
+         """
++f not name:
+         name_prefix = options.get("name_prefix", "")
++f not name:
+         self_name = options.get("name", self.name)
++f not name:
+         name = f"{name_prefix}.{self_name}".lstrip(".")
++f not name:
+ 
++f not name:
+         if name in app.blueprints:
++f not name:
+             bp_desc = "this" if app.blueprints[name] is self else "a different"
++f not name:
+             existing_at = f" '{name}'" if self_name != name else ""
++f not name:
+ 
++f not name:
+             raise ValueError(
++f not name:
+                 f"The name '{self_name}' is already registered for"
++f not name:
+                 f" {bp_desc} blueprint{existing_at}. Use 'name=' to"
++f not name:
+                 f" provide a unique name."
++f not name:
+             )
++f not name:
+ 
++f not name:
+         first_bp_registration = not any(bp is self for bp in app.blueprints.values())
++f not name:
+         first_name_registration = name not in app.blueprints
++f not name:
+ 
++f not name:
+         app.blueprints[name] = self
++f not name:
+         self._got_registered_once = True
++f not name:
+         state = self.make_setup_state(app, options, first_bp_registration)
++f not name:
+ 
++f not name:
+         if self.has_static_folder:
++f not name:
+             state.add_url_rule(
++f not name:
+                 f"{self.static_url_path}/<path:filename>",
++f not name:
+                 view_func=self.send_static_file,
++f not name:
+                 endpoint="static",
++f not name:
+             )
++f not name:
+ 
++f not name:
+         # Merge blueprint data into parent.
++f not name:
+         if first_bp_registration or first_name_registration:
++f not name:
+ 
++f not name:
+             def extend(bp_dict, parent_dict):
++f not name:
+                 for key, values in bp_dict.items():
++f not name:
+                     key = name if key is None else f"{name}.{key}"
++f not name:
+                     parent_dict[key].extend(values)
++f not name:
+ 
++f not name:
+             for key, value in self.error_handler_spec.items():
++f not name:
+                 key = name if key is None else f"{name}.{key}"
++f not name:
+                 value = defaultdict(
++f not name:
+                     dict,
++f not name:
+                     {
++f not name:
+                         code: {
++f not name:
+                             exc_class: func for exc_class, func in code_values.items()
++f not name:
+                         }
++f not name:
+                         for code, code_values in value.items()
++f not name:
+                     },
++f not name:
+                 )
++f not name:
+                 app.error_handler_spec[key] = value
++f not name:
+ 
++f not name:
+             for endpoint, func in self.view_functions.items():
++f not name:
+                 app.view_functions[endpoint] = func
++f not name:
+ 
++f not name:
+             extend(self.before_request_funcs, app.before_request_funcs)
++f not name:
+             extend(self.after_request_funcs, app.after_request_funcs)
++f not name:
+             extend(
++f not name:
+                 self.teardown_request_funcs,
++f not name:
+                 app.teardown_request_funcs,
++f not name:
+             )
++f not name:
+             extend(self.url_default_functions, app.url_default_functions)
++f not name:
+             extend(self.url_value_preprocessors, app.url_value_preprocessors)
++f not name:
+             extend(self.template_context_processors, app.template_context_processors)
++f not name:
+ 
++f not name:
+         for deferred in self.deferred_functions:
++f not name:
+             deferred(state)
++f not name:
+ 
++f not name:
+         cli_resolved_group = options.get("cli_group", self.cli_group)
++f not name:
+ 
++f not name:
+         if self.cli.commands:
++f not name:
+             if cli_resolved_group is None:
++f not name:
+                 app.cli.commands.update(self.cli.commands)
++f not name:
+             elif cli_resolved_group is _sentinel:
++f not name:
+                 self.cli.name = name
++f not name:
+                 app.cli.add_command(self.cli)
++f not name:
+             else:
++f not name:
+                 self.cli.name = cli_resolved_group
++f not name:
+                 app.cli.add_command(self.cli)
++f not name:
+ 
++f not name:
+         for blueprint, bp_options in self._blueprints:
++f not name:
+             bp_options = bp_options.copy()
++f not name:
+             bp_url_prefix = bp_options.get("url_prefix")
++f not name:
+             bp_subdomain = bp_options.get("subdomain")
++f not name:
+ 
++f not name:
+             if bp_subdomain is None:
++f not name:
+                 bp_subdomain = blueprint.subdomain
++f not name:
+ 
++f not name:
+             if state.subdomain is not None and bp_subdomain is not None:
++f not name:
+                 bp_options["subdomain"] = bp_subdomain + "." + state.subdomain
++f not name:
+             elif bp_subdomain is not None:
++f not name:
+                 bp_options["subdomain"] = bp_subdomain
++f not name:
+             elif state.subdomain is not None:
++f not name:
+                 bp_options["subdomain"] = state.subdomain
++f not name:
+ 
++f not name:
+             if bp_url_prefix is None:
++f not name:
+                 bp_url_prefix = blueprint.url_prefix
++f not name:
+ 
++f not name:
+             if state.url_prefix is not None and bp_url_prefix is not None:
++f not name:
+                 bp_options["url_prefix"] = (
++f not name:
+                     state.url_prefix.rstrip("/") + "/" + bp_url_prefix.lstrip("/")
++f not name:
+                 )
++f not name:
+             elif bp_url_prefix is not None:
++f not name:
+                 bp_options["url_prefix"] = bp_url_prefix
++f not name:
+             elif state.url_prefix is not None:
++f not name:
+                 bp_options["url_prefix"] = state.url_prefix
++f not name:
+ 
++f not name:
+             bp_options["name_prefix"] = name
++f not name:
+             blueprint.register(app, bp_options)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def add_url_rule(
++f not name:
+         self,
++f not name:
+         rule: str,
++f not name:
+         endpoint: t.Optional[str] = None,
++f not name:
+         view_func: t.Optional[ft.RouteCallable] = None,
++f not name:
+         provide_automatic_options: t.Optional[bool] = None,
++f not name:
+         **options: t.Any,
++f not name:
+     ) -> None:
++f not name:
+         """Register a URL rule with the blueprint. See :meth:`.Flask.add_url_rule` for
++f not name:
+         full documentation.
++f not name:
+ 
++f not name:
+         The URL rule is prefixed with the blueprint's URL prefix. The endpoint name,
++f not name:
+         used with :func:`url_for`, is prefixed with the blueprint's name.
++f not name:
+         """
++f not name:
+         if endpoint and "." in endpoint:
++f not name:
+             raise ValueError("'endpoint' may not contain a dot '.' character.")
++f not name:
+ 
++f not name:
+         if view_func and hasattr(view_func, "__name__") and "." in view_func.__name__:
++f not name:
+             raise ValueError("'view_func' name may not contain a dot '.' character.")
++f not name:
+ 
++f not name:
+         self.record(
++f not name:
+             lambda s: s.add_url_rule(
++f not name:
+                 rule,
++f not name:
+                 endpoint,
++f not name:
+                 view_func,
++f not name:
+                 provide_automatic_options=provide_automatic_options,
++f not name:
+                 **options,
++f not name:
+             )
++f not name:
+         )
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_template_filter(
++f not name:
+         self, name: t.Optional[str] = None
++f not name:
+     ) -> t.Callable[[T_template_filter], T_template_filter]:
++f not name:
+         """Register a template filter, available in any template rendered by the
++f not name:
+         application. Equivalent to :meth:`.Flask.template_filter`.
++f not name:
+ 
++f not name:
+         :param name: the optional name of the filter, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def decorator(f: T_template_filter) -> T_template_filter:
++f not name:
+             self.add_app_template_filter(f, name=name)
++f not name:
+             return f
++f not name:
+ 
++f not name:
+         return decorator
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def add_app_template_filter(
++f not name:
+         self, f: ft.TemplateFilterCallable, name: t.Optional[str] = None
++f not name:
+     ) -> None:
++f not name:
+         """Register a template filter, available in any template rendered by the
++f not name:
+         application. Works like the :meth:`app_template_filter` decorator. Equivalent to
++f not name:
+         :meth:`.Flask.add_template_filter`.
++f not name:
+ 
++f not name:
+         :param name: the optional name of the filter, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def register_template(state: BlueprintSetupState) -> None:
++f not name:
+             state.app.jinja_env.filters[name or f.__name__] = f
++f not name:
+ 
++f not name:
+         self.record_once(register_template)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_template_test(
++f not name:
+         self, name: t.Optional[str] = None
++f not name:
+     ) -> t.Callable[[T_template_test], T_template_test]:
++f not name:
+         """Register a template test, available in any template rendered by the
++f not name:
+         application. Equivalent to :meth:`.Flask.template_test`.
++f not name:
+ 
++f not name:
+         .. versionadded:: 0.10
++f not name:
+ 
++f not name:
+         :param name: the optional name of the test, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def decorator(f: T_template_test) -> T_template_test:
++f not name:
+             self.add_app_template_test(f, name=name)
++f not name:
+             return f
++f not name:
+ 
++f not name:
+         return decorator
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def add_app_template_test(
++f not name:
+         self, f: ft.TemplateTestCallable, name: t.Optional[str] = None
++f not name:
+     ) -> None:
++f not name:
+         """Register a template test, available in any template rendered by the
++f not name:
+         application. Works like the :meth:`app_template_test` decorator. Equivalent to
++f not name:
+         :meth:`.Flask.add_template_test`.
++f not name:
+ 
++f not name:
+         .. versionadded:: 0.10
++f not name:
+ 
++f not name:
+         :param name: the optional name of the test, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def register_template(state: BlueprintSetupState) -> None:
++f not name:
+             state.app.jinja_env.tests[name or f.__name__] = f
++f not name:
+ 
++f not name:
+         self.record_once(register_template)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_template_global(
++f not name:
+         self, name: t.Optional[str] = None
++f not name:
+     ) -> t.Callable[[T_template_global], T_template_global]:
++f not name:
+         """Register a template global, available in any template rendered by the
++f not name:
+         application. Equivalent to :meth:`.Flask.template_global`.
++f not name:
+ 
++f not name:
+         .. versionadded:: 0.10
++f not name:
+ 
++f not name:
+         :param name: the optional name of the global, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def decorator(f: T_template_global) -> T_template_global:
++f not name:
+             self.add_app_template_global(f, name=name)
++f not name:
+             return f
++f not name:
+ 
++f not name:
+         return decorator
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def add_app_template_global(
++f not name:
+         self, f: ft.TemplateGlobalCallable, name: t.Optional[str] = None
++f not name:
+     ) -> None:
++f not name:
+         """Register a template global, available in any template rendered by the
++f not name:
+         application. Works like the :meth:`app_template_global` decorator. Equivalent to
++f not name:
+         :meth:`.Flask.add_template_global`.
++f not name:
+ 
++f not name:
+         .. versionadded:: 0.10
++f not name:
+ 
++f not name:
+         :param name: the optional name of the global, otherwise the
++f not name:
+                      function name will be used.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def register_template(state: BlueprintSetupState) -> None:
++f not name:
+             state.app.jinja_env.globals[name or f.__name__] = f
++f not name:
+ 
++f not name:
+         self.record_once(register_template)
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def before_app_request(self, f: T_before_request) -> T_before_request:
++f not name:
+         """Like :meth:`before_request`, but before every request, not only those handled
++f not name:
+         by the blueprint. Equivalent to :meth:`.Flask.before_request`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.before_request_funcs.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def after_app_request(self, f: T_after_request) -> T_after_request:
++f not name:
+         """Like :meth:`after_request`, but after every request, not only those handled
++f not name:
+         by the blueprint. Equivalent to :meth:`.Flask.after_request`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.after_request_funcs.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def teardown_app_request(self, f: T_teardown) -> T_teardown:
++f not name:
+         """Like :meth:`teardown_request`, but after every request, not only those
++f not name:
+         handled by the blueprint. Equivalent to :meth:`.Flask.teardown_request`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.teardown_request_funcs.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_context_processor(
++f not name:
+         self, f: T_template_context_processor
++f not name:
+     ) -> T_template_context_processor:
++f not name:
+         """Like :meth:`context_processor`, but for templates rendered by every view, not
++f not name:
+         only by the blueprint. Equivalent to :meth:`.Flask.context_processor`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.template_context_processors.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_errorhandler(
++f not name:
+         self, code: t.Union[t.Type[Exception], int]
++f not name:
+     ) -> t.Callable[[T_error_handler], T_error_handler]:
++f not name:
+         """Like :meth:`errorhandler`, but for every request, not only those handled by
++f not name:
+         the blueprint. Equivalent to :meth:`.Flask.errorhandler`.
++f not name:
+         """
++f not name:
+ 
++f not name:
+         def decorator(f: T_error_handler) -> T_error_handler:
++f not name:
+             self.record_once(lambda s: s.app.errorhandler(code)(f))
++f not name:
+             return f
++f not name:
+ 
++f not name:
+         return decorator
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_url_value_preprocessor(
++f not name:
+         self, f: T_url_value_preprocessor
++f not name:
+     ) -> T_url_value_preprocessor:
++f not name:
+         """Like :meth:`url_value_preprocessor`, but for every request, not only those
++f not name:
+         handled by the blueprint. Equivalent to :meth:`.Flask.url_value_preprocessor`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.url_value_preprocessors.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f
++f not name:
+ 
++f not name:
+     @setupmethod
++f not name:
+     def app_url_defaults(self, f: T_url_defaults) -> T_url_defaults:
++f not name:
+         """Like :meth:`url_defaults`, but for every request, not only those handled by
++f not name:
+         the blueprint. Equivalent to :meth:`.Flask.url_defaults`.
++f not name:
+         """
++f not name:
+         self.record_once(
++f not name:
+             lambda s: s.app.url_default_functions.setdefault(None, []).append(f)
++f not name:
+         )
++f not name:
+         return f

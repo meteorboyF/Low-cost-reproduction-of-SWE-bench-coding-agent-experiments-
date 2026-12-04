@@ -1,0 +1,16 @@
+diff --git a/django/db/migrations/state.py b/django/db/migrations/state.py
+index 088f5c41f0..960e774ce9 100644
+--- a/django/db/migrations/state.py
++++ b/django/db/migrations/state.py
+@@ -89,6 +89,11 @@ class ProjectState:
+     """
+ 
+     def __init__(self, models=None, real_apps=None):
++        if real_apps is not None:
++            assert isinstance(real_apps, set), "real_apps must be a set
++            self.real_apps = real_apps
++        else:
++            self.real_apps = set()
+         self.models = models or {}
+         # Apps to include from main registry, usually unmigrated ones
+         if real_apps:

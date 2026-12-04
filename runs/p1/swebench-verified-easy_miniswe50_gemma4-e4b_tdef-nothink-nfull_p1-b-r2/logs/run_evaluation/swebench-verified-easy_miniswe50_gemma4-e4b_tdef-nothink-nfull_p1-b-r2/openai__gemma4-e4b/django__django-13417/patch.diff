@@ -1,0 +1,107 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 85cd8311a7..03700b82bf 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -418,6 +418,7 @@ class QuerySet:
+         keyword arguments.
+         """
+         clone = self._chain() if self.query.combinator else self.filter(*args, **kwargs)
++        if not self._order_by: clone._order_by = []
+         if self.query.can_filter() and not self.query.distinct_fields:
+             clone = clone.order_by()
+         limit = None
+@@ -821,6 +822,7 @@ class QuerySet:
+ 
+     def _values(self, *fields, **expressions):
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         if expressions:
+             clone = clone.annotate(**expressions)
+         clone._fields = fields
+@@ -910,6 +912,7 @@ class QuerySet:
+     def none(self):
+         """Return an empty QuerySet."""
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         clone.query.set_empty()
+         return clone
+ 
+@@ -946,6 +949,7 @@ class QuerySet:
+                 "Cannot filter a query once a slice has been taken."
+ 
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         if self._defer_next_filter:
+             self._defer_next_filter = False
+             clone._deferred_filter = negate, args, kwargs
+@@ -971,6 +975,7 @@ class QuerySet:
+         """
+         if isinstance(filter_obj, Q):
+             clone = self._chain()
++        if not self._order_by: clone._order_by = []
+             clone.query.add_q(filter_obj)
+             return clone
+         else:
+@@ -979,6 +984,7 @@ class QuerySet:
+     def _combinator_query(self, combinator, *other_qs, all=False):
+         # Clone the query to inherit the select list and everything
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         # Clear limits and ordering so they can be reapplied
+         clone.query.clear_ordering(True)
+         clone.query.clear_limits()
+@@ -1058,6 +1064,7 @@ class QuerySet:
+         """
+         self._not_support_combined_queries('prefetch_related')
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         if lookups == (None,):
+             clone._prefetch_related_lookups = ()
+         else:
+@@ -1101,6 +1108,7 @@ class QuerySet:
+         annotations.update(kwargs)
+ 
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         names = self._fields
+         if names is None:
+             names = set(chain.from_iterable(
+@@ -1155,6 +1163,7 @@ class QuerySet:
+         assert not self.query.is_sliced, \
+             "Cannot change a query once a slice has been taken"
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         clone.query.add_extra(select, select_params, where, params, tables, order_by)
+         return clone
+ 
+@@ -1163,6 +1172,7 @@ class QuerySet:
+         if self.query.is_sliced:
+             raise TypeError('Cannot reverse a query once a slice has been taken.')
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         clone.query.standard_ordering = not clone.query.standard_ordering
+         return clone
+ 
+@@ -1177,6 +1187,7 @@ class QuerySet:
+         if self._fields is not None:
+             raise TypeError("Cannot call defer() after .values() or .values_list()")
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         if fields == (None,):
+             clone.query.clear_deferred_loading()
+         else:
+@@ -1201,12 +1212,14 @@ class QuerySet:
+             if field in self.query._filtered_relations:
+                 raise ValueError('only() is not supported with FilteredRelation.')
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         clone.query.add_immediate_loading(fields)
+         return clone
+ 
+     def using(self, alias):
+         """Select which database this QuerySet should execute against."""
+         clone = self._chain()
++        if not self._order_by: clone._order_by = []
+         clone._db = alias
+         return clone
+ 

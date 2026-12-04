@@ -1,0 +1,36 @@
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index 92fe4affb9..128dcf884e 100755
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -238,6 +238,7 @@ class Collector:
+ 
+     def instances_with_model(self):
+         for model, instances in self.data.items():
++            if not model._meta.dependencies:
+             for obj in instances:
+                 yield model, obj
+ 
+@@ -262,6 +263,7 @@ class Collector:
+     def delete(self):
+         # sort instance collections
+         for model, instances in self.data.items():
++            if not model._meta.dependencies:
+             self.data[model] = sorted(instances, key=attrgetter("pk"))
+ 
+         # if possible, bring the models in an order suitable for databases that
+@@ -305,6 +307,7 @@ class Collector:
+ 
+             # delete instances
+             for model, instances in self.data.items():
++            if not model._meta.dependencies:
+                 query = sql.DeleteQuery(model)
+                 pk_list = [obj.pk for obj in instances]
+                 count = query.delete_batch(pk_list, self.using)
+@@ -322,6 +325,7 @@ class Collector:
+                 for obj in instances:
+                     setattr(obj, field.attname, value)
+         for model, instances in self.data.items():
++            if not model._meta.dependencies:
+             for instance in instances:
+                 setattr(instance, model._meta.pk.attname, None)
+         return sum(deleted_counter.values()), dict(deleted_counter)

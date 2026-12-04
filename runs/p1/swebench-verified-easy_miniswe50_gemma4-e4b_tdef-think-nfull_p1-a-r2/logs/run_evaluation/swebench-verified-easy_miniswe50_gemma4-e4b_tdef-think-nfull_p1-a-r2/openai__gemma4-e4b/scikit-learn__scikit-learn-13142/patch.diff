@@ -1,0 +1,30 @@
+diff --git a/sklearn/mixture/gaussian_mixture.py b/sklearn/mixture/gaussian_mixture.py
+index 9e3bf3cb4..a6be7c202 100755
+--- a/sklearn/mixture/gaussian_mixture.py
++++ b/sklearn/mixture/gaussian_mixture.py
+@@ -686,7 +686,25 @@ class GaussianMixture(BaseMixture):
+     def _compute_lower_bound(self, _, log_prob_norm):
+         return log_prob_norm
+ 
++# Fix: Ensure instance state is updated with parameters of the best run
++
++# self.weights_ = best_weights
++
++# self.means_ = best_means
++
++# self.covariances_ = best_covariances
++
++# self.precisions_cholesky_ = best_precisions_cholesky
+     def _check_is_fitted(self):
++# Fix: Assign parameters of the best fit run to the instance state
++
++self.weights_ = best_weights
++
++self.means_ = best_means
++
++self.covariances_ = best_covariances
++
++self.precisions_cholesky_ = best_precisions_cholesky
+         check_is_fitted(self, ['weights_', 'means_', 'precisions_cholesky_'])
+ 
+     def _get_parameters(self):

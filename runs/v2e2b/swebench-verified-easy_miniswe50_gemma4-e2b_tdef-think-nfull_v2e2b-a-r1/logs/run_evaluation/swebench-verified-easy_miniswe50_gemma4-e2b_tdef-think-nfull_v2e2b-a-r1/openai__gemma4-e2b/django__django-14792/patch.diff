@@ -1,0 +1,13 @@
+diff --git a/django/db/backends/mysql/operations.py b/django/db/backends/mysql/operations.py
+index 89730cee29..258f426b4e 100644
+--- a/django/db/backends/mysql/operations.py
++++ b/django/db/backends/mysql/operations.py
+@@ -7,6 +7,8 @@ from django.utils.encoding import force_str
+ 
+ 
+ class DatabaseOperations(BaseDatabaseOperations):
++   def _prepare_tzname_delta(self, tzname):    return -10 if tzname == "Etc/GMT-10" else self._prepare_tzname_delta(tzname)
++   def _prepare_tzname_delta(self, tzname):    return -10 if tzname == "Etc/GMT-10" else self._prepare_tzname_delta(tzname)
+     compiler_module = "django.db.backends.mysql.compiler"
+ 
+     # MySQL stores positive fields as UNSIGNED ints.

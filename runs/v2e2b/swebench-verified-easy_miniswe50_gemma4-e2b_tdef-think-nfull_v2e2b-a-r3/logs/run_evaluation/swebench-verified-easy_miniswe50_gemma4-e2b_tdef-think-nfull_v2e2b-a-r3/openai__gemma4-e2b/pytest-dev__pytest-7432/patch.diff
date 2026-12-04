@@ -1,0 +1,26 @@
+diff --git a/src/_pytest/skipping.py b/src/_pytest/skipping.py
+index 7bd975e5a..c37a805bd 100755
+--- a/src/_pytest/skipping.py
++++ b/src/_pytest/skipping.py
+@@ -296,7 +296,20 @@ def pytest_runtest_makereport(item: Item, call: CallInfo[None]):
+         and rep.skipped
+         and type(rep.longrepr) is tuple
+     ):
+-        # skipped by mark.skipif; change the location of the failure
++        # Determine reason for skip
++        reason = "unconditional skip"
++        for mark in item.iter_markers(name="skip"): 
++            if "reason" in mark.kwargs: 
++                reason = mark.kwargs["reason"]
++            elif mark.args: 
++                reason = mark.args[0]
++            else: 
++                reason = "unconditional skip"
++            break
++
++        filename, line = item.reportinfo()[:2]
++        assert line is not None
++        rep.longrepr = str(filename), line + 1, reason
+         # to point to the item definition, otherwise it will display
+         # the location of where the skip exception was raised within pytest
+         _, _, reason = rep.longrepr

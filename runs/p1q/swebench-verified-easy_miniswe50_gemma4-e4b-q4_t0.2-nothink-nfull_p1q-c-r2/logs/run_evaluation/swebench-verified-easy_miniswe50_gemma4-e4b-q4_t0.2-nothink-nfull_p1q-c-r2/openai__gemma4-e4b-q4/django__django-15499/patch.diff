@@ -1,0 +1,15 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..f6474b2ef3 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -39,6 +39,10 @@ class ModelOperation(Operation):
+ 
+ 
+ class CreateModel(ModelOperation):
++n    def reduce(self, operation, app_label):
++        if isinstance(operation, (AlterModelOptions, AlterModelManagers)): # Assuming these classes exist
++            return [CreateModel(self.name, self.fields, options={**self.options, **getattr(operation, "options", {}), **(getattr(operation, "managers", {}) if hasattr(operation, "managers") else {})}, bases=self.bases, managers=self.managers)]
++        return super().reduce(operation, app_label)
+     """Create a model's table."""
+ 
+     serialization_expand_args = ["fields", "options", "managers"]

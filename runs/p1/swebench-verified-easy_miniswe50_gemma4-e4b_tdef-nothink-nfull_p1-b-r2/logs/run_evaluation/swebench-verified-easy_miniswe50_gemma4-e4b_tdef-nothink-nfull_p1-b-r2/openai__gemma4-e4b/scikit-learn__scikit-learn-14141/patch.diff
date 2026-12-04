@@ -1,0 +1,26 @@
+diff --git a/sklearn/utils/_show_versions.py b/sklearn/utils/_show_versions.py
+index e5d3141bf..c5458f48c 100644
+--- a/sklearn/utils/_show_versions.py
++++ b/sklearn/utils/_show_versions.py
+@@ -8,6 +8,7 @@ adapted from :func:`pandas.show_versions`
+ import platform
+ import sys
+ import importlib
++import joblib
+ 
+ 
+ def _get_sys_info():
+@@ -31,6 +32,13 @@ def _get_sys_info():
+ 
+ 
+ def _get_deps_info():
++    # Check sklearn version condition
++    try:
++        import sklearn
++        if sklearn.__version__ > "0.20":
++            deps.append("joblib")
++    except ImportError:
++        pass
+     """Overview of the installed version of main dependencies
+ 
+     Returns

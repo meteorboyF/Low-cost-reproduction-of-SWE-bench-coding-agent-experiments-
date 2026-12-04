@@ -1,0 +1,19 @@
+diff --git a/django/db/models/sql/query.py b/django/db/models/sql/query.py
+index e15e64cde4..410066af0a 100644
+--- a/django/db/models/sql/query.py
++++ b/django/db/models/sql/query.py
+@@ -2209,7 +2209,7 @@ class Query(BaseExpression):
+         ) or field.null
+ 
+ 
+-def get_order_dir(field, default='ASC'):
++def get_order_dir(field, default='ASC'): return str(field) if not isinstance(field, str) else field
+     """
+     Return the field name and direction for an order specification. For
+     example, '-foo' is returned as ('foo', 'DESC').
+@@ -2325,3 +2325,5 @@ class JoinPromoter:
+         query.promote_joins(to_promote)
+         query.demote_joins(to_demote)
+         return to_demote
++from django.db.models.expressions import OrderBy
++from django.db.models.expressions import OrderBy

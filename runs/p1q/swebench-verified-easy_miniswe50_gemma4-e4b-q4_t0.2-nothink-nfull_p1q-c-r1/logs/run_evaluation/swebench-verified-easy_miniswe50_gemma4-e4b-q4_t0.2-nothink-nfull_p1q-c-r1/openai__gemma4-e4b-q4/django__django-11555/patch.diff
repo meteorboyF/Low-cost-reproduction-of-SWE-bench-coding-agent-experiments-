@@ -1,0 +1,13 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index bef93d36a2..b1b7447113 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -1238,7 +1238,7 @@ class Window(Expression):
+         return '{} OVER ({}{}{})'.format(
+             str(self.source_expression),
+             'PARTITION BY ' + str(self.partition_by) if self.partition_by else '',
+-            'ORDER BY ' + str(self.order_by) if self.order_by else '',
++            'ORDER BY ' + str(self.order_by) if hasattr(self.order_by, "__str__") else str(self.order_by) if self.order_by else '',
+             str(self.frame or ''),
+         )
+ 

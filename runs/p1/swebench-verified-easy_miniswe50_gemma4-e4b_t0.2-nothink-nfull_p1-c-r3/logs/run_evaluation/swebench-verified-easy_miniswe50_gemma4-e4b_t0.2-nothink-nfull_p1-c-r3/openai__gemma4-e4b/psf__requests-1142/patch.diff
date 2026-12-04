@@ -1,0 +1,26 @@
+diff --git a/requests/models.py b/requests/models.py
+index 9926045..30bb61d 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -155,6 +155,9 @@ class RequestHooksMixin(object):
+ 
+ 
+ class Request(RequestHooksMixin):
++    def clean_headers(self):
++       self.headers.pop("Content-Length", None)
++       return self.headers
+     """A user-created :class:`Request <Request>` object.
+ 
+     Used to prepare a :class:`PreparedRequest <PreparedRequest>`, which is sent to the server.
+diff --git a/requests/sessions.py b/requests/sessions.py
+index 2687cb6..47863c8 100644
+--- a/requests/sessions.py
++++ b/requests/sessions.py
+@@ -275,6 +275,7 @@ class Session(SessionRedirectMixin):
+ 
+         # Prepare the Request.
+         prep = req.prepare()
++    req.clean_headers()
+ 
+         # Send the request.
+         resp = self.send(prep, stream=stream, timeout=timeout, verify=verify, cert=cert, proxies=proxies)

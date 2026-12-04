@@ -1,0 +1,15 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index f958589bea..550e9766b1 100755
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -2867,3 +2867,10 @@ class SmallAutoField(AutoFieldMixin, SmallIntegerField):
+ 
+     def rel_db_type(self, connection):
+         return SmallIntegerField().db_type(connection=connection)
++\n    def _resolve_default(self, default_value):
++        if callable(default_value) and hasattr(default_value, '__qualname__'):
++            # In case of nested methods, ensure the qualifier is maintained.
++            # This helps resolve scope issues during migration generation,
++            # forcing explicit path representation (e.g., OuterClass.NestedClass.method).
++            return default_value
++        return default_value

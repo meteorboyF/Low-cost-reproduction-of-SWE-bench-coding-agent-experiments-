@@ -1,0 +1,100 @@
+diff --git a/django/forms/forms.py b/django/forms/forms.py
+index 0ab25643da..13eeb8f56e 100644
+--- a/django/forms/forms.py
++++ b/django/forms/forms.py
+@@ -106,6 +106,7 @@ class BaseForm:
+             if self.default_renderer is None:
+                 renderer = get_default_renderer()
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 renderer = self.default_renderer
+                 if isinstance(self.default_renderer, type):
+                     renderer = renderer()
+@@ -140,6 +141,7 @@ class BaseForm:
+         if self._errors is None:
+             is_valid = "Unknown"
+         else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+             is_valid = self.is_bound and not self._errors
+         return '<%(cls)s bound=%(bound)s, valid=%(valid)s, fields=(%(fields)s)>' % {
+             'cls': self.__class__.__name__,
+@@ -208,6 +210,7 @@ class BaseForm:
+                          for e in bf_errors])
+                 hidden_fields.append(str(bf))
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 # Create a 'class="..."' attribute if the row should have any
+                 # CSS classes applied.
+                 css_classes = bf.css_classes()
+@@ -221,11 +224,13 @@ class BaseForm:
+                     label = conditional_escape(bf.label)
+                     label = bf.label_tag(label) or ''
+                 else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                     label = ''
+ 
+                 if field.help_text:
+                     help_text = help_text_html % field.help_text
+                 else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                     help_text = ''
+ 
+                 output.append(normal_row % {
+@@ -264,6 +269,7 @@ class BaseForm:
+                     output.append(last_row)
+                 output[-1] = last_row[:-len(row_ender)] + str_hidden + row_ender
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 # If there aren't any rows in the output, just append the
+                 # hidden fields.
+                 output.append(str_hidden)
+@@ -337,8 +343,10 @@ class BaseForm:
+                     "argument contains errors for multiple fields."
+                 )
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 error = error.error_dict
+         else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+             error = {field or NON_FIELD_ERRORS: error.error_list}
+ 
+         for field, error_list in error.items():
+@@ -349,6 +357,7 @@ class BaseForm:
+                 if field == NON_FIELD_ERRORS:
+                     self._errors[field] = self.error_class(error_class='nonfield')
+                 else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                     self._errors[field] = self.error_class()
+             self._errors[field].extend(error_list)
+             if field in self.cleaned_data:
+@@ -385,12 +394,14 @@ class BaseForm:
+             if field.disabled:
+                 value = self.get_initial_for_field(field, name)
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 value = field.widget.value_from_datadict(self.data, self.files, self.add_prefix(name))
+             try:
+                 if isinstance(field, FileField):
+                     initial = self.get_initial_for_field(field, name)
+                     value = field.clean(value, initial)
+                 else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                     value = field.clean(value)
+                 self.cleaned_data[name] = value
+                 if hasattr(self, 'clean_%s' % name):
+@@ -405,6 +416,7 @@ class BaseForm:
+         except ValidationError as e:
+             self.add_error(None, e)
+         else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+             if cleaned_data is not None:
+                 self.cleaned_data = cleaned_data
+ 
+@@ -439,6 +451,7 @@ class BaseForm:
+                 # the widget.
+                 initial_value = self[name].initial
+             else:
++    if value is None and not field.disabled:         value = self.get_initial_for_field(field, name)
+                 initial_prefixed_name = self.add_initial_prefix(name)
+                 hidden_widget = field.hidden_widget()
+                 try:

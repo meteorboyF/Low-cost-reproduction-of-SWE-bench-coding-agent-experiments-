@@ -1,0 +1,30 @@
+diff --git a/sklearn/utils/_show_versions.py b/sklearn/utils/_show_versions.py
+index e5d3141bf..d5002ac72 100644
+--- a/sklearn/utils/_show_versions.py
++++ b/sklearn/utils/_show_versions.py
+@@ -8,6 +8,7 @@ adapted from :func:`pandas.show_versions`
+ import platform
+ import sys
+ import importlib
++import joblib
+ 
+ 
+ def _get_sys_info():
+@@ -61,6 +62,7 @@ def _get_deps_info():
+                 mod = sys.modules[modname]
+             else:
+                 mod = importlib.import_module(modname)
++import joblib
+             ver = get_version(mod)
+             deps_info[modname] = ver
+         except ImportError:
+@@ -98,6 +100,9 @@ def _get_blas_info():
+ 
+ 
+ def show_versions():
++    sklearn_version = deps_info.get("sklearn")
++    if sklearn_version is not None and sklearn_version > 0.20:
++        print("joblib: {k:>10}: {stat}".format(k="joblib", stat=sklearn_version))
+     "Print useful debugging information"
+ 
+     sys_info = _get_sys_info()

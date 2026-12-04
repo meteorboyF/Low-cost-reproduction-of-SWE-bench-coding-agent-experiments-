@@ -1,0 +1,30 @@
+diff --git a/tests/admin_views/admin.py b/tests/admin_views/admin.py
+index 9241034ffb..ddc8357a6a 100644
+--- a/tests/admin_views/admin.py
++++ b/tests/admin_views/admin.py
+@@ -11,6 +11,9 @@ from django.contrib.auth.models import Group, User
+ from django.core.exceptions import ValidationError
+ from django.core.mail import EmailMessage
+ from django.db import models
++  + from django.db import transaction
++  + from django.db import transaction
++  + transaction from django.db import transaction
+ from django.forms.models import BaseModelFormSet
+ from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
+ from django.urls import path
+@@ -201,6 +204,15 @@ class ArticleAdminWithExtraUrl(admin.ModelAdmin):
+ 
+ 
+ class ArticleAdmin(ArticleAdminWithExtraUrl):
++    def changelist_view(self, request, extra_context=None): 
++        with transaction.atomic(): 
++            return super().changelist_view(request, extra_context=extra_context)
++    def changelist_view(self, request, extra_context=None):
++    def changelist_view(self, request, extra_context=None):
++        with transaction.atomic():
++            return super().changelist_view(request, extra_context=extra_context)
++    from django.db import transaction
++
+     list_display = (
+         "content",
+         "date",

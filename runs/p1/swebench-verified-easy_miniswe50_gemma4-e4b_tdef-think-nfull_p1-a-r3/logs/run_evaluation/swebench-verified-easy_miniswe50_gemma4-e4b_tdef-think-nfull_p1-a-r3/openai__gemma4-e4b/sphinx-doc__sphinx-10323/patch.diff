@@ -1,0 +1,17 @@
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed314..005f0445e 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -414,6 +414,12 @@ class LiteralInclude(SphinxDirective):
+             reader = LiteralIncludeReader(filename, self.options, self.config)
+             text, lines = reader.read(location=location)
+ 
++            # Apply filters to preserve indentation for prepend/append
++            lines = self.prepend_filter(lines)
++            lines = self.append_filter(lines)
++            lines = self.dedent_filter(lines)
++            text = .join(lines)
++
+             retnode: Element = nodes.literal_block(text, text, source=filename)
+             retnode['force'] = 'force' in self.options
+             self.set_source_info(retnode)

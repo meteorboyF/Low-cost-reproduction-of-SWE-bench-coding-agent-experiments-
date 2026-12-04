@@ -1,0 +1,13 @@
+diff --git a/django/forms/formsets.py b/django/forms/formsets.py
+index a89c35599f..3d8802c384 100755
+--- a/django/forms/formsets.py
++++ b/django/forms/formsets.py
+@@ -381,6 +381,8 @@ class BaseFormSet:
+             self.clean()
+         except ValidationError as e:
+             self._non_form_errors = self.error_class(e.error_list)
++            if hasattr(self._non_form_errors, "add_class"):
++                self._non_form_errors.add_class("nonform")
+ 
+     def clean(self):
+         """

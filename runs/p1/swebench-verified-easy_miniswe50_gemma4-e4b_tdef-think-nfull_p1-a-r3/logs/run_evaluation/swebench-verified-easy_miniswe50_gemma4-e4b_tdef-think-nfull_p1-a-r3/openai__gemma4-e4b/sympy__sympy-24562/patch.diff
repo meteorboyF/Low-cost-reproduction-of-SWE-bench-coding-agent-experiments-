@@ -1,0 +1,12 @@
+diff --git a/sympy/core/sympify.py b/sympy/core/sympify.py
+index 7be04f2347..bdc9a22ea4 100644
+--- a/sympy/core/sympify.py
++++ b/sympy/core/sympify.py
+@@ -449,6 +449,7 @@ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
+         raise SympifyError(a)
+ 
+     if iterable(a):
++          if isinstance(a, str) and re.match(r"^-?d+(.d*)?([eE][+-]?d+)?$", a):            a = decimal.Decimal(a)
+         try:
+             return type(a)([sympify(x, locals=locals, convert_xor=convert_xor,
+                 rational=rational, evaluate=evaluate) for x in a])

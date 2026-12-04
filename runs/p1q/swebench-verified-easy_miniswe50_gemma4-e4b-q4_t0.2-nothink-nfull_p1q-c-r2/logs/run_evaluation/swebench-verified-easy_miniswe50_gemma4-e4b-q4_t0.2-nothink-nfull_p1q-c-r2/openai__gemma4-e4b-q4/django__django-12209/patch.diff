@@ -1,0 +1,13 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..2960ef47fd 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -847,7 +847,7 @@ class Model(metaclass=ModelBase):
+         if not pk_set and (force_update or update_fields):
+             raise ValueError("Cannot force an update in save() with no primary key.")
+         updated = False
+-        # Skip an UPDATE when adding an instance and primary key has a default.
++        # Skip an UPDATE if force_insert is True, regardless of PK presence.
+         if (
+             not force_insert and
+             self._state.adding and

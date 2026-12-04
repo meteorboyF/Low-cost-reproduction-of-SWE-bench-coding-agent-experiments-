@@ -1,0 +1,13 @@
+diff --git a/sphinx/util/docfields.py b/sphinx/util/docfields.py
+index 6d48e910c..afbf4be30 100644
+--- a/sphinx/util/docfields.py
++++ b/sphinx/util/docfields.py
+@@ -238,7 +238,7 @@ class DocFieldTransformer:
+             field_body = cast(nodes.field_body, field[1])
+             try:
+                 # split into field type and argument
+-                fieldtype_name, fieldarg = field_name.astext().split(None, 1)
++                fieldtype_name, fieldarg = [t.strip() for t in field_name.astext().split("|") if t.strip()][:1], [t.strip() for t in field_name.astext().split("|") if t.strip()][1:] if " | " not in field_name.astext() else (field_name.astext().split("|")[0], " | ".join(field_name.astext().split("|")[1:]))
+             except ValueError:
+                 # maybe an argument-less field type?
+                 fieldtype_name, fieldarg = field_name.astext(), ''

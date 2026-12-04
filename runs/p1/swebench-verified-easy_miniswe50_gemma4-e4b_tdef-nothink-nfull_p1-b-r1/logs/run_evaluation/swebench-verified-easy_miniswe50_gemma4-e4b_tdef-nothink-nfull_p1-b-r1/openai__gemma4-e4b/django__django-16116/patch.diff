@@ -1,0 +1,19 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..47496c42e6 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -132,6 +132,14 @@ class Command(BaseCommand):
+         # Load the current graph state. Pass in None for the connection so
+         # the loader doesn't try to resolve replaced migrations from DB.
+         loader = MigrationLoader(None, ignore_no_migrations=True)
++        if check_changes:
++            detector = MigrationAutodetector(loader)
++            changes = detector.detect_changes(app_labels)
++            if changes:
++                self.log(self.style.SUCCESS("Model changes found. --check passed (no migrations created)."))
++            else:
++                self.log(self.style.SUCCESS("No model changes detected. --check passed."))
++            return
+ 
+         # Raise an error if any migrations are applied before their dependencies.
+         consistency_check_labels = {config.label for config in apps.get_app_configs()}

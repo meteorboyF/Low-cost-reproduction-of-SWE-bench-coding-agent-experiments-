@@ -1,0 +1,16 @@
+diff --git a/django/http/response.py b/django/http/response.py
+index f62dec8ce9..bae06691f4 100644
+--- a/django/http/response.py
++++ b/django/http/response.py
+@@ -578,6 +578,11 @@ class FileResponse(StreamingHttpResponse):
+         Content-Disposition) based on the `filelike` response content.
+         """
+         filename = getattr(filelike, "name", "")
++        if not self.content_type and filename:
++            guessed_type, _ = mimetypes.guess_type(filename)
++            if guessed_type:
++                self.content_type = guessed_type
++        
+         filename = filename if isinstance(filename, str) else ""
+         seekable = hasattr(filelike, "seek") and (
+             not hasattr(filelike, "seekable") or filelike.seekable()

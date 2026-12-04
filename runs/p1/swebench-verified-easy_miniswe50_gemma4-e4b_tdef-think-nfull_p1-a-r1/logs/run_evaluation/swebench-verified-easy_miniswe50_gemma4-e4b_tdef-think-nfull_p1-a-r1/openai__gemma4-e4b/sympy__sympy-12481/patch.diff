@@ -1,0 +1,31 @@
+diff --git a/sympy/combinatorics/permutations.py b/sympy/combinatorics/permutations.py
+index 136ed5a47..8fbda047b 100755
+--- a/sympy/combinatorics/permutations.py
++++ b/sympy/combinatorics/permutations.py
+@@ -446,6 +446,26 @@ def __init__(self, *args):
+                 return
+         args = [as_int(a) for a in args]
+         if any(i < 0 for i in args):
++    # Handle non-disjoint cycles composition if input is a list of sequences
++
++    if isinstance(args, list) and all(is_sequence(c) for c in args):
++
++        cycle_size = len(args[0])
++
++        current_perm = list(range(cycle_size))
++
++        for cycle in args:
++
++            # Convert cycle list to array form P_cycle
++
++            p_cycle = _af_new(cycle)
++
++            # Compose: P_result = P_cycle * P_current (applying cycle first)
++
++            current_perm = _af_rmul(p_cycle, current_perm)
++
++        args = current_perm
++
+             raise ValueError('negative integers are not allowed in a cycle.')
+         if has_dups(args):
+             raise ValueError('All elements must be unique in a cycle.')

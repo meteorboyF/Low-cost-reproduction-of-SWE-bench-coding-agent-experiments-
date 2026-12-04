@@ -1,0 +1,12 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index f958589bea..3842e8a1cf 100755
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -213,6 +213,7 @@ class Field(RegisterLookupMixin):
+         self.remote_field = rel
+         self.is_relation = self.remote_field is not None
+         self.default = default
++   self._default_qualname = default.__qualname__ if callable(default) and hasattr(default, "__qualname__") else None
+         if db_default is not NOT_PROVIDED and not hasattr(
+             db_default, "resolve_expression"
+         ):

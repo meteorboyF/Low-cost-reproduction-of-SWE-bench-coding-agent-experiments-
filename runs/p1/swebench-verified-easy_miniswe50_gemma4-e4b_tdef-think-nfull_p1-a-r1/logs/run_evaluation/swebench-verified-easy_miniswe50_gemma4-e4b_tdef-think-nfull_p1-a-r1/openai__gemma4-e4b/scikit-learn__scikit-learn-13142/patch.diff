@@ -1,0 +1,17 @@
+diff --git a/sklearn/mixture/gaussian_mixture.py b/sklearn/mixture/gaussian_mixture.py
+index 9e3bf3cb4..471bd62c3 100755
+--- a/sklearn/mixture/gaussian_mixture.py
++++ b/sklearn/mixture/gaussian_mixture.py
+@@ -640,6 +640,12 @@ class GaussianMixture(BaseMixture):
+         weights /= n_samples
+ 
+         self.weights_ = (weights if self.weights_init is None
++    	# If n_init > 1, we must ensure we are using the parameters from the best run
++
++    # This logic assumes that weights, means, etc., are already the best results
++
++    # or that a comparison must happen before this assignment.
++
+                          else self.weights_init)
+         self.means_ = means if self.means_init is None else self.means_init
+ 

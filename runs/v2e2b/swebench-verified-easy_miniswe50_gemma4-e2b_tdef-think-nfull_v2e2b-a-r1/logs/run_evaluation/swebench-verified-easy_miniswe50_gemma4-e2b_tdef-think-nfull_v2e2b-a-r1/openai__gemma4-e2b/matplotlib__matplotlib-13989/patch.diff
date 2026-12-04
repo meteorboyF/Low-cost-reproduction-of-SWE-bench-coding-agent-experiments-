@@ -1,0 +1,81 @@
+diff --git a/src/_image.cpp b/src/_image.cpp
+index 28e509a4a..df497ee3d 100644
+--- a/src/_image.cpp
++++ b/src/_image.cpp
+@@ -70,49 +70,45 @@ void _bin_indices_middle_linear(float *arows,
+ void _bin_indices(int *irows, int nrows, const double *y, unsigned long ny, double sc, double offs)
+ {
+     int i;
+-    if (sc * (y[ny - 1] - y[0]) > 0) {
++    // Calculate the effective range in data space
++    double data_range = y[ny - 1] - y[0];
++
++    if (data_range > 0) {
+         int ii = 0;
+         int iilast = (int)ny - 1;
++        
++        // Calculate starting bin index based on the range start (offs)
+         int iy0 = (int)floor(sc * (y[ii] - offs));
++        // Calculate ending bin index based on the range end
+         int iy1 = (int)floor(sc * (y[ii + 1] - offs));
+-        for (i = 0; i < nrows && i < iy0; i++) {
+-            irows[i] = -1;
+-        }
+-        for (; i < nrows; i++) {
+-            while (i > iy1 && ii < iilast) {
+-                ii++;
+-                iy0 = iy1;
+-                iy1 = (int)floor(sc * (y[ii + 1] - offs));
+-            }
+-            if (i >= iy0 && i <= iy1)
++
++        for (i = 0; i < nrows; ++i) {
++            if (i < iy0) {
++                irows[i] = -1; // Outside range start
++            } else if (i >= iy0 && i <= iy1) {
++                irows[i] = ii; // Within range
++            } else if (i > iy1) {
++                irows[i] = -1; // Outside range end
++            } else {
++                // Fallback, should ideally be covered
+                 irows[i] = ii;
+-            else
+-                break;
+-        }
+-        for (; i < nrows; i++) {
+-            irows[i] = -1;
++            }
+         }
+     } else {
++        // Handle zero range case (if data is flat)
+         int iilast = (int)ny - 1;
+         int ii = iilast;
+         int iy0 = (int)floor(sc * (y[ii] - offs));
+         int iy1 = (int)floor(sc * (y[ii - 1] - offs));
+-        for (i = 0; i < nrows && i < iy0; i++) {
+-            irows[i] = -1;
+-        }
+-        for (; i < nrows; i++) {
+-            while (i > iy1 && ii > 1) {
+-                ii--;
+-                iy0 = iy1;
+-                iy1 = (int)floor(sc * (y[ii - 1] - offs));
++
++        for (i = 0; i < nrows; ++i) {
++            if (i < iy0) {
++                irows[i] = -1; // Outside range start
++            } else if (i >= iy0 && i <= iy1) {
++                irows[i] = ii - 1; // Within range
++            } else {
++                irows[i] = -1; // Outside range end
+             }
+-            if (i >= iy0 && i <= iy1)
+-                irows[i] = ii - 1;
+-            else
+-                break;
+-        }
+-        for (; i < nrows; i++) {
+-            irows[i] = -1;
+         }
+     }
+ }

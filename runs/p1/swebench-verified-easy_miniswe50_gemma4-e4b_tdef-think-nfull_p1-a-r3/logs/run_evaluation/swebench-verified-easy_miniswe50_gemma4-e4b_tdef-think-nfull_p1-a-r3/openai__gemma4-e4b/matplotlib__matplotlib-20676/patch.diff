@@ -1,0 +1,113 @@
+diff --git a/lib/matplotlib/widgets.py b/lib/matplotlib/widgets.py
+index a199e45d4..718385363 100644
+--- a/lib/matplotlib/widgets.py
++++ b/lib/matplotlib/widgets.py
+@@ -201,6 +201,12 @@ class Button(AxesWidget):
+             event.canvas.grab_mouse(self.ax)
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         if self.ignore(event) or event.canvas.mouse_grabber != self.ax:
+             return
+         event.canvas.release_mouse(self.ax)
+@@ -1203,6 +1209,12 @@ class TextBox(AxesWidget):
+         self.ax.figure.canvas.draw()
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         if self.ignore(event):
+             return
+         if event.canvas.mouse_grabber != self.ax:
+@@ -1930,6 +1942,12 @@ class _SelectorWidget(AxesWidget):
+         return False
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         """Button release event handler."""
+ 
+     def onmove(self, event):
+@@ -2072,6 +2090,8 @@ class SpanSelector(_SelectorWidget):
+                  drag_from_anywhere=False):
+ 
+         super().__init__(ax, onselect, useblit=useblit, button=button)
++        self._initial_xlim = ax.get_xlim()
++        self._initial_ylim = ax.get_ylim()
+ 
+         if rectprops is None:
+             rectprops = dict(facecolor='red', alpha=0.5)
+@@ -2217,6 +2237,12 @@ class SpanSelector(_SelectorWidget):
+             self._direction = direction
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         """Button release event handler."""
+         if not self._interactive:
+             self._rect.set_visible(False)
+@@ -2710,6 +2736,12 @@ class RectangleSelector(_SelectorWidget):
+         return False
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         """Button release event handler."""
+         if not self._interactive:
+             self._to_draw.set_visible(False)
+@@ -3056,6 +3088,8 @@ class LassoSelector(_SelectorWidget):
+     def __init__(self, ax, onselect=None, useblit=True, lineprops=None,
+                  button=None):
+         super().__init__(ax, onselect, useblit=useblit, button=button)
++        self._initial_xlim = ax.get_xlim()
++        self._initial_ylim = ax.get_ylim()
+         self.verts = None
+         if lineprops is None:
+             lineprops = dict()
+@@ -3076,6 +3110,12 @@ class LassoSelector(_SelectorWidget):
+         self.release(event)
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         if self.verts is not None:
+             self.verts.append(self._get_data(event))
+             self.onselect(self.verts)
+@@ -3218,6 +3258,12 @@ class PolygonSelector(_SelectorWidget):
+         self._xs_at_press, self._ys_at_press = self._xs.copy(), self._ys.copy()
+ 
+     def _release(self, event):
++        x0, x1, y0, y1 = self.extents
++        if hasattr(self, "_initial_xlim"): 
++            x0 = max(self._initial_xlim[0], x0)
++            x1 = min(self._initial_xlim[1], x1)
++            y0 = max(self._initial_ylim[0], y0)
++            y1 = min(self._initial_ylim[1], y1)
+         """Button release event handler."""
+         # Release active tool handle.
+         if self._active_handle_idx >= 0:

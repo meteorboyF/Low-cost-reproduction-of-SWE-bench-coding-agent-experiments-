@@ -1,0 +1,16 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..4c8441f77 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -628,3 +628,11 @@ def setup(app: "Sphinx") -> Dict[str, Any]:
+         'parallel_read_safe': True,
+         'parallel_write_safe': True,
+     }
++def kbd_role_processor(text: str) -> nodes.literal:
++    def kbd_role_processor(text: str) -> nodes.literal:
++        # The issue is over-splitting on -, +, ^. 
++        # For correct rendering, we treat the entire input string as content.
++        # We return a single literal node, bypassing complex splitting logic.
++        return nodes.literal(text)
++    # TODO: Implement specialized parsing logic for kbd to handle separators correctly
++    return nodes.literal(text)

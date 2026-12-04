@@ -1,0 +1,20 @@
+diff --git a/django/core/management/commands/dbshell.py b/django/core/management/commands/dbshell.py
+index 1cb6b52f04..6eaa216a1f 100644
+--- a/django/core/management/commands/dbshell.py
++++ b/django/core/management/commands/dbshell.py
+@@ -18,8 +18,14 @@ class Command(BaseCommand):
+ 
+     def handle(self, **options):
+         connection = connections[options['database']]
++        runshell_args = {}
++        if "sslcert" in options:
++            runshell_args["sslcert"] = options["sslcert"]
++        if "sslkey" in options:
++            runshell_args["sslkey"] = options["sslkey"]
++
+         try:
+-            connection.client.runshell()
++            connection.client.runshell(**runshell_args)
+         except OSError:
+             # Note that we're assuming OSError means that the client program
+             # isn't installed. There's a possibility OSError would be raised

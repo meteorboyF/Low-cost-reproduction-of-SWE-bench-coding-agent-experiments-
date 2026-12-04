@@ -1,0 +1,18 @@
+diff --git a/django/db/migrations/operations/fields.py b/django/db/migrations/operations/fields.py
+index fc5640bea9..195401afc9 100755
+--- a/django/db/migrations/operations/fields.py
++++ b/django/db/migrations/operations/fields.py
+@@ -6,6 +6,13 @@ from .base import Operation
+ 
+ 
+ class FieldOperation(Operation):
++  def __init__(self, model_name, name, field=None):
++   self.model_name = model_name
++   self.field = field
++   if hasattr(self.field, "default") and callable(self.field.default):
++    self.default_callable = getattr(self.field, "default")
++   else:
++    self.default_callable = None
+     def __init__(self, model_name, name, field=None):
+         self.model_name = model_name
+         self.name = name

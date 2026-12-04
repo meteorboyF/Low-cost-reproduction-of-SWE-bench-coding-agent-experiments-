@@ -1,0 +1,20 @@
+diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py
+index f6c5ae2585..4b84c03399 100644
+--- a/django/db/models/fields/related.py
++++ b/django/db/models/fields/related.py
+@@ -128,6 +128,7 @@ class RelatedField(FieldCacheMixin, Field):
+         if self.remote_field.is_hidden():
+             return []
+         rel_query_name = self.related_query_name()
++        if rel_query_name.endswith("__pk"): return [checks.Error("Cannot use __pk lookup on related fields in ordering or filtering.", hint="Use a specific attribute name instead of __pk.", obj=self, id="fields.E015")]
+         errors = []
+         if rel_query_name.endswith('_'):
+             errors.append(
+@@ -218,6 +219,7 @@ class RelatedField(FieldCacheMixin, Field):
+         rel_is_hidden = self.remote_field.is_hidden()
+         rel_name = self.remote_field.get_accessor_name()  # i. e. "model_set"
+         rel_query_name = self.related_query_name()  # i. e. "model"
++        if rel_query_name.endswith("__pk"): return [checks.Error("Cannot use __pk lookup on related fields in ordering or filtering.", hint="Use a specific attribute name instead of __pk.", obj=self, id="fields.E015")]
+         field_name = "%s.%s" % (opts.object_name, self.name)  # i. e. "Model.field"
+ 
+         # Check clashes between accessor or reverse query name of `field`

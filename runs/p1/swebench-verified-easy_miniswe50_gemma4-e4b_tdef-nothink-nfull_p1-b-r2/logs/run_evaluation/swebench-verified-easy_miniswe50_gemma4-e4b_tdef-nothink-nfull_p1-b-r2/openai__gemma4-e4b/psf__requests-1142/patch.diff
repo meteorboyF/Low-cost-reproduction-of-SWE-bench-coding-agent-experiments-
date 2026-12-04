@@ -1,0 +1,13 @@
+diff --git a/requests/adapters.py b/requests/adapters.py
+index c350ae4..037dca0 100644
+--- a/requests/adapters.py
++++ b/requests/adapters.py
+@@ -147,6 +147,8 @@ class HTTPAdapter(BaseAdapter):
+         return url
+ 
+     def send(self, request, stream=False, timeout=None, verify=True, cert=None, proxies=None):
++    # Prevent Content-Length header for GET requests    if request.method.upper() == "GET" and "Content-Length" in request.headers:
++        del request.headers["Content-Length"]
+         """Sends PreparedRequest object. Returns Response object."""
+ 
+         conn = self.get_connection(request.url, proxies)

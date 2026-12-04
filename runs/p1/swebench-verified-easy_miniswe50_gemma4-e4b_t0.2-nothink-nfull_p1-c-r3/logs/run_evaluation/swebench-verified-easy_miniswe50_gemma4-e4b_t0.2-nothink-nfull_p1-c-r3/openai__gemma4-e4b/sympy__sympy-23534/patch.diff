@@ -1,0 +1,22 @@
+diff --git a/sympy/core/symbol.py b/sympy/core/symbol.py
+index f4a555c13f..b9bcf50077 100644
+--- a/sympy/core/symbol.py
++++ b/sympy/core/symbol.py
+@@ -61,7 +61,7 @@ def _filter_assumptions(kwargs):
+     Symbol._sanitize(assumptions)
+     return assumptions, nonassumptions
+ 
+-def _symbol(s, matching_symbol=None, **assumptions):
++def _symbol(s, matching_symbol=None, cls=Symbol, **assumptions):
+     """Return s if s is a Symbol, else if s is a string, return either
+     the matching_symbol if the names are the same or else a new symbol
+     with the same assumptions as the matching symbol (or the
+@@ -121,7 +121,7 @@ def _symbol(s, matching_symbol=None, **assumptions):
+     if isinstance(s, str):
+         if matching_symbol and matching_symbol.name == s:
+             return matching_symbol
+-        return Symbol(s, **assumptions)
++        return cls(s, **assumptions)
+     elif isinstance(s, Symbol):
+         return s
+     else:

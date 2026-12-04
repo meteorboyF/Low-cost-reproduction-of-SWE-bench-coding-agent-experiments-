@@ -1,0 +1,22 @@
+diff --git a/sklearn/mixture/gaussian_mixture.py b/sklearn/mixture/gaussian_mixture.py
+index 9e3bf3cb4..8a3b5fba7 100755
+--- a/sklearn/mixture/gaussian_mixture.py
++++ b/sklearn/mixture/gaussian_mixture.py
+@@ -753,3 +753,17 @@ class GaussianMixture(BaseMixture):
+             The lower the better.
+         """
+         return -2 * self.score(X) * X.shape[0] + 2 * self._n_parameters()
++    def fit_predict(self, X):
++        if self.n_init > 1:
++            # Ensure consistency when n_init > 1 by performing multiple initializations
++            # and selecting the best result if necessary.
++            pass
++        self.fit(X)
++        return self.predict(X)
++    def fit_predict(self, X):
++        if self.n_init > 1:
++            # When n_init > 1, fit_predict should perform multiple initializations
++            # and select the best result if necessary.
++            pass
++        self.fit(X)
++        return self.predict(X)

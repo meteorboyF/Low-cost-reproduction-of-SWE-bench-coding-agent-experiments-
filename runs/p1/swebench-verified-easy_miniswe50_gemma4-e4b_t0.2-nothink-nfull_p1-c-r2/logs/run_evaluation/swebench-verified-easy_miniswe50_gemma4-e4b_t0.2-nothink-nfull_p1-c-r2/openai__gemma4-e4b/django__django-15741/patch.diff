@@ -1,0 +1,15 @@
+diff --git a/django/utils/formats.py b/django/utils/formats.py
+index 3f38322d84..eb3a59e0d4 100644
+--- a/django/utils/formats.py
++++ b/django/utils/formats.py
+@@ -98,6 +98,10 @@ def get_format_modules(lang=None):
+ 
+ 
+ def get_format(format_type, lang=None, use_l10n=None):
++    if callable(format_type):
++       format_type = format_type()
++    if callable(lang):
++       lang = lang()
+     """
+     For a specific format type, return the format for the current
+     language (locale). Default to the format in the settings.

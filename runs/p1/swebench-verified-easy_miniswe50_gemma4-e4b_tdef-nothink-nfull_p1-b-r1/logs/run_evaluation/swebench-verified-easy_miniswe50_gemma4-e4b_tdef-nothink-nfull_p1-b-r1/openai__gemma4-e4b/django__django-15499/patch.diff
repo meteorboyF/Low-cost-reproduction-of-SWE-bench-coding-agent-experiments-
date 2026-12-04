@@ -1,0 +1,85 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 04e651ec4a..6c8bd7cb05 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -6,7 +6,6 @@ from django.conf import settings
+ from django.db import models
+ from django.db.migrations import operations
+ from django.db.migrations.migration import Migration
+-from django.db.migrations.operations.models import AlterModelOptions
+ from django.db.migrations.optimizer import MigrationOptimizer
+ from django.db.migrations.questioner import MigrationQuestioner
+ from django.db.migrations.utils import (
+@@ -1445,17 +1444,14 @@ class MigrationAutodetector:
+             old_options = {
+                 key: value
+                 for key, value in old_model_state.options.items()
+-                if key in AlterModelOptions.ALTER_OPTION_KEYS
+             }
+             new_options = {
+                 key: value
+                 for key, value in new_model_state.options.items()
+-                if key in AlterModelOptions.ALTER_OPTION_KEYS
+             }
+             if old_options != new_options:
+                 self.add_operation(
+                     app_label,
+-                    operations.AlterModelOptions(
+                         name=model_name,
+                         options=new_options,
+                     ),
+@@ -1505,7 +1501,6 @@ class MigrationAutodetector:
+             if old_model_state.managers != new_model_state.managers:
+                 self.add_operation(
+                     app_label,
+-                    operations.AlterModelManagers(
+                         name=model_name,
+                         managers=new_model_state.managers,
+                     ),
+diff --git a/django/db/migrations/operations/__init__.py b/django/db/migrations/operations/__init__.py
+index 793969ed12..558e347753 100644
+--- a/django/db/migrations/operations/__init__.py
++++ b/django/db/migrations/operations/__init__.py
+@@ -3,8 +3,6 @@ from .models import (
+     AddConstraint,
+     AddIndex,
+     AlterIndexTogether,
+-    AlterModelManagers,
+-    AlterModelOptions,
+     AlterModelTable,
+     AlterOrderWithRespectTo,
+     AlterUniqueTogether,
+@@ -23,7 +21,6 @@ __all__ = [
+     "AlterUniqueTogether",
+     "RenameModel",
+     "AlterIndexTogether",
+-    "AlterModelOptions",
+     "AddIndex",
+     "RemoveIndex",
+     "AddField",
+@@ -36,5 +33,4 @@ __all__ = [
+     "RunSQL",
+     "RunPython",
+     "AlterOrderWithRespectTo",
+-    "AlterModelManagers",
+ ]
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..c222f85afb 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -674,7 +674,6 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+         return "alter_%s_order_with_respect_to" % self.name_lower
+ 
+ 
+-class AlterModelOptions(ModelOptionOperation):
+     """
+     Set new model options that don't directly affect the database schema
+     (like verbose_name, permissions, ordering). Python code in migrations
+@@ -729,7 +728,6 @@ class AlterModelOptions(ModelOptionOperation):
+         return "alter_%s_options" % self.name_lower
+ 
+ 
+-class AlterModelManagers(ModelOptionOperation):
+     """Alter the model's managers."""
+ 
+     serialization_expand_args = ["managers"]

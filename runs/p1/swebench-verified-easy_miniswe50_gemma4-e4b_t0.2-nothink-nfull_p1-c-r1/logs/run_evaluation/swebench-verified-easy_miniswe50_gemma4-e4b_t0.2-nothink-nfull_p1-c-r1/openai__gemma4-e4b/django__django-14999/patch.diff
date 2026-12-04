@@ -1,0 +1,13 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..0b320895c2 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -127,6 +127,8 @@ class CreateModel(ModelOperation):
+                 not self.options.get("proxy", False)):
+             return []
+         elif isinstance(operation, RenameModel) and self.name_lower == operation.old_name_lower:
++        if operation.old_name in operation.state.models and operation.state.models[operation.old_name].db_table is not None:
++            return []
+             return [
+                 CreateModel(
+                     operation.new_name,

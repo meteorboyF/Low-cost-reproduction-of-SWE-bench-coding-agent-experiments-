@@ -1,0 +1,24 @@
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index 70cbc3ba1..62eb990cd 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -38,6 +38,19 @@ def record_typehints(app: Sphinx, objtype: str, name: str, obj: Any,
+ 
+ 
+ def merge_typehints(app: Sphinx, domain: str, objtype: str, contentnode: Element) -> None:
++        type_aliases = app.config.autodoc_type_aliases
++    resolved_annotations = {}
++    for name, annotation_dict in annotations.items():
++        resolved_annotations[name] = {}
++        for key, type_string in annotation_dict.items():
++            if isinstance(type_string, str):
++                resolved_type = type_string
++                for alias, full_name in type_aliases.items():
++                    resolved_type = re.sub(rb + re.escape(alias) + rb, full_name, resolved_type)
++                resolved_annotations[name][key] = resolved_type
++            else:
++                resolved_annotations[name][key] = type_string
++    annotations = resolved_annotations
+     if domain != 'py':
+         return
+     if app.config.autodoc_typehints != 'description':

@@ -1,0 +1,31 @@
+diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py
+index eb50585d..aa6374f4 100644
+--- a/src/flask/blueprints.py
++++ b/src/flask/blueprints.py
+@@ -75,6 +75,8 @@ class BlueprintSetupState:
+         self.url_prefix = url_prefix
+ 
+         self.name = self.options.get("name", blueprint.name)
++        if not self.name:
++            raise ValueError("Blueprint name cannot be empty")
+         self.name_prefix = self.options.get("name_prefix", "")
+ 
+         #: A dictionary with URL defaults that is added to each and every
+diff --git a/tests/test_blueprints.py b/tests/test_blueprints.py
+index d46b769b..13c5aa53 100644
+--- a/tests/test_blueprints.py
++++ b/tests/test_blueprints.py
+@@ -1046,3 +1046,13 @@ def test_blueprint_renaming(app, client) -> None:
+     assert client.get("/b/a/").data == b"alt.sub.index2"
+     assert client.get("/a/error").data == b"Error"
+     assert client.get("/b/error").data == b"Error"
++
++def test_blueprint_empty_name(app, client):
++    """Tests that a Blueprint raises ValueError if given an empty name."""
++    # Create blueprint with empty name
++    bp_empty = flask.Blueprint("", __name__)
++
++    # Attempt to register it, which should trigger the validation in BlueprintSetupState.__init__
++    with pytest.raises(ValueError, match="Blueprint name cannot be empty"):
++        app.register_blueprint(bp_empty)
++

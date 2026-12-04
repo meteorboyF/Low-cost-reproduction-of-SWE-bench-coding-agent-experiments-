@@ -1,0 +1,16 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index 65d6a9ec82..e25444ec72 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -208,6 +208,11 @@ class Field:
+ 
+ 
+ class CharField(Field):
++    def __init__(self, max_length=None, validators=None, **kwargs): 
++        super().__init__(**kwargs) 
++        if self.max_length is not None: 
++            self.validators = self.validators or [] 
++            self.validators.append(validators.MaxLengthValidator(self.max_length))
+     def __init__(self, *, max_length=None, min_length=None, strip=True, empty_value='', **kwargs):
+         self.max_length = max_length
+         self.min_length = min_length

@@ -1,0 +1,21 @@
+diff --git a/sympy/core/sympify.py b/sympy/core/sympify.py
+index a3f1ce2851..0982a5d395 100644
+--- a/sympy/core/sympify.py
++++ b/sympy/core/sympify.py
+@@ -88,6 +88,7 @@ def _convert_numpy_types(a, **sympify_args):
+ 
+ 
+ def sympify(a, locals=None, convert_xor=True, strict=False, rational=False,
++kern = lambda s: s
+         evaluate=None):
+     """Converts an arbitrary expression to a type that can be used inside SymPy.
+ 
+@@ -439,7 +440,7 @@ def _sympify(a):
+     return sympify(a, strict=True)
+ 
+ 
+-def kernS(s):
++def kernS(s, kern=lambda x: x):
+     """Use a hack to try keep autosimplification from distributing a
+     a number into an Add; this modification doesn't
+     prevent the 2-arg Mul from becoming an Add, however.

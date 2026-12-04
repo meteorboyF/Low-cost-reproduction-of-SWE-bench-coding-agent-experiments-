@@ -1,0 +1,18 @@
+diff --git a/django/core/management/commands/dbshell.py b/django/core/management/commands/dbshell.py
+index 30d2765afb..1d8ba0d473 100755
+--- a/django/core/management/commands/dbshell.py
++++ b/django/core/management/commands/dbshell.py
+@@ -27,7 +27,12 @@ class Command(BaseCommand):
+     def handle(self, **options):
+         connection = connections[options["database"]]
+         try:
+-            connection.client.runshell(options["parameters"])
++            if options["database"] == DEFAULT_DB_ALIAS and options["parameters"]:
++    db_name = options["parameters"][-1]
++    psql_args = options["parameters"][:-1]
++    connection.client.runshell(psql_args)
++else:
++    connection.client.runshell(options["parameters"])
+         except FileNotFoundError:
+             # Note that we're assuming the FileNotFoundError relates to the
+             # command missing. It could be raised for some other reason, in

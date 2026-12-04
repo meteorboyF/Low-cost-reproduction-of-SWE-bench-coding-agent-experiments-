@@ -1,0 +1,35 @@
+diff --git a/sphinx/setup_command.py b/sphinx/setup_command.py
+index 62c83a911..d98669641 100644
+--- a/sphinx/setup_command.py
++++ b/sphinx/setup_command.py
+@@ -30,10 +30,10 @@ class BuildDoc(Command):
+     Distutils command to build Sphinx documentation.
+ 
+     The Sphinx build can then be triggered from distutils, and some Sphinx
+-    options can be set in ``setup.py`` or ``setup.cfg`` instead of Sphinx own
++    options can be set in setup.py or setup.cfg instead of Sphinx own
+     configuration file.
+ 
+-    For instance, from `setup.py`::
++    For instance, from ::
+ 
+        # this is only necessary when not using setuptools/distribute
+        from sphinx.setup_command import BuildDoc
+@@ -55,7 +55,7 @@ class BuildDoc(Command):
+                    'release': ('setup.py', release)}},
+        )
+ 
+-    Or add this section in ``setup.cfg``::
++    Or add this section in setup.cfg::
+ 
+        [build_sphinx]
+        project = 'My project'
+@@ -109,6 +109,8 @@ class BuildDoc(Command):
+         self.keep_going = False
+ 
+     def _guess_source_dir(self) -> str:
++        if os.path.exists('conf.py'):
++            return os.getcwd()
+         for guess in ('doc', 'docs'):
+             if not os.path.isdir(guess):
+                 continue

@@ -1,0 +1,41 @@
+diff --git a/sphinx/directives/code.py b/sphinx/directives/code.py
+index dc44ed314..a73743c8f 100644
+--- a/sphinx/directives/code.py
++++ b/sphinx/directives/code.py
+@@ -361,7 +361,19 @@ class LiteralIncludeReader:
+             return lines
+ 
+ 
+-class LiteralInclude(SphinxDirective):
++class LiteralInclude\(SphinxDirective\):
++    def prepend_filter(self, lines: List[str], location: Tuple[str, int] = None) -> List[str]:
++        prepend = self.options.get('prepend')
++        if prepend:
++            lines.insert(0, prepend + '
++')
++        return lines
++    def append_filter(self, lines: List[str], location: Tuple[str, int] = None) -> List[str]:
++        append = self.options.get('append')
++        if append:
++            lines.append(append + '
++')
++        return lines
+     """
+     Like ``.. include:: :literal:``, but only warns if the include file is
+     not found, and does not raise errors.  Also has several options for
+@@ -412,7 +424,14 @@ class LiteralInclude(SphinxDirective):
+             self.env.note_dependency(rel_filename)
+ 
+             reader = LiteralIncludeReader(filename, self.options, self.config)
+-            text, lines = reader.read(location=location)
++            
++            # Apply filters to preserve leading whitespace
++            if 'prepend' in self.options:
++                lines = self.prepend_filter(lines, location=location)
++            if 'append' in self.options:
++                lines = self.append_filter(lines, location=location)
++            text = '\n'.join(lines)
++        
+ 
+             retnode: Element = nodes.literal_block(text, text, source=filename)
+             retnode['force'] = 'force' in self.options

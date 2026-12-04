@@ -1,0 +1,15 @@
+diff --git a/lib/matplotlib/backends/backend_macosx.py b/lib/matplotlib/backends/backend_macosx.py
+index 700d1d4c58..5521765133 100755
+--- a/lib/matplotlib/backends/backend_macosx.py
++++ b/lib/matplotlib/backends/backend_macosx.py
+@@ -36,6 +36,10 @@ class FigureCanvasMac(FigureCanvasAgg, _macosx.FigureCanvas, FigureCanvasBase):
+     manager_class = _api.classproperty(lambda cls: FigureManagerMac)
+ 
+     def __init__(self, figure):
++        # Check if DPI is suspiciously high, suggesting corruption from unpickling        if figure.dpi > 4000.0:
++            original_dpi = figure.dpi
++            figure.dpi = 100.0 # Reset to a safe default
++            print(f"Warning: Figure DPI set to safe default 100.0 during initialization. Original DPI: {original_dpi}")
+         super().__init__(figure=figure)
+         self._draw_pending = False
+         self._is_drawing = False

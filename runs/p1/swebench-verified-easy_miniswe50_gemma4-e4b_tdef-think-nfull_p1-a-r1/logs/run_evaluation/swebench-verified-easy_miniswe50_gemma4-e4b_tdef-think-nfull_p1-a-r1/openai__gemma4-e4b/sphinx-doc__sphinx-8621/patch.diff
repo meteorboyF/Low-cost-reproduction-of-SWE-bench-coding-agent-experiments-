@@ -1,0 +1,20 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..9fafdbbf1 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -526,6 +526,15 @@ def abbr_role(typ: str, rawtext: str, text: str, lineno: int, inliner: Inliner,
+ 
+ 
+ class Abbreviation(SphinxRole):
++ 
++
++class KbdRole(SphinxRole):
++    """Custom role for keyboard keys to prevent misinterpretation of separators."""
++    nodeclass = nodes.literal
++
++    def run(self) -> Tuple[List[Node], List[system_message]]:
++        # For keyboard roles, we treat the entire text as a single literal block
++        return [nodes.literal(self.text), nodes.Text(self.text, self.text)], []
+     abbr_re = re.compile(r'\((.*)\)$', re.S)
+ 
+     def run(self) -> Tuple[List[Node], List[system_message]]:

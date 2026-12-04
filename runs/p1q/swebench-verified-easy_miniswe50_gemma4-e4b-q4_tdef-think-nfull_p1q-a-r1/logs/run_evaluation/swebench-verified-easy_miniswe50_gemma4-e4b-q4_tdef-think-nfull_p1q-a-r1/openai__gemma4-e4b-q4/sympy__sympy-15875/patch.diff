@@ -1,0 +1,24 @@
+diff --git a/sympy/core/expr.py b/sympy/core/expr.py
+index 89f63fad7..da2278843 100644
+--- a/sympy/core/expr.py
++++ b/sympy/core/expr.py
+@@ -29,6 +29,19 @@ class Expr(Basic, EvalfMixin):
+     __slots__ = []
+ 
+     is_scalar = True  # self derivative is 1
++n    @property
++    def is_zero(self):
++        """
++        Return True if this expression is mathematically zero, False otherwise.
++        Note: Symbolic zero detection is complex and may require simplification
++        or evaluation, which may be deferred here.
++        """
++        return self._is_zero_heuristic()
++
++    def _is_zero_heuristic(self):
++        # Default implementation assumes not zero unless proven otherwise
++        # or if a more advanced simplification/evaluation is performed.
++        return False
+ 
+     @property
+     def _diff_wrt(self):

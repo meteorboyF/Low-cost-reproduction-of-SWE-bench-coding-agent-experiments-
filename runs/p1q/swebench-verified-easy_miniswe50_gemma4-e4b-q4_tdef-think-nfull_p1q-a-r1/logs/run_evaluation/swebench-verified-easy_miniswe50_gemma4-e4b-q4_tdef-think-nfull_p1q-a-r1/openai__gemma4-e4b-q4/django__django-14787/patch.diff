@@ -1,0 +1,16 @@
+diff --git a/django/utils/decorators.py b/django/utils/decorators.py
+index 5c9a5d01c7..36fb54efd9 100755
+--- a/django/utils/decorators.py
++++ b/django/utils/decorators.py
+@@ -47,6 +47,11 @@ def _multi_decorate(decorators, method):
+         _update_method_wrapper(_wrapper, dec)
+     # Preserve any existing attributes of 'method', including the name.
+     update_wrapper(_wrapper, method)
++    if not hasattr(_wrapper, "__name__"):
++        try:
++            _wrapper.__name__ = method.__name__
++        except AttributeError:
++            _wrapper.__name__ = method.__class__.__name__
+     return _wrapper
+ 
+ 

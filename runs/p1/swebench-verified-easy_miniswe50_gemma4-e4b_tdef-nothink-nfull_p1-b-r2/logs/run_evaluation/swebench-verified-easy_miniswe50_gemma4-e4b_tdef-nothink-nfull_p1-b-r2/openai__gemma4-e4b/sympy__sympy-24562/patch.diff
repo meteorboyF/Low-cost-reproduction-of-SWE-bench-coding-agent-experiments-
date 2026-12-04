@@ -1,0 +1,15 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 52f7ea45ad..e095503439 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1480,6 +1480,10 @@ def __format__(self, format_spec):
+ RealNumber = Float
+ 
+ 
++    if all(isinstance(arg, str) for arg in args) and 
++       all(is_decimal_or_int(arg) for arg in args):
++       args = tuple(sympify(arg) for arg in args)
++       return Rational(*args)
+ class Rational(Number):
+     """Represents rational numbers (p/q) of any size.
+ 

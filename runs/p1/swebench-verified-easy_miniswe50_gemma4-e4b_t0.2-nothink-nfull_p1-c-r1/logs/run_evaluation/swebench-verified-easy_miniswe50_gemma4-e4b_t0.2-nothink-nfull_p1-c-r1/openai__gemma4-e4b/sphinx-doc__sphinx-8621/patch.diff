@@ -1,0 +1,18 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..821e72659 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -628,3 +628,13 @@ def setup(app: "Sphinx") -> Dict[str, Any]:
+         'parallel_read_safe': True,
+         'parallel_write_safe': True,
+     }
++
++class KbdRole(SphinxRole):
++    """A custom role for keyboard input that handles compound keys."""
++    nodeclass = nodes.literal
++    innernodeclass = nodes.TextElement
++
++    def run(self) -> Tuple[List[Node], List[system_message]]:
++        # Pass the raw text directly to nodes.literal to prevent tokenization issues.
++        text = self.text
++        return [nodes.literal(text, text)], []

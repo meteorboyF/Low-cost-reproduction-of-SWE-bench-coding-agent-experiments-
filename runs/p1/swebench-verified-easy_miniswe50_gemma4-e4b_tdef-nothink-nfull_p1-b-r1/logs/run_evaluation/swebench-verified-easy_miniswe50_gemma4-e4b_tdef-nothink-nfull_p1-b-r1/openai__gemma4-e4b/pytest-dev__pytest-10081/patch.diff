@@ -1,0 +1,13 @@
+diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py
+index 851e4943b..a34709e3c 100644
+--- a/src/_pytest/unittest.py
++++ b/src/_pytest/unittest.py
+@@ -265,6 +265,8 @@ class TestCaseFunction(Function):
+         try:
+             raise pytest.skip.Exception(reason, _use_item_location=True)
+         except skip.Exception:
++   if self.config.getoption("usepdb") and _is_skipped(self.obj):
++                                                    return
+             self._addexcinfo(sys.exc_info())
+ 
+     def addExpectedFailure(

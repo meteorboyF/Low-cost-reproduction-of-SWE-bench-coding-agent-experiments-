@@ -1,0 +1,113 @@
+diff --git a/sympy/core/symbol.py b/sympy/core/symbol.py
+index f4a555c13f..87f641b435 100644
+--- a/sympy/core/symbol.py
++++ b/sympy/core/symbol.py
+@@ -79,7 +79,7 @@ def _symbol(s, matching_symbol=None, **assumptions):
+     >>> _symbol('y', real=True).is_real
+     True
+ 
+-    >>> x = Symbol('x')
++    >>> x = cls('x')
+     >>> _symbol(x, real=True)
+     x
+     >>> _.is_real is None  # ignore attribute if s is a Symbol
+@@ -87,7 +87,7 @@ def _symbol(s, matching_symbol=None, **assumptions):
+ 
+     Below, the variable sym has the name 'foo':
+ 
+-    >>> sym = Symbol('foo', real=True)
++    >>> sym = cls('foo', real=True)
+ 
+     Since 'x' is not the same as sym's name, a new symbol is created:
+ 
+@@ -121,7 +121,7 @@ def _symbol(s, matching_symbol=None, **assumptions):
+     if isinstance(s, str):
+         if matching_symbol and matching_symbol.name == s:
+             return matching_symbol
+-        return Symbol(s, **assumptions)
++        return cls(s, **assumptions)
+     elif isinstance(s, Symbol):
+         return s
+     else:
+@@ -160,11 +160,11 @@ def uniquely_named_symbol(xname, exprs=(), compare=str, modify=None, **assumptio
+     If the number already exists, it is recursively increased.
+ 
+     >>> from sympy.core.symbol import uniquely_named_symbol, Symbol
+-    >>> uniquely_named_symbol('x', Symbol('x'))
++    >>> uniquely_named_symbol('x', cls('x'))
+     x0
+-    >>> uniquely_named_symbol('x', (Symbol('x'), Symbol('x0')))
++    >>> uniquely_named_symbol('x', (cls('x'), cls('x0')))
+     x1
+-    >>> uniquely_named_symbol('x0', (Symbol('x1'), Symbol('x0')))
++    >>> uniquely_named_symbol('x0', (cls('x1'), cls('x0')))
+     x2
+ 
+     Name generation can be controlled by passing *modify* parameter.
+@@ -203,7 +203,7 @@ def numbered_string_incr(s, start=0):
+     return _symbol(x, default, **assumptions)
+ _uniquely_named_symbol = uniquely_named_symbol
+ 
+-class Symbol(AtomicExpr, Boolean):
++class cls(AtomicExpr, Boolean):
+     """
+     Assumptions:
+        commutative = True
+@@ -245,7 +245,7 @@ def _diff_wrt(self):
+         ========
+ 
+             >>> from sympy import Symbol
+-            >>> x = Symbol('x')
++            >>> x = cls('x')
+             >>> x._diff_wrt
+             True
+         """
+@@ -286,9 +286,9 @@ def __new__(cls, name, **assumptions):
+         """Symbols are identified by name and assumptions::
+ 
+         >>> from sympy import Symbol
+-        >>> Symbol("x") == Symbol("x")
++        >>> cls("x") == cls("x")
+         True
+-        >>> Symbol("x", real=True) == Symbol("x", real=False)
++        >>> cls("x", real=True) == cls("x", real=False)
+         False
+ 
+         """
+@@ -877,16 +877,16 @@ def disambiguate(*iter):
+     >>> from sympy import Dummy, Symbol, Tuple
+     >>> from sympy.abc import y
+ 
+-    >>> tup = Symbol('_x'), Dummy('x'), Dummy('x')
++    >>> tup = cls('_x'), Dummy('x'), Dummy('x')
+     >>> disambiguate(*tup)
+     (x_2, x, x_1)
+ 
+-    >>> eqs = Tuple(Symbol('x')/y, Dummy('x')/y)
++    >>> eqs = Tuple(cls('x')/y, Dummy('x')/y)
+     >>> disambiguate(*eqs)
+     (x_1/y, x/y)
+ 
+-    >>> ix = Symbol('x', integer=True)
+-    >>> vx = Symbol('x')
++    >>> ix = cls('x', integer=True)
++    >>> vx = cls('x')
+     >>> disambiguate(vx + ix)
+     (x + x_1,)
+ 
+@@ -909,7 +909,7 @@ def disambiguate(*iter):
+     for k in mapping:
+         # the first or only symbol doesn't get subscripted but make
+         # sure that it's a Symbol, not a Dummy
+-        mapk0 = Symbol("%s" % (k), **mapping[k][0].assumptions0)
++        mapk0 = cls("%s" % (k), **mapping[k][0].assumptions0)
+         if mapping[k][0] != mapk0:
+             reps[mapping[k][0]] = mapk0
+         # the others get subscripts (and are made into Symbols)
+@@ -921,5 +921,5 @@ def disambiguate(*iter):
+                     break
+                 skip += 1
+             ki = mapping[k][i]
+-            reps[ki] = Symbol(name, **ki.assumptions0)
++            reps[ki] = cls(name, **ki.assumptions0)
+     return new_iter.xreplace(reps)

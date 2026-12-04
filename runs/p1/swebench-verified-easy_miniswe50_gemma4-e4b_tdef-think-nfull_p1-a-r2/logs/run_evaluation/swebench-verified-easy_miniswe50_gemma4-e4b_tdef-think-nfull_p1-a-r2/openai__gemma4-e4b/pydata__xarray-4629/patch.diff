@@ -1,0 +1,31 @@
+diff --git a/xarray/core/merge.py b/xarray/core/merge.py
+index ca4e29b6..9f663460 100644
+--- a/xarray/core/merge.py
++++ b/xarray/core/merge.py
+@@ -108,7 +108,7 @@ def unique_variable(
+     out = variables[0]
+ 
+     if len(variables) == 1 or compat == "override":
+-        return out
++        return out.copy()
+ 
+     combine_method = None
+ 
+@@ -147,7 +147,7 @@ def unique_variable(
+         for var in variables[1:]:
+             out = getattr(out, combine_method)(var)
+ 
+-    return out
++    return out.copy()
+ 
+ 
+ def _assert_compat_valid(compat):
+@@ -397,7 +397,7 @@ def coerce_pandas_values(objects: Iterable["CoercibleMapping"]) -> List["Dataset
+                     v = DataArray(v)
+                 variables[k] = v
+         out.append(variables)
+-    return out
++    return out.copy()
+ 
+ 
+ def _get_priority_vars_and_indexes(

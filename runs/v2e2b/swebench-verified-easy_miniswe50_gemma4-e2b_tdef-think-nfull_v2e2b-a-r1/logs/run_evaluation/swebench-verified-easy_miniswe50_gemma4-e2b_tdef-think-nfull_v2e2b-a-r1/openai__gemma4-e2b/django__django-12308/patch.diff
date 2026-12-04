@@ -1,0 +1,17 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..a150381863 100755
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -378,6 +378,12 @@ def help_text_for_field(name, model):
+ 
+ 
+ def display_for_field(value, field, empty_value_display):
++    if isinstance(field, models.JSONField) and field.readonly: 
++        return field.prepare_value(value) 
++
++    if isinstance(field, models.JSONField) and field.readonly: 
++        return field.prepare_value(value) 
++
+     from django.contrib.admin.templatetags.admin_list import _boolean_icon
+ 
+     if getattr(field, 'flatchoices', None):

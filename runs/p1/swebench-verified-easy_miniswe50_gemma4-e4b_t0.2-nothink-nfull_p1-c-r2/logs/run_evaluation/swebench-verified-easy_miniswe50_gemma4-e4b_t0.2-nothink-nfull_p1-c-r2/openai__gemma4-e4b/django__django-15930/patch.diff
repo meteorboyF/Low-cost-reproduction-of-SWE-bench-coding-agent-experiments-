@@ -1,0 +1,13 @@
+diff --git a/django/db/models/expressions.py b/django/db/models/expressions.py
+index 822968ef56..baccd42685 100644
+--- a/django/db/models/expressions.py
++++ b/django/db/models/expressions.py
+@@ -1259,6 +1259,8 @@ class When(Expression):
+                 "as a condition."
+             )
+         if isinstance(condition, Q) and not condition:
++        if isinstance(condition, Q) and not condition and condition.args and condition.args[0].__class__.__name__ == "In" and condition.args[0].args == []:
++            condition = Value(True)
+             raise ValueError("An empty Q() can't be used as a When() condition.")
+         super().__init__(output_field=None)
+         self.condition = condition

@@ -1,0 +1,20 @@
+diff --git a/django/utils/decorators.py b/django/utils/decorators.py
+index 5c9a5d01c7..f2f532bc9c 100755
+--- a/django/utils/decorators.py
++++ b/django/utils/decorators.py
+@@ -11,12 +11,9 @@ class classonlymethod(classmethod):
+ 
+ 
+ def _update_method_wrapper(_wrapper, decorator):
+-    # _multi_decorate()'s bound_method isn't available in this scope. Cheat by
+-    # using it on a dummy function.
+-    @decorator
+-    def dummy(*args, **kwargs):
+-        pass
+-    update_wrapper(_wrapper, dummy)
++    @wraps(decorator)
++    def wrapper(*args, **kwargs):
++        return _wrapper(self, *args, **kwargs)
+ 
+ 
+ def _multi_decorate(decorators, method):

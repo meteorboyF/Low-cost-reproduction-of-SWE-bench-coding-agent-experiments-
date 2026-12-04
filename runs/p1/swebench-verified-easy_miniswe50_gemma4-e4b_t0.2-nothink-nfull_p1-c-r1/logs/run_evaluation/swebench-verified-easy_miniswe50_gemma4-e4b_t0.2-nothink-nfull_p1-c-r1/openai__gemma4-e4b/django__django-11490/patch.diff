@@ -1,0 +1,53 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index a44adfc760..561768d941 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -423,9 +423,47 @@ class SQLCompiler:
+         for compiler in compilers:
+             try:
+                 # If the columns list is limited, then all combined queries
++
++                # must have the same columns list.
++                if self.query.values_select:
++                    if compiler.query.values_select and compiler.query.values_select != self.query.values_select:
++                        raise DatabaseError(
++                            "Composed queries cannot change the list of columns when values()/values_list() is evaluated multiple times."
++                        )
++                    if not compiler.query.values_select:
++                        compiler.query.set_values((
++                            *self.query.extra_select,
++                            *self.query.values_select,
++                            *self.query.annotation_select,
++                        ))
+                 # must have the same columns list. Set the selects defined on
+                 # the query on all combined queries, if not already set.
+-                if not compiler.query.values_select and self.query.values_select:
++                # If the columns list is limited, then all combined queries
++
++                # must have the same columns list.
++                if self.query.values_select:
++                    if compiler.query.values_select and compiler.query.values_select != self.query.values_select:
++                        raise DatabaseError(
++                            "Composed queries cannot change the list of columns when values()/values_list() is evaluated multiple times."
++                        )
++                    if not compiler.query.values_select:
++                        compiler.query.set_values((
++                            *self.query.extra_select,
++                            *self.query.values_select,
++                            *self.query.annotation_select,
++                        ))
++                if self.query.values_select:
++                    if compiler.query.values_select and compiler.query.values_select != self.query.values_select:
++                        raise DatabaseError(
++                            "Composed queries cannot change the list of columns when values()/values_list() is evaluated multiple times."
++                        )
++                    if not compiler.query.values_select:
++                        compiler.query.set_values((
++                            *self.query.extra_select,
++                            *self.query.values_select,
++                            *self.query.annotation_select,
++                        ))
++
+                     compiler.query.set_values((
+                         *self.query.extra_select,
+                         *self.query.values_select,

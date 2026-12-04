@@ -1,0 +1,30 @@
+diff --git a/sympy/functions/elementary/miscellaneous.py b/sympy/functions/elementary/miscellaneous.py
+index 5f9fe73c5..e85a7f38c 100644
+--- a/sympy/functions/elementary/miscellaneous.py
++++ b/sympy/functions/elementary/miscellaneous.py
+@@ -643,6 +643,10 @@ def evalf(self, prec=None, **options):
+     _eval_is_zero = lambda s: _torf(i.is_zero for i in s.args)
+ 
+ class Max(MinMaxBase, Application):
++    def __call__(self, *args):
++        if not args:
++            return self.identity
++        return super(Max, self)(*args)
+     """
+     Return, if possible, the maximum value of the list.
+ 
+@@ -763,6 +767,14 @@ def _eval_is_negative(self):
+ 
+ 
+ class Min(MinMaxBase, Application):
++    def __call__(self, *args):
++        if not args:
++            return self.identity
++        return super(Min, self)(*args)
++    def __call__(self, *args):
++        if not args:
++            return self.identity
++        return super(Min, self)(*args)
+     """
+     Return, if possible, the minimum value of the list.
+     It is named ``Min`` and not ``min`` to avoid conflicts

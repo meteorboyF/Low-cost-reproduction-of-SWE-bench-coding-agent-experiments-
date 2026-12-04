@@ -1,0 +1,13 @@
+diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py
+index f541ec0a9..bccb9ee94 100644
+--- a/sphinx/pycode/ast.py
++++ b/sphinx/pycode/ast.py
+@@ -237,3 +237,8 @@ class _UnparseVisitor(ast.NodeVisitor):
+ 
+     def generic_visit(self, node):
+         raise NotImplementedError('Unable to parse %s object' % type(node).__name__)
++    def visit_Tuple(self, node: ast.Tuple) -> str:
++        if len(node.elts) == 1:
++            return "(" + self.visit(node.elts[0]) + ",)"
++        else:
++            return "(" + ", ".join(self.visit(e) for e in node.elts) + ")"

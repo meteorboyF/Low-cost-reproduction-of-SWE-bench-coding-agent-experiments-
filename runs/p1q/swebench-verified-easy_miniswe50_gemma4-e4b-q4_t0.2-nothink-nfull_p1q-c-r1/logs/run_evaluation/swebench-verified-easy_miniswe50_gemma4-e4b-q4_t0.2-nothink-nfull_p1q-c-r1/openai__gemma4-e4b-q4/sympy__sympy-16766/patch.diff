@@ -1,0 +1,24 @@
+diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py
+index a3f031073..07c7b8e65 100644
+--- a/sympy/printing/pycode.py
++++ b/sympy/printing/pycode.py
+@@ -354,6 +354,9 @@ def _print_sign(self, e):
+             f=self._module_format('math.copysign'), e=self._print(e.args[0]))
+ 
+     def _print_Not(self, expr):
++    def _print_Indexed(self, expr):
++        base, *index = expr.args
++        return "{}[{}]".format(str(base), ", ".join([self._print(ind) for ind in index]))
+         PREC = precedence(expr)
+         return self._operators['not'] + self.parenthesize(expr.args[0], PREC)
+ 
+@@ -563,6 +566,9 @@ def _print_Or(self, expr):
+         return '{0}.reduce(({1}))'.format(self._module_format('numpy.logical_or'), ','.join(self._print(i) for i in expr.args))
+ 
+     def _print_Not(self, expr):
++    def _print_Indexed(self, expr):
++        base, *index = expr.args
++        return "{}[{}]".format(str(base), ", ".join([self._print(ind) for ind in index]))
+         "Logical Not printer"
+         # We have to override LambdaPrinter because it uses Python 'not' keyword.
+         # If LambdaPrinter didn't define it, we would still have to define our

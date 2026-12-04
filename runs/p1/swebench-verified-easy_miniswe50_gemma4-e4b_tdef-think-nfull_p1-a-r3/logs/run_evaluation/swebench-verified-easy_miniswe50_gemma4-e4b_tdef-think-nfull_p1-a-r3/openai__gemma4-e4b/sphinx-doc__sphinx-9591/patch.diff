@@ -1,0 +1,14 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index cf4318cda..680735786 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -137,7 +137,8 @@ def restify(cls: Optional[Type]) -> str:
+             else:
+                 return _restify_py36(cls)
+     except (AttributeError, TypeError):
+-        return repr(cls)
++        return f":class:`{getattr(cls, "__name__", repr(cls)}`"g
++        return ":class:`" + getattr(cls, "__name__", repr(cls)) + "`"
+ 
+ 
+ def _restify_py37(cls: Optional[Type]) -> str:

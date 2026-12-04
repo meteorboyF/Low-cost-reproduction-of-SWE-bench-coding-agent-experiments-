@@ -1,0 +1,20 @@
+diff --git a/django/db/migrations/optimizer.py b/django/db/migrations/optimizer.py
+index 7e5dea2377..bb223cb198 100755
+--- a/django/db/migrations/optimizer.py
++++ b/django/db/migrations/optimizer.py
+@@ -1,4 +1,6 @@
+ class MigrationOptimizer:
++import AlterField
++from django.db.migrations.operations import AlterField
+     """
+     Power the optimization process, where you provide a list of Operations
+     and you are returned a list of equal or shorter length - operations
+@@ -41,6 +43,8 @@ class MigrationOptimizer:
+         """Inner optimization loop."""
+         new_operations = []
+         for i, operation in enumerate(operations):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation):
++            return [operation]
+             right = True  # Should we reduce on the right or on the left.
+             # Compare it to each operation after it
+             for j, other in enumerate(operations[i + 1 :]):

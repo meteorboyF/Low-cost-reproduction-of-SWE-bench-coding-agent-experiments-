@@ -1,0 +1,18 @@
+diff --git a/django/contrib/postgres/fields/array.py b/django/contrib/postgres/fields/array.py
+index c8e8e132e0..99a44ac443 100755
+--- a/django/contrib/postgres/fields/array.py
++++ b/django/contrib/postgres/fields/array.py
+@@ -134,6 +134,13 @@ class ArrayField(CheckFieldDefaultMixin, Field):
+     def deconstruct(self):
+         name, path, args, kwargs = super().deconstruct()
+         if path == "django.contrib.postgres.fields.array.ArrayField":
++            if "default" in kwargs and callable(kwargs["default"]):
++                # Fix for nested class methods in default values, ensuring full path qualification for migrations
++                try:
++                    kwargs["default"] = kwargs["default"].__qualname__
++                except AttributeError:
++                    pass
++
+             path = "django.contrib.postgres.fields.ArrayField"
+         kwargs.update(
+             {

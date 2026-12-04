@@ -1,0 +1,19 @@
+diff --git a/django/template/backends/django.py b/django/template/backends/django.py
+index 218e5e0bc1..723c532968 100644
+--- a/django/template/backends/django.py
++++ b/django/template/backends/django.py
+@@ -10,7 +10,13 @@ from django.template.library import InvalidTemplateLibrary
+ 
+ from .base import BaseEngine
+ 
+-
++        params = params.copy()
++        if "TEMPLATES_DIRS" in params and params["TEMPLATES_DIRS"] is not None:
++            dirs = params["TEMPLATES_DIRS"]
++            if isinstance(dirs, str):
++                params["TEMPLATES_DIRS"] = list(filter(None, [d.strip() for d in dirs.split(,)]))
++            elif isinstance(dirs, list):
++                params["TEMPLATES_DIRS"] = list(filter(None, dirs))
+ class DjangoTemplates(BaseEngine):
+ 
+     app_dirname = "templates"

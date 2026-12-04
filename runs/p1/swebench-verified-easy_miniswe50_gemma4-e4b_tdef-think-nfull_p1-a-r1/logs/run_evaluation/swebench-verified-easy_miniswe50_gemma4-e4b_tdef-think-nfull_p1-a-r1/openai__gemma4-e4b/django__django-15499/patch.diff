@@ -1,0 +1,16 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..30deb9ff05 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -45,9 +45,9 @@ class CreateModel(ModelOperation):
+ 
+     def __init__(self, name, fields, options=None, bases=None, managers=None):
+         self.fields = fields
+-        self.options = options or {}
++        self.options = options if options is not None else {}
+         self.bases = bases or (models.Model,)
+-        self.managers = managers or []
++        self.managers = managers if managers is not None else []
+         super().__init__(name)
+         # Sanity-check that there are no duplicated field names, bases, or
+         # manager names

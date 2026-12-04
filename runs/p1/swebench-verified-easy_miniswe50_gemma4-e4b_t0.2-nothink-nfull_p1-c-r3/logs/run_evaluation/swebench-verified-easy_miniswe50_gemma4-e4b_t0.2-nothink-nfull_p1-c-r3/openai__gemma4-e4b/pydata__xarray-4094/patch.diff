@@ -1,0 +1,13 @@
+diff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py
+index b0df8749..eaaa2100 100755
+--- a/xarray/core/dataarray.py
++++ b/xarray/core/dataarray.py
+@@ -1964,7 +1964,7 @@ class DataArray(AbstractArray, DataWithCoords):
+             data_dict[k] = self.sel({variable_dim: k}).squeeze(drop=True)
+ 
+         # unstacked dataset
+-        return Dataset(data_dict)
++        return Dataset.from_dict(data_dict, compat="override")
+ 
+     def transpose(self, *dims: Hashable, transpose_coords: bool = True) -> "DataArray":
+         """Return a new DataArray object with transposed dimensions.

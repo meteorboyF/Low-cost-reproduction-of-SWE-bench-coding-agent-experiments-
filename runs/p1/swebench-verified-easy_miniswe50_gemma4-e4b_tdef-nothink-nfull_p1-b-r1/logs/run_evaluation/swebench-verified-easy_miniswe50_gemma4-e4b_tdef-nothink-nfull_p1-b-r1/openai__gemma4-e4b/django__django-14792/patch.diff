@@ -1,0 +1,25 @@
+diff --git a/django/utils/timezone.py b/django/utils/timezone.py
+index bb2b6b9594..a0d51e7dd9 100644
+--- a/django/utils/timezone.py
++++ b/django/utils/timezone.py
+@@ -71,10 +71,19 @@ def get_current_timezone_name():
+     return _get_timezone_name(get_current_timezone())
+ 
+ 
++
+ def _get_timezone_name(timezone):
+-    """Return the name of ``timezone``."""
++    """Return the name of timezone."""
++    if hasattr(timezone, "utcoffset") and timezone.utcoffset():
++        offset = timezone.utcoffset()
++        total_seconds = offset.total_seconds()
++        sign = '-' if total_seconds < 0 else '+'
++        hours, remainder = divmod(abs(total_seconds), 3600)
++        minutes = remainder // 60
++        return f"{sign}{int(hours):02d}{int(minutes):02d}"
+     return str(timezone)
+ 
++
+ # Timezone selection functions.
+ 
+ # These functions don't change os.environ['TZ'] and call time.tzset()

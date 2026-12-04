@@ -1,0 +1,30 @@
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index 44ab024698..45ec293c35 100644
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -29,6 +29,8 @@ import numpy as np
+ 
+ import matplotlib as mpl
+ from matplotlib import _api, docstring, colors, offsetbox
++from matplotlib.figure import Figure, FigureBase
++
+ from matplotlib.artist import Artist, allow_rasterization
+ from matplotlib.cbook import silent_list
+ from matplotlib.font_manager import FontProperties
+@@ -279,6 +281,16 @@ handler_map : dict or None
+ 
+ 
+ class Legend(Artist):
++    def __init__(self, parent, handles, labels, loc=None, numpoints=None, markerscale=None, markerfirst=True, scatterpoints=None, scatteryoffsets=None):
++        if not isinstance(parent, (Figure, FigureBase)): 
++            raise TypeError("Legend needs either Axes or Figure as parent")
++        self.legend = legend
++
++    def __init__(self, parent, handles, labels, loc=None, numpoints=None, markerscale=None, markerfirst=True, scatterpoints=None, scatteryoffsets=None):
++        if not isinstance(parent, (Figure, FigureBase)): 
++            raise TypeError("Legend needs either Axes or Figure as parent")
++        self.legend = legend
++
+     """
+     Place a legend on the axes at location loc.
+     """

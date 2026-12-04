@@ -1,0 +1,17 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 37f6a3dd58..a1ebd1ae13 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -566,7 +566,11 @@ class Model(metaclass=ModelBase):
+             return self is other
+         return my_pk == other.pk
+ 
+-    def __hash__(self):
++    def __hash__(self): 
++        _hash = None
++        if _hash is None:
++            _hash = hash(self.pk)
++        return _hash
+         if self.pk is None:
+             raise TypeError("Model instances without primary key value are unhashable")
+         return hash(self.pk)

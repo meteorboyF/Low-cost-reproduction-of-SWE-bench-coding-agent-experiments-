@@ -1,0 +1,47 @@
+diff --git a/sympy/combinatorics/perm_groups.py b/sympy/combinatorics/perm_groups.py
+index de94ddabb4..8f5e3b0c98 100644
+--- a/sympy/combinatorics/perm_groups.py
++++ b/sympy/combinatorics/perm_groups.py
+@@ -2178,34 +2178,20 @@ def _number_blocks(blocks):
+         if randomized:
+             random_stab_gens = []
+             v = self.schreier_vector(0)
+-            for i in range(len(self)):
+-                random_stab_gens.append(self.random_stab(0, v))
+-            stab = PermutationGroup(random_stab_gens)
+-        else:
+-            stab = self.stabilizer(0)
+-        orbits = stab.orbits()
+-        for orb in orbits:
+-            x = orb.pop()
+-            if x != 0:
+-                block = self.minimal_block([0, x])
+-                num_block, m = _number_blocks(block)
+-                # a representative block (containing 0)
+-                rep = {j for j in range(self.degree) if num_block[j] == 0}
+-                # check if the system is minimal with
+-                # respect to the already discovere ones
+-                minimal = True
+-                to_remove = []
+-                for i, r in enumerate(rep_blocks):
++                to_remove_indices = []                minimal = True                for i, r in enumerate(rep_blocks):
+                     if len(r) > len(rep) and rep.issubset(r):
+                         # i-th block system is not minimal
+-                        del num_blocks[i], blocks[i]
+-                        to_remove.append(rep_blocks[i])
++                        to_remove_indices.append(i)
+                     elif len(r) < len(rep) and r.issubset(rep):
+                         # the system being checked is not minimal
+                         minimal = False
+                         break
+-                # remove non-minimal representative blocks
+-                rep_blocks = [r for r in rep_blocks if r not in to_remove]
++                
++                # Remove non-minimal representative blocks in reverse order
++                for i in sorted(to_remove_indices, reverse=True):
++                    del num_blocks[i]
++                    del blocks[i]
++                    rep_blocks.pop(i)
+ 
+                 if minimal and num_block not in num_blocks:
+                     blocks.append(block)

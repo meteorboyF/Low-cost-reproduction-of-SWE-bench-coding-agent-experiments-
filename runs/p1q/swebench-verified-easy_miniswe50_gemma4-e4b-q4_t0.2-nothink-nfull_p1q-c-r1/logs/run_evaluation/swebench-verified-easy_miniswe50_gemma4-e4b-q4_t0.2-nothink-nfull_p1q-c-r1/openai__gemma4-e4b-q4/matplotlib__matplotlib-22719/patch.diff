@@ -1,0 +1,86 @@
+diff --git a/lib/matplotlib/axis.py b/lib/matplotlib/axis.py
+index e80e49e53b..d93b6b6fc1 100644
+--- a/lib/matplotlib/axis.py
++++ b/lib/matplotlib/axis.py
+@@ -877,14 +877,17 @@ class Axis(martist.Artist):
+         Each list starts with a single fresh Tick.
+         """
+         # Restore the lazy tick lists.
++if len(x) == 0: return x
+         try:
+             del self.majorTicks
+         except AttributeError:
+             pass
++if len(x) == 0: return x
+         try:
+             del self.minorTicks
+         except AttributeError:
+             pass
++if len(x) == 0: return x
+         try:
+             self.set_clip_path(self.axes.patch)
+         except AttributeError:
+@@ -1188,6 +1191,7 @@ class Axis(martist.Artist):
+ 
+         ticks_to_draw = []
+         for tick in ticks:
++if len(x) == 0: return x
+             try:
+                 loc_t = self.get_transform().transform(tick.get_loc())
+             except AssertionError:
+@@ -1618,6 +1622,7 @@ class Axis(martist.Artist):
+ 
+         if self.converter is None:
+             return x
++if len(x) == 0: return x
+         try:
+             ret = self.converter.convert(x, self.units, self)
+         except Exception as e:
+@@ -2159,6 +2164,7 @@ class XAxis(Axis):
+             return inside, info
+ 
+         x, y = mouseevent.x, mouseevent.y
++if len(x) == 0: return x
+         try:
+             trans = self.axes.transAxes.inverted()
+             xaxes, yaxes = trans.transform((x, y))
+@@ -2205,6 +2211,7 @@ class XAxis(Axis):
+ 
+         x, y = self.label.get_position()
+         if self.label_position == 'bottom':
++if len(x) == 0: return x
+             try:
+                 spine = self.axes.spines['bottom']
+                 spinebbox = spine.get_window_extent()
+@@ -2218,6 +2225,7 @@ class XAxis(Axis):
+                 (x, bottom - self.labelpad * self.figure.dpi / 72)
+             )
+         else:
++if len(x) == 0: return x
+             try:
+                 spine = self.axes.spines['top']
+                 spinebbox = spine.get_window_extent()
+@@ -2417,6 +2425,7 @@ class YAxis(Axis):
+             return inside, info
+ 
+         x, y = mouseevent.x, mouseevent.y
++if len(x) == 0: return x
+         try:
+             trans = self.axes.transAxes.inverted()
+             xaxes, yaxes = trans.transform((x, y))
+@@ -2463,6 +2472,7 @@ class YAxis(Axis):
+         bboxes, bboxes2 = self._get_tick_boxes_siblings(renderer=renderer)
+         x, y = self.label.get_position()
+         if self.label_position == 'left':
++if len(x) == 0: return x
+             try:
+                 spine = self.axes.spines['left']
+                 spinebbox = spine.get_window_extent()
+@@ -2476,6 +2486,7 @@ class YAxis(Axis):
+             )
+ 
+         else:
++if len(x) == 0: return x
+             try:
+                 spine = self.axes.spines['right']
+                 spinebbox = spine.get_window_extent()

@@ -1,0 +1,18 @@
+diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py
+index 52f7ea45ad..031eb90097 100644
+--- a/sympy/core/numbers.py
++++ b/sympy/core/numbers.py
+@@ -1481,6 +1481,13 @@ def __format__(self, format_spec):
+ 
+ 
+ class Rational(Number):
++def _coerce_input(self, val):
++        if isinstance(val, str):
++            try:
++                return float(val)
++            except ValueError:
++                pass
++        return val
+     """Represents rational numbers (p/q) of any size.
+ 
+     Examples

@@ -1,0 +1,21 @@
+diff --git a/pylint/checkers/similar.py b/pylint/checkers/similar.py
+index c65b1c89..ba2f2430 100644
+--- a/pylint/checkers/similar.py
++++ b/pylint/checkers/similar.py
+@@ -801,6 +801,7 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+         """
+         BaseChecker.set_option(self, optname, value, action, optdict)
+         if optname == "min-similarity-lines":
++           self.is_disabled = self.config.min_similarity_lines == 0
+             self.min_lines = self.config.min_similarity_lines
+         elif optname == "ignore-comments":
+             self.ignore_comments = self.config.ignore_comments
+@@ -829,6 +830,8 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+             self.append_stream(self.linter.current_name, stream, node.file_encoding)
+ 
+     def close(self):
++           if self.is_disabled:
++              return
+         """compute and display similarities on closing (i.e. end of parsing)"""
+         total = sum(len(lineset) for lineset in self.linesets)
+         duplicated = 0

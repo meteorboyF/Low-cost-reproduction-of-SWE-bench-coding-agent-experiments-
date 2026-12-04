@@ -1,0 +1,22 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index e194db5bc..50abd82d4 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -177,7 +177,7 @@ class PEP(ReferenceRole):
+         entries = [('single', _('Python Enhancement Proposals; PEP %s') % self.target,
+                     target_id, '', None)]
+ 
+-        index = addnodes.index(entries=entries)
++        index = addnodes.index(entries=[str(e).replace("(", "").replace(")", "") for e in entries])
+         target = nodes.target('', '', ids=[target_id])
+         self.inliner.document.note_explicit_target(target)
+ 
+@@ -211,7 +211,7 @@ class RFC(ReferenceRole):
+         target_id = 'index-%s' % self.env.new_serialno('index')
+         entries = [('single', 'RFC; RFC %s' % self.target, target_id, '', None)]
+ 
+-        index = addnodes.index(entries=entries)
++        index = addnodes.index(entries=[str(e).replace("(", "").replace(")", "") for e in entries])
+         target = nodes.target('', '', ids=[target_id])
+         self.inliner.document.note_explicit_target(target)
+ 

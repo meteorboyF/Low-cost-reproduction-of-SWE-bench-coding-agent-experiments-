@@ -1,0 +1,13 @@
+diff --git a/django/db/migrations/optimizer.py b/django/db/migrations/optimizer.py
+index 7e5dea2377..6756a7a055 100755
+--- a/django/db/migrations/optimizer.py
++++ b/django/db/migrations/optimizer.py
+@@ -41,6 +41,8 @@ class MigrationOptimizer:
+         """Inner optimization loop."""
+         new_operations = []
+         for i, operation in enumerate(operations):
++    if isinstance(operation, AlterField) and self.is_same_field_operation(operation): 
++        return [operation]
+             right = True  # Should we reduce on the right or on the left.
+             # Compare it to each operation after it
+             for j, other in enumerate(operations[i + 1 :]):

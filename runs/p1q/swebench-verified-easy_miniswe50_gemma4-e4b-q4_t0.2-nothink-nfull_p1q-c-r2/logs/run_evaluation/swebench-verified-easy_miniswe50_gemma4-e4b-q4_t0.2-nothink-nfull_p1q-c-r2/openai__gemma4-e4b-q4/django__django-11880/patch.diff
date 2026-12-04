@@ -1,0 +1,43 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index 03cd8af8d7..8db787bea7 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -197,6 +197,8 @@ class Field:
+ 
+     def __deepcopy__(self, memo):
+         result = copy.copy(self)
++        if hasattr(self, "error_messages"): 
++            result.error_messages = copy.deepcopy(self.error_messages, memo)
+         memo[id(self)] = result
+         result.widget = copy.deepcopy(self.widget, memo)
+         result.validators = self.validators[:]
+@@ -765,8 +767,12 @@ class ChoiceField(Field):
+         self.choices = choices
+ 
+     def __deepcopy__(self, memo):
+-        result = super().__deepcopy__(memo)
+-        result._choices = copy.deepcopy(self._choices, memo)
++        result = copy.copy(self)
++        if hasattr(self, "error_messages"): 
++            result.error_messages = copy.deepcopy(self.error_messages, memo)
++        memo[id(self)] = result
++        result.widget = copy.deepcopy(self.widget, memo)
++        result.validators = self.validators[:]
+         return result
+ 
+     def _get_choices(self):
+@@ -983,8 +989,12 @@ class MultiValueField(Field):
+         self.fields = fields
+ 
+     def __deepcopy__(self, memo):
+-        result = super().__deepcopy__(memo)
+-        result.fields = tuple(x.__deepcopy__(memo) for x in self.fields)
++        result = copy.copy(self)
++        if hasattr(self, "error_messages"): 
++            result.error_messages = copy.deepcopy(self.error_messages, memo)
++        memo[id(self)] = result
++        result.widget = copy.deepcopy(self.widget, memo)
++        result.validators = self.validators[:]
+         return result
+ 
+     def validate(self, value):

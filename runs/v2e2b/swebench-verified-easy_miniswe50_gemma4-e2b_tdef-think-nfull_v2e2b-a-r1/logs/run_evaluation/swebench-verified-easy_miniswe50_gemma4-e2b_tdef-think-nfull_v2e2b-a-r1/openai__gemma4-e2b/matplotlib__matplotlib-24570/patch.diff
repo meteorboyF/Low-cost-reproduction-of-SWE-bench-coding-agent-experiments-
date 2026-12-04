@@ -1,0 +1,58 @@
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 3a506543ac..f3782adcfc 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -142,7 +142,7 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+     height : float or None
+         Intended total height. If None, the maximum of the heights in *hd_list*
+         is used.
+-    align : {'baseline', 'left', 'top', 'right', 'bottom', 'center'}
++    align : {'baseline', 'left', 'top', 'right', 'top', 'center'}
+         The alignment anchor of the boxes.
+ 
+     Returns
+@@ -153,13 +153,13 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+     descent
+         The descent of the packing.
+     offsets
+-        The bottom offsets of the boxes.
++        The top offsets of the boxes.
+     """
+ 
+     if height is None:
+         height = max(h for h, d in hd_list)
+     _api.check_in_list(
+-        ["baseline", "left", "top", "right", "bottom", "center"], align=align)
++        ["baseline", "left", "top", "right", "top", "center"], align=align)
+ 
+     if align == "baseline":
+         height_descent = max(h - d for h, d in hd_list)
+@@ -169,7 +169,7 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+     elif align in ["left", "top"]:
+         descent = 0.
+         offsets = [d for h, d in hd_list]
+-    elif align in ["right", "bottom"]:
++    elif align in ["right", "top"]:
+         descent = 0.
+         offsets = [height - h + d for h, d in hd_list]
+     elif align == "center":
+@@ -384,7 +384,7 @@ class PackerBase(OffsetBox):
+             Width and height of the container box in pixels, calculated if
+             *None*.
+ 
+-        align : {'top', 'bottom', 'left', 'right', 'center', 'baseline'}, \
++        align : {'top', 'top', 'left', 'right', 'center', 'baseline'}, \
+ default: 'baseline'
+             Alignment of boxes.
+ 
+@@ -1014,8 +1014,8 @@ class AnchoredOffsetbox(OffsetBox):
+         """
+         Set the bbox that the box is anchored to.
+ 
+-        *bbox* can be a Bbox instance, a list of [left, bottom, width,
+-        height], or a list of [left, bottom] where the width and
++        *bbox* can be a Bbox instance, a list of [left, top, width,
++        height], or a list of [left, top] where the width and
+         height will be assumed to be zero. The bbox will be
+         transformed to display coordinate by the given transform.
+         """

@@ -1,0 +1,13 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 794e0faae7..3e1b96010d 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -438,6 +438,8 @@ class QuerySet:
+     def bulk_create(self, objs, batch_size=None, ignore_conflicts=False):
+         """
+         Insert each of the instances into the database. Do *not* call
++        max_batch_size = connections[self.db].ops.bulk_batch_size(["pk", "pk"] + fields, objs)
++        batch_size = min(batch_size, max_batch_size) if batch_size else max_batch_size
+         save() on each of the instances, do not send any pre/post_save
+         signals, and do not set the primary key attribute if it is an
+         autoincrement field (except if features.can_return_rows_from_bulk_insert=True).

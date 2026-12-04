@@ -1,0 +1,13 @@
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index 7a667814f4..c3728af67c 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -166,7 +166,7 @@ class RegisterLookupMixin:
+     def get_lookup(self, lookup_name):
+         from django.db.models.lookups import Lookup
+         found = self._get_lookup(lookup_name)
+-        if found is None and hasattr(self, 'output_field'):
++        if found is None and (hasattr(self, 'output_field' ) or "__pk" in lookup_name):
+             return self.output_field.get_lookup(lookup_name)
+         if found is not None and not issubclass(found, Lookup):
+             return None

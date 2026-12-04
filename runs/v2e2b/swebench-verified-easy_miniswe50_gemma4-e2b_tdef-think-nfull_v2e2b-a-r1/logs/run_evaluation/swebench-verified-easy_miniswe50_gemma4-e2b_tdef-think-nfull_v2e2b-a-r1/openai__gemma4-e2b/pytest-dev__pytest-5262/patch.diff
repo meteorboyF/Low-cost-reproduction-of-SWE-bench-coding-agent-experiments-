@@ -1,0 +1,17 @@
+--- a/src/_pytest/capture.py
++++ b/src/_pytest/capture.py
+@@ -13,10 +13,11 @@
+     def write(self, obj):
+         if isinstance(obj, six.text_type):
+             obj = obj.encode(self.encoding, "replace")
+-        elif _PY3:
+-            raise TypeError(
+-                "write() argument must be str, not {}".format(type(obj).__name__)
+-            )
++        elif _PY3 and isinstance(obj, bytes):
++            pass
++        elif _PY3:
++            raise TypeError(
++                "write() argument must be str, not {}".format(type(obj).__name__)
++            )
+ EOF

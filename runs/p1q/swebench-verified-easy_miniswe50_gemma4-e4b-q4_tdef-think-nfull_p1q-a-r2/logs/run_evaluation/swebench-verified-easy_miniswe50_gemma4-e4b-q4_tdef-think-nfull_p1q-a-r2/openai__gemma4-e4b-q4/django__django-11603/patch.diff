@@ -1,0 +1,37 @@
+diff --git a/django/db/models/aggregates.py b/django/db/models/aggregates.py
+index da4ff928aa..1702f3405f 100644
+--- a/django/db/models/aggregates.py
++++ b/django/db/models/aggregates.py
+@@ -96,7 +96,7 @@ class Aggregate(Func):
+         return options
+ 
+ 
+-class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate):
++class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate): allow_distinct = True
+     function = 'AVG'
+     name = 'Avg'
+ 
+@@ -118,12 +118,12 @@ class Count(Aggregate):
+         return 0 if value is None else value
+ 
+ 
+-class Max(Aggregate):
++class Max(Aggregate): allow_distinct = True
+     function = 'MAX'
+     name = 'Max'
+ 
+ 
+-class Min(Aggregate):
++class Min(Aggregate): allow_distinct = True
+     function = 'MIN'
+     name = 'Min'
+ 
+@@ -139,7 +139,7 @@ class StdDev(NumericOutputFieldMixin, Aggregate):
+         return {**super()._get_repr_options(), 'sample': self.function == 'STDDEV_SAMP'}
+ 
+ 
+-class Sum(FixDurationInputMixin, Aggregate):
++class Sum(FixDurationInputMixin, Aggregate): allow_distinct = True
+     function = 'SUM'
+     name = 'Sum'
+ 

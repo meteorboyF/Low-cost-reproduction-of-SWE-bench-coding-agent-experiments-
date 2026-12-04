@@ -1,0 +1,139 @@
+diff --git a/src/flask/blueprints.py b/src/flask/blueprints.py
+index eb50585d..20fc4fce 100644
+--- a/src/flask/blueprints.py
++++ b/src/flask/blueprints.py
+@@ -43,6 +43,8 @@ class BlueprintSetupState:
+         options: t.Any,
+         first_registration: bool,
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         #: a reference to the current application
+         self.app = app
+ 
+@@ -89,6 +91,8 @@ class BlueprintSetupState:
+         view_func: t.Optional[t.Callable] = None,
+         **options: t.Any,
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """A helper method to register a rule (and optionally a view function)
+         to the application.  The endpoint is automatically prefixed with the
+         blueprint's name.
+@@ -206,6 +210,8 @@ class Blueprint(Scaffold):
+         self._blueprints: t.List[t.Tuple["Blueprint", dict]] = []
+ 
+     def _check_setup_finished(self, f_name: str) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         if self._got_registered_once:
+             raise AssertionError(
+                 f"The setup method '{f_name}' can no longer be called on the blueprint"
+@@ -217,6 +223,8 @@ class Blueprint(Scaffold):
+ 
+     @setupmethod
+     def record(self, func: t.Callable) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Registers a function that is called when the blueprint is
+         registered on the application.  This function is called with the
+         state as argument as returned by the :meth:`make_setup_state`
+@@ -226,6 +234,8 @@ class Blueprint(Scaffold):
+ 
+     @setupmethod
+     def record_once(self, func: t.Callable) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Works like :meth:`record` but wraps the function in another
+         function that will ensure the function is only called once.  If the
+         blueprint is registered a second time on the application, the
+@@ -233,6 +243,8 @@ class Blueprint(Scaffold):
+         """
+ 
+         def wrapper(state: BlueprintSetupState) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+             if state.first_registration:
+                 func(state)
+ 
+@@ -249,6 +261,8 @@ class Blueprint(Scaffold):
+ 
+     @setupmethod
+     def register_blueprint(self, blueprint: "Blueprint", **options: t.Any) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Register a :class:`~flask.Blueprint` on this blueprint. Keyword
+         arguments passed to this method will override the defaults set
+         on the blueprint.
+@@ -266,6 +280,8 @@ class Blueprint(Scaffold):
+         self._blueprints.append((blueprint, options))
+ 
+     def register(self, app: "Flask", options: dict) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Called by :meth:`Flask.register_blueprint` to register all
+         views and callbacks registered on the blueprint with the
+         application. Creates a :class:`.BlueprintSetupState` and calls
+@@ -410,6 +426,8 @@ class Blueprint(Scaffold):
+         provide_automatic_options: t.Optional[bool] = None,
+         **options: t.Any,
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Register a URL rule with the blueprint. See :meth:`.Flask.add_url_rule` for
+         full documentation.
+ 
+@@ -453,6 +471,8 @@ class Blueprint(Scaffold):
+     def add_app_template_filter(
+         self, f: ft.TemplateFilterCallable, name: t.Optional[str] = None
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Register a template filter, available in any template rendered by the
+         application. Works like the :meth:`app_template_filter` decorator. Equivalent to
+         :meth:`.Flask.add_template_filter`.
+@@ -462,6 +482,8 @@ class Blueprint(Scaffold):
+         """
+ 
+         def register_template(state: BlueprintSetupState) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+             state.app.jinja_env.filters[name or f.__name__] = f
+ 
+         self.record_once(register_template)
+@@ -489,6 +511,8 @@ class Blueprint(Scaffold):
+     def add_app_template_test(
+         self, f: ft.TemplateTestCallable, name: t.Optional[str] = None
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Register a template test, available in any template rendered by the
+         application. Works like the :meth:`app_template_test` decorator. Equivalent to
+         :meth:`.Flask.add_template_test`.
+@@ -500,6 +524,8 @@ class Blueprint(Scaffold):
+         """
+ 
+         def register_template(state: BlueprintSetupState) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+             state.app.jinja_env.tests[name or f.__name__] = f
+ 
+         self.record_once(register_template)
+@@ -527,6 +553,8 @@ class Blueprint(Scaffold):
+     def add_app_template_global(
+         self, f: ft.TemplateGlobalCallable, name: t.Optional[str] = None
+     ) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+         """Register a template global, available in any template rendered by the
+         application. Works like the :meth:`app_template_global` decorator. Equivalent to
+         :meth:`.Flask.add_template_global`.
+@@ -538,6 +566,8 @@ class Blueprint(Scaffold):
+         """
+ 
+         def register_template(state: BlueprintSetupState) -> None:
++        if not blueprint.name:
++            raise ValueError("Blueprint name cannot be empty.")
+             state.app.jinja_env.globals[name or f.__name__] = f
+ 
+         self.record_once(register_template)

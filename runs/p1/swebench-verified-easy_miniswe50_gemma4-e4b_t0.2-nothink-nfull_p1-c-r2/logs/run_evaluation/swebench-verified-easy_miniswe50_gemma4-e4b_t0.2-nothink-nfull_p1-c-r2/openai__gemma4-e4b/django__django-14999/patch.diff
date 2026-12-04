@@ -1,0 +1,21 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..0009fef2a9 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -21,7 +21,7 @@ def _check_for_duplicates(arg_name, objs):
+ 
+ 
+ class ModelOperation(Operation):
+-    def __init__(self, name):
++    def __init__(self, name, db_table=None):
+         self.name = name
+ 
+     @cached_property
+@@ -287,6 +287,7 @@ class DeleteModel(ModelOperation):
+ 
+ 
+ class RenameModel(ModelOperation):
++  def __init__(self, name, db_table=None):
+     """Rename a model."""
+ 
+     def __init__(self, old_name, new_name):

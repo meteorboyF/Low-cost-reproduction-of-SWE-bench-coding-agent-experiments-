@@ -1,0 +1,24 @@
+diff --git a/xarray/core/nanops.py b/xarray/core/nanops.py
+index 41c8d258..b189233c 100644
+--- a/xarray/core/nanops.py
++++ b/xarray/core/nanops.py
+@@ -22,13 +22,12 @@ def _replace_nan(a, val):
+     return where_method(val, mask, a), mask
+ 
+ 
+-def _maybe_null_out(result, axis, mask, min_count=1):
+-    """
+-    xarray version of pandas.core.nanops._maybe_null_out
+-    """
+-    if hasattr(axis, "__len__"):  # if tuple or list
+-        raise ValueError(
+-            "min_count is not available for reduction with more than one dimensions."
++    if axis is not None and getattr(result, "ndim", False):
++        if isinstance(axis, (list, tuple)):
++            total_size_along_axis = np.prod([mask.shape[i] for i in axis])
++        else:
++            total_size_along_axis = mask.shape[axis]
++        null_mask = (total_size_along_axis - mask.sum(axis) - min_count) < 0
+         )
+ 
+     if axis is not None and getattr(result, "ndim", False):

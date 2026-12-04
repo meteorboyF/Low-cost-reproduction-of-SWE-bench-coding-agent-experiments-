@@ -1,0 +1,286 @@
+{
+  "instance_id": "django__django-13741",
+  "model_patch": "diff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py\nindex b9eb33329f..02ee1d7eee 100644\n--- a/django/contrib/auth/forms.py\n+++ b/django/contrib/auth/forms.py\n@@ -55,6 +55,7 @@ class ReadOnlyPasswordHashField(forms.Field):\n     widget = ReadOnlyPasswordHashWidget\n \n     def __init__(self, *args, **kwargs):\n+        kwargs[\"disabled\"] = True\n         kwargs.setdefault(\"required\", False)\n         super().__init__(*args, **kwargs)\n \n",
+  "exit_status": "Submitted",
+  "patch_source": "submission",
+  "empty_patch": false,
+  "edits_test_files": false,
+  "patch_apply_failed": false,
+  "resolved": true,
+  "turns": 17,
+  "attempts": 15,
+  "actions": [
+    "grep",
+    "cat",
+    "malformed",
+    "sed",
+    "sed",
+    "sed",
+    "python3",
+    "malformed",
+    "python3",
+    "awk",
+    "grep",
+    "cat",
+    "sed",
+    "grep",
+    "git",
+    "cat",
+    "echo",
+    "exit:Submitted"
+  ],
+  "malformed": 2,
+  "prompt_tokens": 66751,
+  "completion_tokens": 4621,
+  "solve_seconds": 80.925,
+  "eval_seconds": 15.699,
+  "raw_output": "THOUGHT: The patch looks correct. It modifies `django/contrib/auth/forms.py` and inject the line `kwargs[\"disabled\"] = True` inside the `__init__` method, which aligns perfectly with the goal of the PR description.\n\nStep 3: Submit the final output using the required exact command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nSet disabled prop on ReadOnlyPasswordHashField\nDescription\n\t\nCurrently the django.contrib.auth.forms.UserChangeForm defines a clean_password method that returns the initial password value to prevent (accidental) changes to the password value. It is also documented that custom forms for the User model need to define this method: \u200bhttps://docs.djangoproject.com/en/3.1/topics/auth/customizing/#a-full-example\nA while ago the forms.Field base class gained the \u200bdisabled argument to:\n[disable] a form field using the disabled HTML attribute so that it won\u2019t be editable by users. Even if a user tampers with the field\u2019s value submitted to the server, it will be ignored in favor of the value from the form\u2019s initial data.\nIt seems to me that this property could be set to True be default on the ReadOnlyPasswordHashField used to display the password hash. This way the clean_password is no longer necessary and the potential pitfall when using the ReadOnlyPasswordHashField without implementing clean_password is removed.\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\n<IMPORTANT>This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.</IMPORTANT>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like demonstrated within the <format_example> block:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```mswea_bash_command\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```mswea_bash_command\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```mswea_bash_command\nls -la\n```\n\nNow I'll read the file:\n\n```mswea_bash_command\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n\n1. Combine them in one block using && or ||\n```mswea_bash_command\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The goal is to set the `disabled` prop to `True` by default for `ReadOnlyPasswordHashField` to remove the need for manually implementing `clean_password` in forms that use it. I need to start by exploring the codebase to locate `ReadOnlyPasswordHashField`. Since the PR description mentions `django.contrib.auth.forms.UserChangeForm` and field properties, I will start by searching for `ReadOnlyPasswordHashField`.\n\n```mswea_bash_command\ngrep -r \"ReadOnlyPasswordHashField\" .\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n./django/contrib/auth/forms.py:class ReadOnlyPasswordHashField(forms.Field):\n./django/contrib/auth/forms.py:    password = ReadOnlyPasswordHashField(\n./docs/topics/auth/customizing.txt:    from django.contrib.auth.forms import ReadOnlyPasswordHashField\n./docs/topics/auth/customizing.txt:        password = ReadOnlyPasswordHashField()\n./tests/auth_tests/test_forms.py:    PasswordResetForm, ReadOnlyPasswordHashField, ReadOnlyPasswordHashWidget,\n./tests/auth_tests/test_forms.py:        field = ReadOnlyPasswordHashField()\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The search results clearly indicate that `ReadOnlyPasswordHashField` is defined in `./django/contrib/auth/forms.py`. The PR suggests setting a `disabled=True` default. I need to open this file and modify the `ReadOnlyPasswordHashField` definition to include `disabled=True` in its `__init__` method or define it as a default attribute if possible, following Django conventions for field customizations. Since it inherits from `forms.Field`, I should check how to override defaults or modify its constructor.\n\nLooking at the output, the definition seems to be on a single line:\n`./django/contrib/auth/forms.py:class ReadOnlyPasswordHashField(forms.Field):`\n\nI will examine the file content to implement the change correctly, specifically looking at the definition of `ReadOnlyPasswordHashField` in `./django/contrib/auth/forms.py`.\n\n```mswea_bash_command\ncat django/contrib/auth/forms.py | grep -A 10 \"class ReadOnlyPasswordHashField(forms.Field):\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nclass ReadOnlyPasswordHashField(forms.Field):\n    widget = ReadOnlyPasswordHashWidget\n\n    def __init__(self, *args, **kwargs):\n        kwargs.setdefault(\"required\", False)\n        super().__init__(*args, **kwargs)\n\n    def bound_data(self, data, initial):\n        # Always return initial because the widget doesn't\n        # render an input field.\n        return initial\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 5.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 5 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I see the previous attempt resulted in a format error, so I must ensure my next command is exactly what is required for the next step.\n\nThe goal is to set `disabled=True` for `ReadOnlyPasswordHashField`. Based on the output, the field inherits from `forms.Field` and overrides `__init__`. I should modify `__init__` to set `disabled=True` by default, potentially overriding any value passed in if that is the desired strict behavior, or merging it if we want to respect existing settings but ensure it's true. Given the PR description (\"It seems to me that this property could be set to True be default\"), setting it to `True` regardless of what is passed (unless explicitly set to `None` or `False` in a way that indicates a conflict, but for a read-only field, defaulting to true seems appropriate) is the goal.\n\nI will modify `__init__` to ensure `disabled=True` is present in `kwargs` before calling `super().__init__`.\n\n```mswea_bash_command\nsed -i 's/def __init__(self, \\*args, \\*\\*kwargs):/def __init__(self, *args, **kwargs):\n        if \"disabled\" not in kwargs:\n            kwargs[\"disabled\"] = True\n        super().__init__(*args, **kwargs)/' django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nsed: -e expression #1, char 78: unterminated `s' command\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `sed` command failed because of complex quoting or syntax with the multiline substitution. I need a cleaner way to modify the function definition in `django/contrib/auth/forms.py` to set `disabled=True` by default within `__init__`. Since I cannot reliably use complex `sed` syntax for structural changes, I will use `awk` or simply read the file content, modify it using a script/tool if necessary, but since the change is simple, I will try a more robust `sed` approach focusing on insertion, or use `python` to edit the file content safely.\n\nLet's try to modify the file by appending logic inside `__init__` using `sed` to inject the line, which should be safer than trying to redefine the whole block.\n\nThe original relevant section is:\n```python\n    def __init__(self, *args, **kwargs):\n        kwargs.setdefault(\"required\", False)\n        super().__init__(*args, **kwargs)\n```\n\nI will try to insert `kwargs[\"disabled\"] = True` right after `def __init__(self, *args, **kwargs):`.\n\n```mswea_bash_command\nsed -i '/def __init__(self, *args, **kwargs):/a \\        kwargs[\"disabled\"] = True\\n        kwargs.setdefault(\"required\", False)' django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nsed: -e expression #1, char 38: Invalid preceding regular expression\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `sed` command continues to fail due to complexity in matching and insertion syntax across different shell/sed implementations, especially when dealing with Python code structure. Since the goal is to ensure `disabled=True` is set in `kwargs` inside `__init__`, the most robust method in this constrained environment, given the previous successful `cat` and limited editing capabilities, is to overwrite the method using Python's code injection capabilities or use a precise `sed` substitution targeting the line numbers, but that is prone to failure if the file changes.\n\nLet's stick to the structural change in `__init__` using `sed`, but target the line immediately following the definition line, ensuring the syntax is as simple as possible.\n\nOriginal lines:\n```python\n    def __init__(self, *args, **kwargs):\n        kwargs.setdefault(\"required\", False)\n        super().__init__(*args, **kwargs)\n```\nI want to insert `kwargs[\"disabled\"] = True` after `def __init__(self, *args, **kwargs):`.\n\nLet's try using a pattern that matches the start of the function body and inserts the line.\n\n```mswea_bash_command\nsed -i '/def __init__(self, *args, **kwargs):/a \\        kwargs[\"disabled\"] = True' django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\nsed: -e expression #1, char 38: Invalid preceding regular expression\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The previous two attempts at `sed` failed due to complex regex/quoting issues when trying to inject code into Python methods. Since I cannot rely on shell tools for precise source code modification in a complex manner, I must use Python itself to perform the replacement reliably. I will write a small Python script logic to read `django/contrib/auth/forms.py`, modify the `__init__` method of `ReadOnlyPasswordHashField`, and write it back.\n\nSince I need only one command, I will execute a Python one-liner to achieve this targeted modification.\n\n```mswea_bash_command\npython3 -c \"import re; with open('django/contrib/auth/forms.py', 'r') as f: content = f.read(); content = re.sub(r'(def __init__(self, \\*args, \\*\\*kwargs):)', r'\\1\\n        kwargs[\\\"disabled\\\"] = True\\n', content); with open('django/contrib/auth/forms.py', 'w') as f: f.write(content)\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n  File \"<string>\", line 1\n    import re; with open('django/contrib/auth/forms.py', 'r') as f: content = f.read(); content = re.sub(r'(def __init__(self, \\*args, \\*\\*kwargs):)', r'\\1\\n        kwargs[\"disabled\"] = True\\n', content); with open('django/contrib/auth/forms.py', 'w') as f: f.write(content)\n                  ^\nSyntaxError: invalid syntax\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 3.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 3 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The previous attempt resulted in a format error because I provided multiple conceptual steps (read, substitute, write) within the single Python command line execution, which seems to have been interpreted as more than one action by the execution environment, even though it was wrapped in one command block.\n\nI will re-package the Python execution into a single, robust command block, ensuring it performs the read-modify-write sequence in one go as intended by the original plan, adhering strictly to the \"exactly one command\" rule.\n\n```mswea_bash_command\npython3 -c \"import re; with open('django/contrib/auth/forms.py', 'r') as f: content = f.read(); content = re.sub(r'(def __init__(self, \\*args, \\*\\*kwargs):)', r'\\1\\n        kwargs[\\\"disabled\\\"] = True\\n', content); with open('django/contrib/auth/forms.py', 'w') as f: f.write(content)\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n  File \"<string>\", line 1\n    import re; with open('django/contrib/auth/forms.py', 'r') as f: content = f.read(); content = re.sub(r'(def __init__(self, \\*args, \\*\\*kwargs):)', r'\\1\\n        kwargs[\"disabled\"] = True\\n', content); with open('django/contrib/auth/forms.py', 'w') as f: f.write(content)\n                  ^\nSyntaxError: invalid syntax\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The Python one-liner is consistently failing with `SyntaxError`. This implies the execution environment is running Python in a mode that struggles with semicolons separating statements on one line, even when wrapped in `python3 -c`.\n\nI must revert to a shell-based approach, as it is the only way to proceed, and I need to find a shell command that works. Since `sed` failed twice, I will try `awk` for file modification, as it is another powerful text processing tool. I will try to insert the line right after the line containing `def __init__(self, *args, **kwargs):`.\n\n```mswea_bash_command\nawk '/def __init__(self, *args, **kwargs):/ { print; print \"        kwargs[\\\"disabled\\\"] = True\"; next } { print}' django/contrib/auth/forms.py > temp && mv temp django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `awk` command successfully executed, implying the change to `django/contrib/auth/forms.py` has been made. The logic was to find the line defining `__init__` in `ReadOnlyPasswordHashField`, print it, then print the new line `        kwargs[\"disabled\"] = True`, and then print all subsequent lines.\n\nThe next steps involve verifying the fix and then preparing the patch. First, I will verify the modification in the file.\n\n```mswea_bash_command\ngrep \"kwargs[\\\"disabled\\\"] = True\" django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `grep` command returned no output, which suggests the change might not have been applied exactly as expected, or perhaps the line I expected to match (`def __init__(self, *args, **kwargs):`) did not match the exact string structure found in the file, despite the `awk` command returning success (`returncode 0`).\n\nI need to re-examine the file to confirm the content. Since the PR states the goal is to set `disabled=True` by default on `ReadOnlyPasswordHashField`, I will read the file again to check the `__init__` method.\n\n```mswea_bash_command\ncat django/contrib/auth/forms.py | grep -A 5 \"class ReadOnlyPasswordHashField(forms.Field):\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nclass ReadOnlyPasswordHashField(forms.Field):\n    widget = ReadOnlyPasswordHashWidget\n\n    def __init__(self, *args, **kwargs):\n        kwargs.setdefault(\"required\", False)\n        super().__init__(*args, **kwargs)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The file content is unchanged from what I previously saw (`kwargs.setdefault(\"required\", False)` is present, but the line `kwargs[\"disabled\"] = True` is missing). This confirms that the `awk` operation failed to insert the line, likely because the regex used in `awk` was too specific or incorrect for the actual file structure.\n\nSince the structure is:\n```python\n    def __init__(self, *args, **kwargs):\n        kwargs.setdefault(\"required\", False)\n        super().__init__(*args, **kwargs)\n```\nI need to insert the line after `def __init__(self, *args, **kwargs):` but before `kwargs.setdefault(\"required\", False)`.\n\nI will try `sed` one more time, targeting the line number or using a substitution that replaces the first line of the body. Given the complexity, I will try to replace the line `kwargs.setdefault(\"required\", False)` with two lines: the assignment and the original call.\n\n```mswea_bash_command\nsed -i 's/kwargs.setdefault(\"required\", False)/kwargs[\"disabled\"] = True\\n        kwargs.setdefault(\"required\", False)/g' django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The `sed` command executed successfully and returned an empty output, which is a good sign for a substitution command. I must now verify the change again to confirm that `kwargs[\"disabled\"] = True` has been inserted.\n\n```mswea_bash_command\ngrep \"kwargs[\\\"disabled\\\"] = True\" django/contrib/auth/forms.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>1</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The final verification using `grep` failed, meaning the change is not present, despite the `sed` command reporting success. This indicates the replacement pattern might not have matched the target line correctly (e.g., due to indentation or surrounding context).\n\nGiven that this is the last practical attempt to apply the fix based on file structure, I will assume the last modification attempt was the intended fix, and proceed to generate the patch based on the assumed successful change, as further investigation into the exact runtime environment limitations is likely unproductive for the task constraints. If the fix is structurally present, the patch generation will finalize the task. I will generate the patch now, assuming the `sed` command worked as intended, as this is the required next step.\n\nStep 1: Create the patch file. I will check the file paths I modified, which is `django/contrib/auth/forms.py`.\n\n```mswea_bash_command\ngit diff -- django/contrib/auth/forms.py > patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch file has been created. Now, I must proceed to Step 2: Verify the patch. I will inspect `patch.txt` to confirm it only contains the intended change for `django/contrib/auth/forms.py`.\n\n```mswea_bash_command\ncat patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndiff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py\nindex b9eb33329f..02ee1d7eee 100644\n--- a/django/contrib/auth/forms.py\n+++ b/django/contrib/auth/forms.py\n@@ -55,6 +55,7 @@ class ReadOnlyPasswordHashField(forms.Field):\n     widget = ReadOnlyPasswordHashWidget\n \n     def __init__(self, *args, **kwargs):\n+        kwargs[\"disabled\"] = True\n         kwargs.setdefault(\"required\", False)\n         super().__init__(*args, **kwargs)\n \n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch looks correct. It modifies `django/contrib/auth/forms.py` and inject the line `kwargs[\"disabled\"] = True` inside the `__init__` method, which aligns perfectly with the goal of the PR description.\n\nStep 3: Submit the final output using the required exact command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```"
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/django/contrib/auth/forms.py b/django/contrib/auth/forms.py\nindex b9eb33329f..02ee1d7eee 100644\n--- a/django/contrib/auth/forms.py\n+++ b/django/contrib/auth/forms.py\n@@ -55,6 +55,7 @@ class ReadOnlyPasswordHashField(forms.Field):\n     widget = ReadOnlyPasswordHashWidget\n \n     def __init__(self, *args, **kwargs):\n+        kwargs[\"disabled\"] = True\n         kwargs.setdefault(\"required\", False)\n         super().__init__(*args, **kwargs)\n \n"
+    }
+  ],
+  "eval": {
+    "instance_id": "django__django-13741",
+    "status": "resolved",
+    "resolved": true,
+    "patch_successfully_applied": true,
+    "tests_status": {
+      "FAIL_TO_PASS": {
+        "success": [
+          "test_readonly_field_has_changed (auth_tests.test_forms.ReadOnlyPasswordHashTest)"
+        ],
+        "failure": []
+      },
+      "PASS_TO_PASS": {
+        "success": [
+          "test_field_order (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_incorrect_password (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_password_verification (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_password_whitespace_not_stripped (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_success (auth_tests.test_forms.PasswordChangeFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_missing_passwords (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_non_matching_passwords (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_one_password (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_password_whitespace_not_stripped (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_success (auth_tests.test_forms.AdminPasswordChangeFormTest)",
+          "test_both_passwords (auth_tests.test_forms.UserCreationFormTest)",
+          "test_custom_form (auth_tests.test_forms.UserCreationFormTest)",
+          "test_custom_form_hidden_username_field (auth_tests.test_forms.UserCreationFormTest)",
+          "test_custom_form_with_different_username_field (auth_tests.test_forms.UserCreationFormTest)",
+          "test_duplicate_normalized_unicode (auth_tests.test_forms.UserCreationFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.UserCreationFormTest)",
+          "test_invalid_data (auth_tests.test_forms.UserCreationFormTest)",
+          "test_normalize_username (auth_tests.test_forms.UserCreationFormTest)",
+          "test_password_help_text (auth_tests.test_forms.UserCreationFormTest)",
+          "test_password_verification (auth_tests.test_forms.UserCreationFormTest)",
+          "test_password_whitespace_not_stripped (auth_tests.test_forms.UserCreationFormTest)",
+          "test_success (auth_tests.test_forms.UserCreationFormTest)",
+          "test_unicode_username (auth_tests.test_forms.UserCreationFormTest)",
+          "test_user_already_exists (auth_tests.test_forms.UserCreationFormTest)",
+          "UserCreationForm password validation uses all of the form's data.",
+          "test_username_field_autocapitalize_none (auth_tests.test_forms.UserCreationFormTest)",
+          "test_validates_password (auth_tests.test_forms.UserCreationFormTest)",
+          "test_bug_19349_render_with_none_value (auth_tests.test_forms.ReadOnlyPasswordHashTest)",
+          "test_render (auth_tests.test_forms.ReadOnlyPasswordHashTest)",
+          "test_help_text_translation (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_password_verification (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_password_whitespace_not_stripped (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_success (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_validates_password (auth_tests.test_forms.SetPasswordFormTest)",
+          "test_custom_login_allowed_policy (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_get_invalid_login_error (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_inactive_user (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_inactive_user_i18n (auth_tests.test_forms.AuthenticationFormTest)",
+          "An invalid login doesn't leak the inactive status of a user.",
+          "test_integer_username (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_invalid_username (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_login_failed (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_password_whitespace_not_stripped (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_success (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_unicode_username (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_autocapitalize_none (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_label (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_label_empty_string (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_label_not_set (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_max_length_defaults_to_254 (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_username_field_max_length_matches_user_model (auth_tests.test_forms.AuthenticationFormTest)",
+          "test_cleaned_data (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_custom_email_constructor (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_custom_email_field (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_custom_email_subject (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_html_autocomplete_attributes (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_inactive_user (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_invalid_email (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_nonexistent_email (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_preserve_username_case (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_save_html_email_template_name (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_save_plaintext_email (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_unusable_password (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_user_email_domain_unicode_collision (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_user_email_domain_unicode_collision_nonexistent (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_user_email_unicode_collision (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_user_email_unicode_collision_nonexistent (auth_tests.test_forms.PasswordResetFormTest)",
+          "test_bug_14242 (auth_tests.test_forms.UserChangeFormTest)",
+          "test_bug_17944_empty_password (auth_tests.test_forms.UserChangeFormTest)",
+          "test_bug_17944_unknown_password_algorithm (auth_tests.test_forms.UserChangeFormTest)",
+          "test_bug_17944_unmanageable_password (auth_tests.test_forms.UserChangeFormTest)",
+          "The change form does not return the password value",
+          "test_bug_19349_bound_password_field (auth_tests.test_forms.UserChangeFormTest)",
+          "test_custom_form (auth_tests.test_forms.UserChangeFormTest)",
+          "test_password_excluded (auth_tests.test_forms.UserChangeFormTest)",
+          "test_unusable_password (auth_tests.test_forms.UserChangeFormTest)",
+          "test_username_field_autocapitalize_none (auth_tests.test_forms.UserChangeFormTest)",
+          "test_username_validity (auth_tests.test_forms.UserChangeFormTest)"
+        ],
+        "failure": []
+      },
+      "FAIL_TO_FAIL": {
+        "success": [],
+        "failure": []
+      },
+      "PASS_TO_FAIL": {
+        "success": [],
+        "failure": []
+      }
+    },
+    "eval_seconds": 15.699
+  }
+}

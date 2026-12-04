@@ -1,0 +1,31 @@
+diff --git a/django/contrib/staticfiles/storage.py b/django/contrib/staticfiles/storage.py
+index f957a667b2..b652149993 100644
+--- a/django/contrib/staticfiles/storage.py
++++ b/django/contrib/staticfiles/storage.py
+@@ -73,7 +73,7 @@ class HashedFilesMixin:
+     def __init__(self, *args, **kwargs):
+         super().__init__(*args, **kwargs)
+         self._patterns = {}
+-        self.hashed_files = {}
++        self.hashed_files = {}; substitutions = {}
+         for extension, patterns in self.patterns:
+             for pattern in patterns:
+                 if isinstance(pattern, (tuple, list)):
+@@ -240,7 +240,7 @@ class HashedFilesMixin:
+             return
+ 
+         # where to store the new paths
+-        hashed_files = {}
++        hashed_files = {}; substitutions = {}
+ 
+         # build a list of adjustable files
+         adjustable_paths = [
+@@ -427,7 +427,7 @@ class ManifestFilesMixin(HashedFilesMixin):
+                          (self.manifest_name, self.manifest_version))
+ 
+     def post_process(self, *args, **kwargs):
+-        self.hashed_files = {}
++        self.hashed_files = {}; substitutions = {}
+         yield from super().post_process(*args, **kwargs)
+         if not kwargs.get('dry_run'):
+             self.save_manifest()

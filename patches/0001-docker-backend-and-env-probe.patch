@@ -1,0 +1,472 @@
+From 9dc867be037303a28b55d982f47ab8442598b359 Mon Sep 17 00:00:00 2001
+From: meteorboyF <noreply@example.com>
+Date: Tue, 1 Dec 2026 03:28:59 +0600
+Subject: [PATCH 1/5] Replication patch: SWEPIPE_BACKEND=docker (grading + mini
+ rollouts), testbed env probe, guards for unported arms
+
+---
+ swepipe/edit_format.py |   4 +-
+ swepipe/evaluator.py   | 118 +++++++++++++++++++++++++++++++++++++++--
+ swepipe/miniswe.py     |  38 +++++++++++++
+ swepipe/oracle.py      |   4 ++
+ 4 files changed, 160 insertions(+), 4 deletions(-)
+
+diff --git a/swepipe/edit_format.py b/swepipe/edit_format.py
+index 35f8470..5063503 100644
+--- a/swepipe/edit_format.py
++++ b/swepipe/edit_format.py
+@@ -385,8 +385,10 @@ def _ensure_python_sif() -> str:
+     Mirrors :func:`swepipe.evaluator._ensure_sif`'s proxy + node-local cache discipline."""
+     import os
+ 
+-    from swepipe.evaluator import _apptainer_bin
++    from swepipe.evaluator import _apptainer_bin, _backend
+ 
++    if _backend() == "docker":
++        raise NotImplementedError("python edit-format sandbox not yet ported to SWEPIPE_BACKEND=docker")
+     sif_dir = os.environ.get("SWEPIPE_SIF_DIR", f"/scratch/{os.environ.get('USER', '')}/swebench")
+     sif = Path(os.environ.get("SWEPIPE_PY_SIF") or os.path.join(sif_dir, "python.sif"))
+     if sif.exists():
+diff --git a/swepipe/evaluator.py b/swepipe/evaluator.py
+index 795d65a..340c35e 100644
+--- a/swepipe/evaluator.py
++++ b/swepipe/evaluator.py
+@@ -132,6 +132,115 @@ def _ensure_sif(instance_id: str) -> Path:
+     raise RuntimeError(f"apptainer pull failed for {instance_id} after 3 attempts: {last}")
+ 
+ 
++def _backend() -> str:
++    """Container backend: ``apptainer`` (the authors' cluster, default) or ``docker`` (replication laptop).
++
++    Replication patch (paper/patches): the Docker path reuses the SAME run.sh / eval.sh / apply ladder /
++    get_eval_report as the Apptainer path; only the executor changes (fresh container per instance,
++    files copied in and out with ``docker cp``, container removed afterwards)."""
++    import os
++
++    b = os.environ.get("SWEPIPE_BACKEND", "apptainer").strip().lower()
++    if b not in ("apptainer", "docker"):
++        raise ValueError(f"SWEPIPE_BACKEND must be apptainer|docker, got {b!r}")
++    return b
++
++
++def _docker_image(instance_id: str) -> str:
++    mapped = instance_id.replace("__", "_1776_").lower()  # same mapping as _ensure_sif
++    return f"swebench/sweb.eval.x86_64.{mapped}:latest"
++
++
++def _ensure_image(instance_id: str) -> str:
++    """Docker analogue of _ensure_sif: pull the prebuilt instance image if absent (idempotent)."""
++    image = _docker_image(instance_id)
++    if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode == 0:
++        return image
++    last = ""
++    for _attempt in range(3):  # pulls are network-flaky — retry before giving up
++        proc = subprocess.run(["docker", "pull", "-q", image], capture_output=True, text=True)
++        if proc.returncode == 0:
++            return image
++        last = (proc.stderr or proc.stdout or "")[-600:]
++    raise RuntimeError(f"docker pull failed for {instance_id} after 3 attempts: {last}")
++
++
++def _image_present(instance_id: str) -> bool:
++    if _backend() == "docker":
++        return subprocess.run(["docker", "image", "inspect", _docker_image(instance_id)], capture_output=True).returncode == 0
++    return _sif_path(instance_id).exists()
++
++
++def _stage(instance_id: str):
++    return _ensure_image(instance_id) if _backend() == "docker" else _ensure_sif(instance_id)
++
++
++def _docker_run_instance(spec, pred: dict, run_id: str, timeout: int) -> None:
++    """Docker executor with the same contract and artefacts as _apptainer_run_instance."""
++    import shutil
++    import tempfile
++    import uuid
++
++    from swebench.harness.grading import get_eval_report
++
++    instance_id = spec.instance_id
++    model_safe = pred["model_name_or_path"].replace("/", "__")
++    log_dir = Path("logs/run_evaluation") / run_id / model_safe / instance_id
++    if (log_dir / "report.json").exists():
++        return  # resumable: already graded
++
++    patch = pred.get("model_patch") or ""
++    if not patch.strip():
++        return  # empty patch -> make_run_report buckets it as empty_patch_ids
++
++    log_dir.mkdir(parents=True, exist_ok=True)
++    (log_dir / "patch.diff").write_text(patch)
++    (log_dir / "eval.sh").write_text(spec.eval_script)
++    (log_dir / "run.sh").write_text(_RUN_IN_CONTAINER)
++    test_output_path = log_dir / "test_output.txt"
++    if test_output_path.exists():
++        test_output_path.unlink()
++
++    image = _ensure_image(instance_id)
++    name = f"swepipe-eval-{uuid.uuid4().hex[:12]}"
++    run_log = log_dir / "run_instance.log"
++    no_proxy = "localhost,127.0.0.1,0.0.0.0,::1"
++    t0 = time.perf_counter()
++    io_tmp = Path(tempfile.mkdtemp(prefix="swepipe_io_"))
++    try:
++        io_dir = io_tmp / "swepipe_io"
++        io_dir.mkdir()
++        for fname in ("patch.diff", "eval.sh", "run.sh"):
++            shutil.copy(log_dir / fname, io_dir / fname)
++        create = ["docker", "create", "--name", name, "-e", f"no_proxy={no_proxy}", "-e", f"NO_PROXY={no_proxy}",
++                  image, "bash", "/swepipe_io/run.sh"]
++        subprocess.run(create, check=True, capture_output=True, text=True)
++        subprocess.run(["docker", "cp", str(io_dir), f"{name}:/swepipe_io"], check=True, capture_output=True, text=True)
++        cmd = ["docker", "start", "-a", name]
++        try:
++            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
++            run_log.write_text(f"$ {' '.join(create)}\n\n{proc.stdout or ''}\n--- stderr ---\n{proc.stderr or ''}")
++        except subprocess.TimeoutExpired as exc:
++            subprocess.run(["docker", "kill", name], capture_output=True)
++            out = exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
++            run_log.write_text(f"{out}\n\nTimeout error: {timeout} seconds exceeded.\n")
++            return  # no report.json -> error_id (timeout)
++        subprocess.run(["docker", "cp", f"{name}:/swepipe_io/test_output.txt", str(test_output_path)],
++                       capture_output=True, text=True)  # absent when the patch did not apply
++    finally:
++        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
++        shutil.rmtree(io_tmp, ignore_errors=True)
++        (log_dir / "timing.json").write_text(json.dumps({"eval_seconds": round(time.perf_counter() - t0, 3)}))
++
++    if not test_output_path.exists():
++        return  # model patch failed to apply (marker is in run_instance.log) -> patch_apply_failed
++
++    report = get_eval_report(
++        test_spec=spec, prediction=pred, test_log_path=str(test_output_path), include_tests_status=True
++    )
++    (log_dir / "report.json").write_text(json.dumps(report, indent=4))
++
++
+ def _apptainer_run_instance(spec, pred: dict, run_id: str, timeout: int) -> None:
+     """Apptainer analogue of swebench.run_evaluation.run_instance (one fresh container)."""
+     import os
+@@ -269,6 +378,8 @@ class Sandbox:
+         import os
+         import uuid
+ 
++        if _backend() == "docker":
++            raise NotImplementedError("Sandbox (oracle-trigger rollouts) not yet ported to SWEPIPE_BACKEND=docker")
+         sif = _ensure_sif(self.instance_id)
+         local_base = Path(os.environ.get("SWEPIPE_SIF_DIR", f"/scratch/{os.environ.get('USER', '')}/swebench")).parent
+         sbx_dir = local_base / "sandboxes"
+@@ -422,7 +533,7 @@ def run_evaluation(
+     # memory-hungry (8-wide peaked ~85G and OOM-killed a pull). Override with
+     # SWEPIPE_STAGE_WORKERS. A failed image is logged and SKIPPED — it must not abort the
+     # whole run; that instance just won't be evaluated (shows as an error in the report).
+-    to_stage = [iid for iid in runnable if not _sif_path(iid).exists()]
++    to_stage = [iid for iid in runnable if not _image_present(iid)]
+     if to_stage:
+         stage_workers = max(1, int(os.environ.get("SWEPIPE_STAGE_WORKERS", "2")))
+         print(
+@@ -433,7 +544,7 @@ def run_evaluation(
+         stage_failed: list[str] = []
+         with ThreadPoolExecutor(max_workers=stage_workers) as spool:
+             staged = 0
+-            sfutures = {spool.submit(_ensure_sif, iid): iid for iid in to_stage}
++            sfutures = {spool.submit(_stage, iid): iid for iid in to_stage}
+             for sfuture in as_completed(sfutures):
+                 iid = sfutures[sfuture]
+                 try:
+@@ -459,7 +570,8 @@ def run_evaluation(
+         with ThreadPoolExecutor(max_workers=max_workers) as pool:
+             futures = {
+                 pool.submit(
+-                    _apptainer_run_instance, spec, predictions[spec.instance_id], run_id, timeout
++                    _docker_run_instance if _backend() == "docker" else _apptainer_run_instance,
++                    spec, predictions[spec.instance_id], run_id, timeout,
+                 ): spec.instance_id
+                 for spec in specs
+                 if spec.instance_id in predictions
+diff --git a/swepipe/miniswe.py b/swepipe/miniswe.py
+index 316402a..22cc943 100644
+--- a/swepipe/miniswe.py
++++ b/swepipe/miniswe.py
+@@ -181,6 +181,22 @@ class MiniSweAgent:
+         # doesn't FATAL trying to auto-create site bind paths (/homes, /users, …). BASH_ENV is kept:
+         # mini runs each command as `bash -c`, which sources /root/.bashrc -> `conda activate testbed`
+         # (verified: python/pytest then resolve to the testbed env, not base).
++        from swepipe.evaluator import _backend, _ensure_image
++
++        if _backend() == "docker":
++            # Replication patch: mini's stock DockerEnvironment (the backend the stock YAML targets), with
++            # the same cwd / timeout / env (incl. BASH_ENV fix) and the same non-login `bash -c` interpreter
++            # the Singularity path uses. Image pulled up front with a long timeout (mini's default is 120 s).
++            from minisweagent.environments.docker import DockerEnvironment
++
++            return DockerEnvironment(
++                image=_ensure_image(instance.instance_id),
++                cwd=env_cfg.get("cwd", "/testbed"),
++                timeout=self.command_timeout or env_cfg.get("timeout", 60),
++                env={**env_cfg.get("env", {}), **_ENV_FIX},
++                interpreter=["bash", "-c"],
++                pull_timeout=600,
++            )
+         sif = _ensure_sif(instance.instance_id)
+         return SingularityEnvironment(
+             executable="apptainer",
+@@ -191,6 +207,27 @@ class MiniSweAgent:
+             exec_args=["--no-mount", "hostfs,home,cwd,tmp", "--cleanenv"],
+         )
+ 
++    def _probe_testbed(self, env, instance: Instance):
++        """Replication guard (paper/patches): the agent's ``python`` must be the image's testbed env.
++
++        On the replication laptop one Apptainer run resolved ``python`` to the base conda env for every
++        task (not reproducible on 3 identical re-runs; not seen in the authors' runs). A wrong env makes
++        every test command fail for the wrong reason, so check BEFORE the agent starts (the probe is not
++        part of the model's context), rebuild once, and fail the task as an infra error otherwise."""
++        for attempt in range(2):
++            out = env.execute({"command": "which python"})
++            if "/envs/testbed/" in (out.get("output") or ""):
++                return env
++            print(f"[probe] {instance.instance_id}: python={(out.get('output') or '').strip()!r} "
++                  f"(attempt {attempt + 1}) - rebuilding the environment", flush=True)
++            try:
++                env.cleanup()
++            except Exception:  # noqa: BLE001
++                pass
++            if attempt == 0:
++                env = self._build_environment(instance)
++        raise RuntimeError(f"env-probe: python is not the testbed env for {instance.instance_id}")
++
+     def _read_git_diff(self, env) -> str:
+         """Fallback patch capture: the working-tree diff of the rollout container."""
+         try:
+@@ -261,6 +298,7 @@ class MiniSweAgent:
+         exit_status = "unknown"
+         repro_actions: list[str] = []
+         try:
++            env = self._probe_testbed(env, instance)  # replication guard (paper/patches), invisible to the model
+             # Dataset-supplied container setup (e.g. SWE-smith: bug-branch checkout +
+             # git-history sanitisation). Must succeed before the agent sees the container.
+             if instance.startup_command:
+diff --git a/swepipe/oracle.py b/swepipe/oracle.py
+index 0912c4b..efbfaaa 100644
+--- a/swepipe/oracle.py
++++ b/swepipe/oracle.py
+@@ -195,6 +195,10 @@ class OracleAgent:
+         line) — which silently mislabelled every existing file as "new" and made the model emit
+         file-creation stubs. ``cat`` needs no git and no ownership, and a missing file's non-zero
+         exit correctly identifies a genuinely new file."""
++        from swepipe.evaluator import _backend
++
++        if _backend() == "docker":
++            raise NotImplementedError("oracle _read_base_files not yet ported to SWEPIPE_BACKEND=docker")
+         sif = _ensure_sif(instance.instance_id)
+         out: dict[str, str | None] = {}
+         for path in paths:
+-- 
+2.53.0
+
+
+From ac3fc33bd16e2f69a97db65bbeb631c22cdeeb3e Mon Sep 17 00:00:00 2001
+From: meteorboyF <noreply@example.com>
+Date: Tue, 1 Dec 2026 10:45:05 +0600
+Subject: [PATCH 2/5] Replication patch: thread-safe Docker grading (absolute
+ base dir); skip staging for graded tasks
+
+---
+ swepipe/evaluator.py | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/swepipe/evaluator.py b/swepipe/evaluator.py
+index 340c35e..72e2620 100644
+--- a/swepipe/evaluator.py
++++ b/swepipe/evaluator.py
+@@ -175,7 +175,7 @@ def _stage(instance_id: str):
+     return _ensure_image(instance_id) if _backend() == "docker" else _ensure_sif(instance_id)
+ 
+ 
+-def _docker_run_instance(spec, pred: dict, run_id: str, timeout: int) -> None:
++def _docker_run_instance(spec, pred: dict, run_id: str, timeout: int, base: Path | None = None) -> None:
+     """Docker executor with the same contract and artefacts as _apptainer_run_instance."""
+     import shutil
+     import tempfile
+@@ -185,7 +185,8 @@ def _docker_run_instance(spec, pred: dict, run_id: str, timeout: int) -> None:
+ 
+     instance_id = spec.instance_id
+     model_safe = pred["model_name_or_path"].replace("/", "__")
+-    log_dir = Path("logs/run_evaluation") / run_id / model_safe / instance_id
++    # base: absolute run dir (task-major driver, threads — no chdir); None = cwd-relative as upstream
++    log_dir = (base or Path(".")) / "logs/run_evaluation" / run_id / model_safe / instance_id
+     if (log_dir / "report.json").exists():
+         return  # resumable: already graded
+ 
+@@ -533,7 +534,10 @@ def run_evaluation(
+     # memory-hungry (8-wide peaked ~85G and OOM-killed a pull). Override with
+     # SWEPIPE_STAGE_WORKERS. A failed image is logged and SKIPPED — it must not abort the
+     # whole run; that instance just won't be evaluated (shows as an error in the report).
+-    to_stage = [iid for iid in runnable if not _image_present(iid)]
++    model_safe_name = model_name.replace("/", "__")
++    graded = {iid for iid in runnable
++              if (workdir / "logs/run_evaluation" / run_id / model_safe_name / iid / "report.json").exists()}
++    to_stage = [iid for iid in runnable if iid not in graded and not _image_present(iid)]
+     if to_stage:
+         stage_workers = max(1, int(os.environ.get("SWEPIPE_STAGE_WORKERS", "2")))
+         print(
+-- 
+2.53.0
+
+
+From 0c1169944a4e40716978b7d044797a1bc54b7a3b Mon Sep 17 00:00:00 2001
+From: meteorboyF <noreply@example.com>
+Date: Tue, 1 Dec 2026 13:41:08 +0600
+Subject: [PATCH 3/5] Replication patch: opt-in streaming transport
+ (SWEPIPE_STREAM=1) for the Cloudflare 100 s limit
+
+---
+ swepipe/miniswe.py | 35 ++++++++++++++++++++++++++++++++++-
+ 1 file changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/swepipe/miniswe.py b/swepipe/miniswe.py
+index 22cc943..afa9f78 100644
+--- a/swepipe/miniswe.py
++++ b/swepipe/miniswe.py
+@@ -157,10 +157,13 @@ class MiniSweAgent:
+         self.name = f"miniswe(steps={self.step_limit}{suffix})::{model}"
+ 
+     def _build_model(self):
++        import os
++
+         from minisweagent.models.litellm_textbased_model import LitellmTextbasedModel
+ 
+         stock = _stock_config().get("model", {})
+-        return LitellmTextbasedModel(
++        cls = _StreamingTextbasedModel if os.environ.get("SWEPIPE_STREAM") == "1" else LitellmTextbasedModel
++        return cls(
+             model_name=self.model_id,
+             model_kwargs=deep_merge(stock.get("model_kwargs", {}), self.model_kwargs),
+             cost_tracking="ignore_errors",
+@@ -359,6 +362,36 @@ class MiniSweAgent:
+         )
+ 
+ 
++def _streaming_model_class():
++    from minisweagent.models.litellm_textbased_model import LitellmTextbasedModel
++
++    class StreamingTextbasedModel(LitellmTextbasedModel):
++        """Replication patch (paper/patches), on with SWEPIPE_STREAM=1: same request, same sampling, but the reply
++        is STREAMED and reassembled with litellm.stream_chunk_builder (incl. usage). Needed because the
++        replication reaches vLLM through a Cloudflare tunnel, which drops any request whose first byte takes
++        > ~100 s (HTTP 524) - long thinking-on generations on an L4 would be retried and thereby biased toward
++        shorter outputs. Transport only: the reassembled response has the same content/finish_reason/usage."""
++
++        def _query(self, messages, **kwargs):
++            import litellm
++
++            params = self.config.model_kwargs | kwargs
++            params.setdefault("timeout", 1800)  # whole-generation client timeout; 20k tokens on an L4 can take minutes
++            chunks = list(litellm.completion(model=self.config.model_name, messages=messages, stream=True,
++                                             stream_options={"include_usage": True}, **params))
++            return litellm.stream_chunk_builder(chunks, messages=messages)
++
++    return StreamingTextbasedModel
++
++
++class _LazyStreamingModel:
++    def __call__(self, **kwargs):
++        return _streaming_model_class()(**kwargs)
++
++
++_StreamingTextbasedModel = _LazyStreamingModel()
++
++
+ def _walk_messages(messages: list[dict]) -> tuple[list[dict], list[str], str, int, int]:
+     """Flatten mini's message dicts into (transcript, actions, raw_output, tokens).
+ 
+-- 
+2.53.0
+
+
+From aef4702148edf40b8366aa1030e0db05b1999a5b Mon Sep 17 00:00:00 2001
+From: meteorboyF <noreply@example.com>
+Date: Thu, 3 Dec 2026 17:22:48 +0600
+Subject: [PATCH 4/5] Replication patch: opt-in first-action parsing
+ (SWEPIPE_FIRST_ACTION=1) for P2
+
+---
+ swepipe/miniswe.py | 28 +++++++++++++++++++++-------
+ 1 file changed, 21 insertions(+), 7 deletions(-)
+
+diff --git a/swepipe/miniswe.py b/swepipe/miniswe.py
+index afa9f78..038b5db 100644
+--- a/swepipe/miniswe.py
++++ b/swepipe/miniswe.py
+@@ -162,7 +162,9 @@ class MiniSweAgent:
+         from minisweagent.models.litellm_textbased_model import LitellmTextbasedModel
+ 
+         stock = _stock_config().get("model", {})
+-        cls = _StreamingTextbasedModel if os.environ.get("SWEPIPE_STREAM") == "1" else LitellmTextbasedModel
++        cls = _streaming_model_class() if os.environ.get("SWEPIPE_STREAM") == "1" else LitellmTextbasedModel
++        if os.environ.get("SWEPIPE_FIRST_ACTION") == "1":
++            cls = _first_action_class(cls)
+         return cls(
+             model_name=self.model_id,
+             model_kwargs=deep_merge(stock.get("model_kwargs", {}), self.model_kwargs),
+@@ -384,12 +386,24 @@ def _streaming_model_class():
+     return StreamingTextbasedModel
+ 
+ 
+-class _LazyStreamingModel:
+-    def __call__(self, **kwargs):
+-        return _streaming_model_class()(**kwargs)
+-
+-
+-_StreamingTextbasedModel = _LazyStreamingModel()
++def _first_action_class(base):
++    """Replication patch (paper/patches), P2, on with SWEPIPE_FIRST_ACTION=1: when a reply contains two or more command
++    blocks, execute the FIRST one instead of raising mini's FormatError (stock rule: exactly one block, three format
++    errors in a row end the run). Replies with zero blocks still raise FormatError. Nothing is added to the prompt:
++    the observation simply shows the first command's output. A minimal harness-side change motivated by P1 (27% of
++    thinking-off rollouts ended in RepeatedFormatError on 2+ blocks)."""
++    import re
++
++    class FirstActionModel(base):
++        def _parse_actions(self, response):
++            content = response.choices[0].message.content or ""
++            actions = [a.strip() for a in re.findall(self.config.action_regex, content, re.DOTALL)]
++            if len(actions) >= 2:
++                return [{"command": actions[0]}]
++            return super()._parse_actions(response)
++
++    FirstActionModel.__name__ = f"FirstAction{base.__name__}"
++    return FirstActionModel
+ 
+ 
+ def _walk_messages(messages: list[dict]) -> tuple[list[dict], list[str], str, int, int]:
+-- 
+2.53.0
+
+
+From c68484ae25a4eb245e7ae07dae7f8e738968352e Mon Sep 17 00:00:00 2001
+From: meteorboyF <noreply@example.com>
+Date: Thu, 3 Dec 2026 18:50:00 +0600
+Subject: [PATCH 5/5] Replication patch: per-agent first_action attribute
+
+---
+ swepipe/miniswe.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/swepipe/miniswe.py b/swepipe/miniswe.py
+index 038b5db..e6d996c 100644
+--- a/swepipe/miniswe.py
++++ b/swepipe/miniswe.py
+@@ -163,7 +163,7 @@ class MiniSweAgent:
+ 
+         stock = _stock_config().get("model", {})
+         cls = _streaming_model_class() if os.environ.get("SWEPIPE_STREAM") == "1" else LitellmTextbasedModel
+-        if os.environ.get("SWEPIPE_FIRST_ACTION") == "1":
++        if os.environ.get("SWEPIPE_FIRST_ACTION") == "1" or getattr(self, "first_action", False):   # per agent too
+             cls = _first_action_class(cls)
+         return cls(
+             model_name=self.model_id,
+-- 
+2.53.0
+

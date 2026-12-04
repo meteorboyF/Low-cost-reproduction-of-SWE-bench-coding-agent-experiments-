@@ -1,0 +1,24 @@
+diff --git a/xarray/core/weighted.py b/xarray/core/weighted.py
+index 996d2e4c..35000d9f 100644
+--- a/xarray/core/weighted.py
++++ b/xarray/core/weighted.py
+@@ -135,6 +135,9 @@ class Weighted:
+         return dot(da, weights, dims=dim)
+ 
+     def _sum_of_weights(
++  weights_numeric = self.weights.astype(float)
++    sum_of_weights = self._reduce(mask, weights_numeric, dim=dim, skipna=False)
++  weights_numeric = self.weights.astype(float)   sum_of_weights = self._reduce(mask, weights_numeric, dim=dim, skipna=False)
+         self, da: "DataArray", dim: Optional[Union[Hashable, Iterable[Hashable]]] = None
+     ) -> "DataArray":
+         """ Calculate the sum of weights, accounting for missing values """
+@@ -142,7 +145,8 @@ class Weighted:
+         # we need to mask data values that are nan; else the weights are wrong
+         mask = da.notnull()
+ 
+-        sum_of_weights = self._reduce(mask, self.weights, dim=dim, skipna=False)
++    weights_numeric = self.weights.astype(float)
++    sum_of_weights = self._reduce(mask, weights_numeric, dim=dim, skipna=False)
+ 
+         # 0-weights are not valid
+         valid_weights = sum_of_weights != 0.0

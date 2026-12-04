@@ -1,0 +1,21 @@
+diff --git a/django/db/models/fields/related.py b/django/db/models/fields/related.py
+index d517d7269b..8d6c15cc0d 100644
+--- a/django/db/models/fields/related.py
++++ b/django/db/models/fields/related.py
+@@ -766,6 +766,16 @@ ForeignObject.register_lookup(RelatedIsNull)
+ 
+ class ForeignKey(ForeignObject):
+     """
++    def validate(self, instance): 
++        """Validate instance using the base manager instead of the default manager.""" 
++        pk = getattr(instance, "_pk", None) 
++        if pk is None: 
++            return 
++        model = self.remote_field.model 
++        try: 
++            model._base_manager.get(pk=pk) 
++        except model.DoesNotExist: 
++            raise exceptions.ValidationError("Remote object not found via base manager.")
+     Provide a many-to-one relation by adding a column to the local model
+     to hold the remote value.
+ 

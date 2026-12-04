@@ -1,0 +1,5 @@
+--- a/tests/filtered_relation/tests.py
++++ b/tests/filtered_relation/tests.py
+@@ -65,7 +65,7 @@
+    qs = Book.objects.annotate(is_reserved_or_rented_by=Case(When(reservation__state=Reservation.NEW, then=F('reservation__borrower__pk')), When(rental_session__state=RentalSession.NEW, then=F('rental_session__borrower__pk')), default=None), distinct=True)
+    ).filter(Q(is_reserved_or_rented_by=self.borrower1.pk) | Q(state=Book.AVAILABLE)).distinct()

@@ -1,0 +1,22 @@
+diff --git a/django/core/files/temp.py b/django/core/files/temp.py
+index 57a8107b37..77373af80e 100755
+--- a/django/core/files/temp.py
++++ b/django/core/files/temp.py
+@@ -69,6 +69,16 @@ if os.name == 'nt':
+ 
+     NamedTemporaryFile = TemporaryFile
+ else:
+-    NamedTemporaryFile = tempfile.NamedTemporaryFile
++    import os
++    class PermSettingNamedTemporaryFile(tempfile.NamedTemporaryFile):
++        def __init__(self, *args, **kwargs):
++            super().__init__(*args, **kwargs)
++            if hasattr(self, "name") and self.name:
++                os.chmod(self.name, 0o644)
++            # Ensure permissions are applied if the file descriptor is used immediately
++            # although relying on name is typically safer for tempfiles.
++except Exception as e:
++    print(f"Failed to set permissions: {e}")
++    NamedTemporaryFile = PermSettingNamedTemporaryFile
+ 
+ gettempdir = tempfile.gettempdir

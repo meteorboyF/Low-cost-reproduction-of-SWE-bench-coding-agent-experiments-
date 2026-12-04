@@ -1,0 +1,34 @@
+diff --git a/django/core/management/commands/dbshell.py b/django/core/management/commands/dbshell.py
+index 30d2765afb..3b7b478e1d 100755
+--- a/django/core/management/commands/dbshell.py
++++ b/django/core/management/commands/dbshell.py
+@@ -25,11 +25,17 @@ class Command(BaseCommand):
+         parameters.add_argument("parameters", nargs="*")
+ 
+     def handle(self, **options):
+-        connection = connections[options["database"]]
++        database_name = options["database"]
++        parameters = options["parameters"]
++        connection = connections[database_name]
++        
++        # Construct the command: [psql_executable, *user_parameters, database_name]
++        command = [connection.client.executable_name] + parameters + [database_name]
++
+         try:
+-            connection.client.runshell(options["parameters"])
++            subprocess.run(command, check=True, capture_output=False)
+         except FileNotFoundError:
+-            # Note that we're assuming the FileNotFoundError relates to the
++            # Note that we\'re assuming the FileNotFoundError relates to the
+             # command missing. It could be raised for some other reason, in
+             # which case this error message would be inaccurate. Still, this
+             # message catches the common case.
+@@ -39,7 +45,7 @@ class Command(BaseCommand):
+             )
+         except subprocess.CalledProcessError as e:
+             raise CommandError(
+-                '"%s" returned non-zero exit status %s.'
++                '"%s" returned non-zero exit status %s."
+                 % (
+                     " ".join(e.cmd),
+                     e.returncode,

@@ -1,0 +1,21 @@
+diff --git a/sklearn/impute/_iterative.py b/sklearn/impute/_iterative.py
+index 1d918bc0c..2b49b6d37 100644
+--- a/sklearn/impute/_iterative.py
++++ b/sklearn/impute/_iterative.py
+@@ -301,7 +301,7 @@ class IterativeImputer(_BaseImputer):
+         tol=1e-3,
+         n_nearest_features=None,
+         initial_strategy="mean",
+-        imputation_order="ascending",
++        fill_value=None, imputation_order="ascending",
+         skip_complete=False,
+         min_value=-np.inf,
+         max_value=np.inf,
+@@ -611,6 +611,7 @@ class IterativeImputer(_BaseImputer):
+         mask_missing_values = X_missing_mask.copy()
+         if self.initial_imputer_ is None:
+             self.initial_imputer_ = SimpleImputer(
++                fill_value=self.fill_value if self.initial_strategy == "constant" else None,
+                 missing_values=self.missing_values,
+                 strategy=self.initial_strategy,
+                 keep_empty_features=self.keep_empty_features,

@@ -1,0 +1,49 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index d610dc86f0..9c1d043aa0 100755
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1010,7 +1010,7 @@ class CharField(Field):
+     def to_python(self, value):
+         if isinstance(value, str) or value is None:
+             return value
+-        return str(value)
++        return value.value if hasattr(value, "value") else str(value)
+ 
+     def get_prep_value(self, value):
+         value = super().get_prep_value(value)
+@@ -1641,7 +1641,7 @@ class FilePathField(Field):
+         value = super().get_prep_value(value)
+         if value is None:
+             return None
+-        return str(value)
++        return value.value if hasattr(value, "value") else str(value)
+ 
+     def formfield(self, **kwargs):
+         return super().formfield(**{
+@@ -1825,7 +1825,7 @@ class IPAddressField(Field):
+         value = super().get_prep_value(value)
+         if value is None:
+             return None
+-        return str(value)
++        return value.value if hasattr(value, "value") else str(value)
+ 
+     def get_internal_type(self):
+         return "IPAddressField"
+@@ -1901,7 +1901,7 @@ class GenericIPAddressField(Field):
+                 return clean_ipv6_address(value, self.unpack_ipv4)
+             except exceptions.ValidationError:
+                 pass
+-        return str(value)
++        return value.value if hasattr(value, "value") else str(value)
+ 
+     def formfield(self, **kwargs):
+         return super().formfield(**{
+@@ -2025,7 +2025,7 @@ class TextField(Field):
+     def to_python(self, value):
+         if isinstance(value, str) or value is None:
+             return value
+-        return str(value)
++        return value.value if hasattr(value, "value") else str(value)
+ 
+     def get_prep_value(self, value):
+         value = super().get_prep_value(value)

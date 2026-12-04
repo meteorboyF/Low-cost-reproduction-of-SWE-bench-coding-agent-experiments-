@@ -1,0 +1,13 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 88c9ca9f28..4a9193f24f 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -130,6 +130,8 @@ class Field(RegisterLookupMixin):
+     description = property(_description)
+ 
+     def __init__(self, verbose_name=None, name=None, primary_key=False,
++  def __hash__(self):
++     return make_hashable((self.__class__, self.name, self.max_length, self.unique, self.null, self.db_index, self.rel, self.default, self.editable, self.choices, self.db_column, self.auto_created, self.validators, self.error_messages))
+                  max_length=None, unique=False, blank=False, null=False,
+                  db_index=False, rel=None, default=NOT_PROVIDED, editable=True,
+                  serialize=True, unique_for_date=None, unique_for_month=None,

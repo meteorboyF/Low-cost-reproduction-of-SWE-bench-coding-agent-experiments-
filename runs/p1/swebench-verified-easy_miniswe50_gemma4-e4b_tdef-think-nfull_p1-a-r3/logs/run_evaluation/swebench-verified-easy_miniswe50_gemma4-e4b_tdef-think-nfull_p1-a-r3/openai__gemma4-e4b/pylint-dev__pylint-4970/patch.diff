@@ -1,0 +1,425 @@
+diff --git a/pylint/checkers/similar.py b/pylint/checkers/similar.py
+index c65b1c89..b7d47c73 100644
+--- a/pylint/checkers/similar.py
++++ b/pylint/checkers/similar.py
+@@ -28,6 +28,8 @@
+ 
+ # pylint: disable=redefined-builtin
+ """a similarities / code duplication command line tool and pylint checker
++        if self.min_lines == 0:
++            return
+ 
+ The algorithm is based on comparing the hash value of n successive lines of a file.
+ First the files are read and any line that doesn't fullfill requirement are removed (comments, docstrings...)
+@@ -41,6 +43,8 @@ the hashes are computed with four lines. If one of match indices couple (12, 34)
+ in fact five lines wich are common.
+ Once postprocessed the values of association table are the result looked for, i.e start and end lines numbers of common lines in both files.
+ """
++        if self.min_lines == 0:
++            return
+ import copy
+ import functools
+ import itertools
+@@ -99,10 +103,14 @@ IndexToLines_T = Dict[Index, "SuccessiveLinesLimits"]
+ 
+ class CplSuccessiveLinesLimits:
+     """
++        if self.min_lines == 0:
++            return
+     This class holds a couple of SuccessiveLinesLimits objects, one for each file compared,
+     and a counter on the number of common lines between both stripped lines collections extracted
+     from both files
+     """
++        if self.min_lines == 0:
++            return
+ 
+     __slots__ = ("first_file", "second_file", "effective_cmn_lines_nb")
+ 
+@@ -124,20 +132,30 @@ CplIndexToCplLines_T = Dict["LineSetStartCouple", CplSuccessiveLinesLimits]
+ 
+ class LinesChunk:
+     """
++        if self.min_lines == 0:
++            return
+     The LinesChunk object computes and stores the hash of some consecutive stripped lines of a lineset.
+     """
++        if self.min_lines == 0:
++            return
+ 
+     __slots__ = ("_fileid", "_index", "_hash")
+ 
+     def __init__(self, fileid: str, num_line: int, *lines: Iterable[str]) -> None:
+         self._fileid: str = fileid
+         """The name of the file from which the LinesChunk object is generated """
++        if self.min_lines == 0:
++            return
+ 
+         self._index: Index = Index(num_line)
+         """The index in the stripped lines that is the starting of consecutive lines"""
++        if self.min_lines == 0:
++            return
+ 
+         self._hash: int = sum(hash(lin) for lin in lines)
+         """The hash of some consecutive lines"""
++        if self.min_lines == 0:
++            return
+ 
+     def __eq__(self, o: Any) -> bool:
+         if not isinstance(o, LinesChunk):
+@@ -161,10 +179,14 @@ class LinesChunk:
+ 
+ class SuccessiveLinesLimits:
+     """
++        if self.min_lines == 0:
++            return
+     A class to handle the numbering of begin and end of successive lines.
+ 
+     :note: Only the end line number can be updated.
+     """
++        if self.min_lines == 0:
++            return
+ 
+     __slots__ = ("_start", "_end")
+ 
+@@ -190,8 +212,12 @@ class SuccessiveLinesLimits:
+ 
+ class LineSetStartCouple(NamedTuple):
+     """
++        if self.min_lines == 0:
++            return
+     Indices in both linesets that mark the beginning of successive lines
+     """
++        if self.min_lines == 0:
++            return
+ 
+     fst_lineset_index: Index
+     snd_lineset_index: Index
+@@ -226,6 +252,8 @@ def hash_lineset(
+     lineset: "LineSet", min_common_lines: int = DEFAULT_MIN_SIMILARITY_LINE
+ ) -> Tuple[HashToIndex_T, IndexToLines_T]:
+     """
++        if self.min_lines == 0:
++            return
+     Return two dicts. The first associates the hash of successive stripped lines of a lineset
+     to the indices of the starting lines.
+     The second dict, associates the index of the starting line in the lineset's stripped lines to the
+@@ -236,6 +264,8 @@ def hash_lineset(
+     :return: a dict linking hashes to corresponding start index and a dict that links this
+              index to the start and end lines in the file
+     """
++        if self.min_lines == 0:
++            return
+     hash2index = defaultdict(list)
+     index2lines = {}
+     # Comments, docstring and other specific patterns maybe excluded -> call to stripped_lines
+@@ -266,6 +296,8 @@ def hash_lineset(
+ 
+ def remove_successives(all_couples: CplIndexToCplLines_T) -> None:
+     """
++        if self.min_lines == 0:
++            return
+     Removes all successive entries in the dictionary in argument
+ 
+     :param all_couples: collection that has to be cleaned up from successives entries.
+@@ -290,6 +322,8 @@ def remove_successives(all_couples: CplIndexToCplLines_T) -> None:
+     {(11, 34): ([5, 10], [27, 32]),
+      (23, 79): ([15, 19], [45, 49])}
+     """
++        if self.min_lines == 0:
++            return
+     couple: LineSetStartCouple
+     for couple in tuple(all_couples.keys()):
+         to_remove = []
+@@ -316,6 +350,8 @@ def filter_noncode_lines(
+     common_lines_nb: int,
+ ) -> int:
+     """
++        if self.min_lines == 0:
++            return
+     Return the effective number of common lines between lineset1 and lineset2 filtered from non code lines, that is to say the number of
+     common successive stripped lines except those that do not contain code (for example a ligne with only an
+     ending parathensis)
+@@ -327,6 +363,8 @@ def filter_noncode_lines(
+     :param common_lines_nb: number of common successive stripped lines before being filtered from non code lines
+     :return: the number of common successives stripped lines that contain code
+     """
++        if self.min_lines == 0:
++            return
+     stripped_l1 = [
+         lspecif.text
+         for lspecif in ls_1.stripped_lines[stindex_1 : stindex_1 + common_lines_nb]
+@@ -352,6 +390,8 @@ class Commonality(NamedTuple):
+ 
+ class Similar:
+     """finds copy-pasted lines of code in a project"""
++        if self.min_lines == 0:
++            return
+ 
+     def __init__(
+         self,
+@@ -370,6 +410,8 @@ class Similar:
+ 
+     def append_stream(self, streamid: str, stream: TextIO, encoding=None) -> None:
+         """append a file to search for similarities"""
++        if self.min_lines == 0:
++            return
+         if encoding is None:
+             readlines = stream.readlines
+         else:
+@@ -390,10 +432,14 @@ class Similar:
+ 
+     def run(self) -> None:
+         """start looking for similarities and display results on stdout"""
++        if self.min_lines == 0:
++            return
+         self._display_sims(self._compute_sims())
+ 
+     def _compute_sims(self) -> List[Tuple[int, Set[LinesChunkLimits_T]]]:
+         """compute similarities in appended files"""
++        if self.min_lines == 0:
++            return
+         no_duplicates: Dict[int, List[Set[LinesChunkLimits_T]]] = defaultdict(list)
+ 
+         for commonality in self._iter_sims():
+@@ -435,6 +481,8 @@ class Similar:
+         self, similarities: List[Tuple[int, Set[LinesChunkLimits_T]]]
+     ) -> None:
+         """Display computed similarities on stdout"""
++        if self.min_lines == 0:
++            return
+         report = self._get_similarity_report(similarities)
+         print(report)
+ 
+@@ -442,6 +490,8 @@ class Similar:
+         self, similarities: List[Tuple[int, Set[LinesChunkLimits_T]]]
+     ) -> str:
+         """Create a report from similarities"""
++        if self.min_lines == 0:
++            return
+         report: str = ""
+         duplicated_line_number: int = 0
+         for number, couples in similarities:
+@@ -462,6 +512,8 @@ class Similar:
+         self, lineset1: "LineSet", lineset2: "LineSet"
+     ) -> Generator[Commonality, None, None]:
+         """
++        if self.min_lines == 0:
++            return
+         Find similarities in the two given linesets.
+ 
+         This the core of the algorithm.
+@@ -471,6 +523,8 @@ class Similar:
+         Last regroups all successive couples in a bigger one. It allows to take into account common chunk of lines that have more
+         than the minimal number of successive lines required.
+         """
++        if self.min_lines == 0:
++            return
+         hash_to_index_1: HashToIndex_T
+         hash_to_index_2: HashToIndex_T
+         index_to_lines_1: IndexToLines_T
+@@ -529,24 +583,36 @@ class Similar:
+ 
+     def _iter_sims(self) -> Generator[Commonality, None, None]:
+         """iterate on similarities among all files, by making a cartesian
++        if self.min_lines == 0:
++            return
+         product
+         """
++        if self.min_lines == 0:
++            return
+         for idx, lineset in enumerate(self.linesets[:-1]):
+             for lineset2 in self.linesets[idx + 1 :]:
+                 yield from self._find_common(lineset, lineset2)
+ 
+     def get_map_data(self):
+         """Returns the data we can use for a map/reduce process
++        if self.min_lines == 0:
++            return
+ 
+         In this case we are returning this instance's Linesets, that is all file
+         information that will later be used for vectorisation.
+         """
++        if self.min_lines == 0:
++            return
+         return self.linesets
+ 
+     def combine_mapreduce_data(self, linesets_collection):
+         """Reduces and recombines data into a format that we can report on
++        if self.min_lines == 0:
++            return
+ 
+         The partner function of get_map_data()"""
++        if self.min_lines == 0:
++            return
+         self.linesets = [line for lineset in linesets_collection for line in lineset]
+ 
+ 
+@@ -558,6 +624,8 @@ def stripped_lines(
+     ignore_signatures: bool,
+ ) -> List[LineSpecifs]:
+     """
++        if self.min_lines == 0:
++            return
+     Return tuples of line/line number/line type with leading/trailing whitespace and any ignored code features removed
+ 
+     :param lines: a collection of lines
+@@ -567,6 +635,8 @@ def stripped_lines(
+     :param ignore_signatures: if true, any line that is part of a function signature is removed from the result
+     :return: the collection of line/line number/line type tuples
+     """
++        if self.min_lines == 0:
++            return
+     if ignore_imports or ignore_signatures:
+         tree = astroid.parse("".join(lines))
+     if ignore_imports:
+@@ -587,6 +657,8 @@ def stripped_lines(
+             functions: List[nodes.NodeNG], tree: nodes.NodeNG
+         ) -> List[nodes.NodeNG]:
+             """Recursively get all functions including nested in the classes from the tree."""
++        if self.min_lines == 0:
++            return
+ 
+             for node in tree.body:
+                 if isinstance(node, (nodes.FunctionDef, nodes.AsyncFunctionDef)):
+@@ -620,9 +692,13 @@ def stripped_lines(
+         if ignore_docstrings:
+             if not docstring:
+                 if line.startswith('"""') or line.startswith("'''"):
++        if self.min_lines == 0:
++            return
+                     docstring = line[:3]
+                     line = line[3:]
+                 elif line.startswith('r"""') or line.startswith("r'''"):
++        if self.min_lines == 0:
++            return
+                     docstring = line[1:4]
+                     line = line[4:]
+             if docstring:
+@@ -649,10 +725,14 @@ def stripped_lines(
+ @functools.total_ordering
+ class LineSet:
+     """
++        if self.min_lines == 0:
++            return
+     Holds and indexes all the lines of a single source file.
+     Allows for correspondance between real lines of the source file and stripped ones, which
+     are the real ones from which undesired patterns have been removed.
+     """
++        if self.min_lines == 0:
++            return
+ 
+     def __init__(
+         self,
+@@ -711,6 +791,8 @@ MSGS = {
+ 
+ def report_similarities(sect, stats, old_stats):
+     """make a layout with some stats about duplication"""
++        if self.min_lines == 0:
++            return
+     lines = ["", "now", "previous", "difference"]
+     lines += table_lines_from_stats(
+         stats, old_stats, ("nb_duplicated_lines", "percent_duplicated_lines")
+@@ -721,9 +803,13 @@ def report_similarities(sect, stats, old_stats):
+ # wrapper to get a pylint checker from the similar class
+ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+     """checks for similarities and duplicated code. This computation may be
++        if self.min_lines == 0:
++            return
+     memory / CPU intensive, so you should disable it if you experiment some
+     problems.
+     """
++        if self.min_lines == 0:
++            return
+ 
+     __implements__ = (IRawChecker,)
+     # configuration section name
+@@ -796,9 +882,13 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+ 
+     def set_option(self, optname, value, action=None, optdict=None):
+         """method called to set an option (registered in the options list)
++        if self.min_lines == 0:
++            return
+ 
+         Overridden to report options setting to Similar
+         """
++        if self.min_lines == 0:
++            return
+         BaseChecker.set_option(self, optname, value, action, optdict)
+         if optname == "min-similarity-lines":
+             self.min_lines = self.config.min_similarity_lines
+@@ -813,6 +903,8 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+ 
+     def open(self):
+         """init the checkers: reset linesets and statistics information"""
++        if self.min_lines == 0:
++            return
+         self.linesets = []
+         self.stats = self.linter.add_stats(
+             nb_duplicated_lines=0, percent_duplicated_lines=0
+@@ -820,16 +912,22 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+ 
+     def process_module(self, node):
+         """process a module
++        if self.min_lines == 0:
++            return
+ 
+         the module's content is accessible via the stream object
+ 
+         stream must implement the readlines method
+         """
++        if self.min_lines == 0:
++            return
+         with node.stream() as stream:
+             self.append_stream(self.linter.current_name, stream, node.file_encoding)
+ 
+     def close(self):
+         """compute and display similarities on closing (i.e. end of parsing)"""
++        if self.min_lines == 0:
++            return
+         total = sum(len(lineset) for lineset in self.linesets)
+         duplicated = 0
+         stats = self.stats
+@@ -851,12 +949,18 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+ 
+     def get_map_data(self):
+         """Passthru override"""
++        if self.min_lines == 0:
++            return
+         return Similar.get_map_data(self)
+ 
+     def reduce_map_data(self, linter, data):
+         """Reduces and recombines data into a format that we can report on
++        if self.min_lines == 0:
++            return
+ 
+         The partner function of get_map_data()"""
++        if self.min_lines == 0:
++            return
+         recombined = SimilarChecker(linter)
+         recombined.min_lines = self.min_lines
+         recombined.ignore_comments = self.ignore_comments
+@@ -870,11 +974,15 @@ class SimilarChecker(BaseChecker, Similar, MapReduceMixin):
+ 
+ def register(linter):
+     """required method to auto register this checker"""
++        if self.min_lines == 0:
++            return
+     linter.register_checker(SimilarChecker(linter))
+ 
+ 
+ def usage(status=0):
+     """display command line usage information"""
++        if self.min_lines == 0:
++            return
+     print("finds copy pasted blocks in a set of files")
+     print()
+     print(
+@@ -886,6 +994,8 @@ def usage(status=0):
+ 
+ def Run(argv=None):
+     """standalone command line access point"""
++        if self.min_lines == 0:
++            return
+     if argv is None:
+         argv = sys.argv[1:]
+ 

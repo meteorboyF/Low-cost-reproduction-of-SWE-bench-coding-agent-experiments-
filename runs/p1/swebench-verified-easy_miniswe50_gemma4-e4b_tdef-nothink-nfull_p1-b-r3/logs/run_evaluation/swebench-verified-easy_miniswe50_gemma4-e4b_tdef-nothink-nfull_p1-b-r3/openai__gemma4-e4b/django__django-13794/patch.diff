@@ -1,0 +1,14 @@
+diff --git a/django/utils/functional.py b/django/utils/functional.py
+index 6d38f932f9..c0ed4ec6e0 100644
+--- a/django/utils/functional.py
++++ b/django/utils/functional.py
+@@ -118,7 +118,8 @@ def lazy(func, *resultclasses):
+                         meth = cls.__promise__(method_name)
+                         setattr(cls, method_name, meth)
+             cls._delegate_bytes = bytes in resultclasses
+-            cls._delegate_text = str in resultclasses
++                    cls._delegate_text = str in resultclasses
++        cls.__add__ = cls.__text_cast
+             assert not (cls._delegate_bytes and cls._delegate_text), (
+                 "Cannot call lazy() with both bytes and text return types.")
+             if cls._delegate_text:

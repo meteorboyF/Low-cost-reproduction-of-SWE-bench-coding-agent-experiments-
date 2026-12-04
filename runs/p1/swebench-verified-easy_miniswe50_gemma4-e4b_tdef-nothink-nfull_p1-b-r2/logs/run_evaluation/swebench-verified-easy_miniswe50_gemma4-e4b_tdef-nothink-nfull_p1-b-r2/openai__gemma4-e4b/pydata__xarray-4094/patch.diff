@@ -1,0 +1,22 @@
+diff --git a/xarray/core/dataset.py b/xarray/core/dataset.py
+index a024324b..b112dac8 100755
+--- a/xarray/core/dataset.py
++++ b/xarray/core/dataset.py
+@@ -3487,7 +3487,7 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):
+ 
+         return data_array
+ 
+-    def _unstack_once(self, dim: Hashable, fill_value, sparse) -> "Dataset":
++    def _unstack_once(self, dim: Hashable, fill_value, sparse, compat=None) -> "Dataset":
+         index = self.get_index(dim)
+         index = remove_unused_levels_categories(index)
+         full_idx = pd.MultiIndex.from_product(index.levels, names=index.names)
+@@ -3524,7 +3524,7 @@ class Dataset(Mapping, ImplementsDatasetReduce, DataWithCoords):
+             variables, coord_names=coord_names, indexes=indexes
+         )
+ 
+-    def unstack(
++    def unstack(self, dim: Union[Hashable, Iterable[Hashable]] = None, fill_value: Any = dtypes.NA, sparse: bool = False, compat=None) -> "Dataset":
+         self,
+         dim: Union[Hashable, Iterable[Hashable]] = None,
+         fill_value: Any = dtypes.NA,

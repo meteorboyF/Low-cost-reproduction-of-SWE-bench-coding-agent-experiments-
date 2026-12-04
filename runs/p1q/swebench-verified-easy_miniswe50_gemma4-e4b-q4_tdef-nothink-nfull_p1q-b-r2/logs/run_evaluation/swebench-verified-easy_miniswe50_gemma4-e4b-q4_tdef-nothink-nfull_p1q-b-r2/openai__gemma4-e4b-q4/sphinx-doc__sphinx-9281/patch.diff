@@ -1,0 +1,21 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index af6edcae0..ed088a7e8 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -293,12 +293,14 @@ def stringify(annotation: Any) -> str:
+             return annotation
+     elif isinstance(annotation, TypeVar):
+         if annotation.__module__ == 'typing':
+-            return annotation.__name__
++            
++            return f"{getattr(annotation, __module__, unknown)}.{getattr(annotation, __name__, unknown)}"
+         else:
+             return '.'.join([annotation.__module__, annotation.__name__])
+     elif inspect.isNewType(annotation):
+         # Could not get the module where it defiend
+-        return annotation.__name__
++        
++            return f"{getattr(annotation, __module__, unknown)}.{getattr(annotation, __name__, unknown)}"
+     elif not annotation:
+         return repr(annotation)
+     elif annotation is NoneType:

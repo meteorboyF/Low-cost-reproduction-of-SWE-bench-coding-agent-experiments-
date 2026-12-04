@@ -1,0 +1,22 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+old mode 100755
+new mode 100644
+index 7c978c47be..a7f632b4c2
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -1349,3 +1349,15 @@ def z(self):
+         1
+         """
+         return self.args[2]
++def __mul__(self, other):
++    """Multiply a Point by a scalar or expression."""
++    if isinstance(other, (Point, GeometryEntity)): 
++        return NotImplemented
++    try:
++        s = sympify(other)
++        return Point(self.x * s, self.y * s, self.z * s)
++    except TypeError:
++        return NotImplemented
++
++def __rmul__(self, other):
++    return self.__mul__(other)

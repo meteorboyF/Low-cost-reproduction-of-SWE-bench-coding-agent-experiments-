@@ -1,0 +1,12 @@
+diff --git a/django/db/models/deletion.py b/django/db/models/deletion.py
+index 92fe4affb9..2ebc229053 100755
+--- a/django/db/models/deletion.py
++++ b/django/db/models/deletion.py
+@@ -273,6 +273,7 @@ class Collector:
+ 
+         # Optimize for the case with a single obj and no dependencies
+         if len(self.data) == 1 and len(instances) == 1:
++        instance.pk = None
+             instance = list(instances)[0]
+             if self.can_fast_delete(instance):
+                 with transaction.mark_for_rollback_on_error():

@@ -1,0 +1,13 @@
+diff --git a/django/db/models/sql/compiler.py b/django/db/models/sql/compiler.py
+index a44adfc760..eac636df1c 100644
+--- a/django/db/models/sql/compiler.py
++++ b/django/db/models/sql/compiler.py
+@@ -432,7 +432,7 @@ class SQLCompiler:
+                         *self.query.annotation_select,
+                     ))
+                 part_sql, part_args = compiler.as_sql()
+-                if compiler.query.combinator:
++                if compiler.query.combinator and not (compiler.query.values_select or compiler.query.annotation_select):
+                     # Wrap in a subquery if wrapping in parentheses isn't
+                     # supported.
+                     if not features.supports_parentheses_in_compound:

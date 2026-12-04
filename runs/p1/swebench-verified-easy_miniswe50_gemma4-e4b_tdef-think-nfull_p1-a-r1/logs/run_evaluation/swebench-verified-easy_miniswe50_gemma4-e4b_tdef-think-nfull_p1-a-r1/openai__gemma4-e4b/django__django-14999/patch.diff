@@ -1,0 +1,336 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..db549eb94d 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -61,6 +61,8 @@ class CreateModel(ModelOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+             'fields': self.fields,
+         }
+@@ -77,6 +79,7 @@ class CreateModel(ModelOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.add_model(ModelState(
+             app_label,
+             self.name,
+@@ -87,11 +90,13 @@ class CreateModel(ModelOperation):
+         ))
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.create_model(model)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = from_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.delete_model(model)
+@@ -252,6 +257,8 @@ class DeleteModel(ModelOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+         }
+         return (
+@@ -261,14 +268,17 @@ class DeleteModel(ModelOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.remove_model(app_label, self.name_lower)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = from_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.delete_model(model)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.create_model(model)
+@@ -289,9 +299,10 @@ class DeleteModel(ModelOperation):
+ class RenameModel(ModelOperation):
+     """Rename a model."""
+ 
+-    def __init__(self, old_name, new_name):
++    def __init__(self, old_name, new_name, db_table=None):
+         self.old_name = old_name
+         self.new_name = new_name
++self.db_table = db_table
+         super().__init__(old_name)
+ 
+     @cached_property
+@@ -304,6 +315,8 @@ class RenameModel(ModelOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'old_name': self.old_name,
+             'new_name': self.new_name,
+         }
+@@ -314,9 +327,11 @@ class RenameModel(ModelOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.rename_model(app_label, self.old_name, self.new_name)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         new_model = to_state.apps.get_model(app_label, self.new_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, new_model):
+             old_model = from_state.apps.get_model(app_label, self.old_name)
+@@ -368,6 +383,7 @@ class RenameModel(ModelOperation):
+                 )
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         self.new_name_lower, self.old_name_lower = self.old_name_lower, self.new_name_lower
+         self.new_name, self.old_name = self.old_name, self.new_name
+ 
+@@ -422,6 +438,8 @@ class AlterModelTable(ModelOptionOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+             'table': self.table,
+         }
+@@ -432,9 +450,11 @@ class AlterModelTable(ModelOptionOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.alter_model_options(app_label, self.name_lower, {'db_table': self.table})
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         new_model = to_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, new_model):
+             old_model = from_state.apps.get_model(app_label, self.name)
+@@ -453,6 +473,7 @@ class AlterModelTable(ModelOptionOperation):
+                     )
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         return self.database_forwards(app_label, schema_editor, from_state, to_state)
+ 
+     def describe(self):
+@@ -481,6 +502,8 @@ class AlterTogetherOptionOperation(ModelOptionOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+             self.option_name: self.option_value,
+         }
+@@ -491,6 +514,7 @@ class AlterTogetherOptionOperation(ModelOptionOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.alter_model_options(
+             app_label,
+             self.name_lower,
+@@ -498,6 +522,7 @@ class AlterTogetherOptionOperation(ModelOptionOperation):
+         )
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         new_model = to_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, new_model):
+             old_model = from_state.apps.get_model(app_label, self.name)
+@@ -509,6 +534,7 @@ class AlterTogetherOptionOperation(ModelOptionOperation):
+             )
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         return self.database_forwards(app_label, schema_editor, from_state, to_state)
+ 
+     def references_field(self, model_name, name, app_label):
+@@ -561,6 +587,8 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+             'order_with_respect_to': self.order_with_respect_to,
+         }
+@@ -571,6 +599,7 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.alter_model_options(
+             app_label,
+             self.name_lower,
+@@ -578,6 +607,7 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+         )
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         to_model = to_state.apps.get_model(app_label, self.name)
+         if self.allow_migrate_model(schema_editor.connection.alias, to_model):
+             from_model = from_state.apps.get_model(app_label, self.name)
+@@ -596,6 +626,7 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+                 )
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         self.database_forwards(app_label, schema_editor, from_state, to_state)
+ 
+     def references_field(self, model_name, name, app_label):
+@@ -643,6 +674,8 @@ class AlterModelOptions(ModelOptionOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'name': self.name,
+             'options': self.options,
+         }
+@@ -653,6 +686,7 @@ class AlterModelOptions(ModelOptionOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.alter_model_options(
+             app_label,
+             self.name_lower,
+@@ -661,9 +695,11 @@ class AlterModelOptions(ModelOptionOperation):
+         )
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         pass
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         pass
+ 
+     def describe(self):
+@@ -691,12 +727,15 @@ class AlterModelManagers(ModelOptionOperation):
+         )
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.alter_model_managers(app_label, self.name_lower, self.managers)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         pass
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         pass
+ 
+     def describe(self):
+@@ -728,20 +767,25 @@ class AddIndex(IndexOperation):
+         self.index = index
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.add_index(app_label, self.model_name_lower, self.index)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.add_index(model, self.index)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = from_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.remove_index(model, self.index)
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'model_name': self.model_name,
+             'index': self.index,
+         }
+@@ -777,9 +821,11 @@ class RemoveIndex(IndexOperation):
+         self.name = name
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.remove_index(app_label, self.model_name_lower, self.name)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = from_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             from_model_state = from_state.models[app_label, self.model_name_lower]
+@@ -787,6 +833,7 @@ class RemoveIndex(IndexOperation):
+             schema_editor.remove_index(model, index)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             to_model_state = to_state.models[app_label, self.model_name_lower]
+@@ -795,6 +842,8 @@ class RemoveIndex(IndexOperation):
+ 
+     def deconstruct(self):
+         kwargs = {
++"db_table": self.db_table,
++"db_table": self.db_table,
+             'model_name': self.model_name,
+             'name': self.name,
+         }
+@@ -820,14 +869,17 @@ class AddConstraint(IndexOperation):
+         self.constraint = constraint
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.add_constraint(app_label, self.model_name_lower, self.constraint)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.add_constraint(model, self.constraint)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             schema_editor.remove_constraint(model, self.constraint)
+@@ -854,9 +906,11 @@ class RemoveConstraint(IndexOperation):
+         self.name = name
+ 
+     def state_forwards(self, app_label, state):
++if self.db_table: return
+         state.remove_constraint(app_label, self.model_name_lower, self.name)
+ 
+     def database_forwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             from_model_state = from_state.models[app_label, self.model_name_lower]
+@@ -864,6 +918,7 @@ class RemoveConstraint(IndexOperation):
+             schema_editor.remove_constraint(model, constraint)
+ 
+     def database_backwards(self, app_label, schema_editor, from_state, to_state):
++if self.db_table: return
+         model = to_state.apps.get_model(app_label, self.model_name)
+         if self.allow_migrate_model(schema_editor.connection.alias, model):
+             to_model_state = to_state.models[app_label, self.model_name_lower]

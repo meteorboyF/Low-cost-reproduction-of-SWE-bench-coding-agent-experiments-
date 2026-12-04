@@ -1,0 +1,183 @@
+{
+  "instance_id": "django__django-15368",
+  "model_patch": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex f8d848e926..3c234d8241 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -670,7 +670,7 @@ class QuerySet:\n                 when_statements = []\n                 for obj in batch_objs:\n                     attr = getattr(obj, field.attname)\n-                    if not isinstance(attr, Expression):\n+                    if not isinstance(attr, (Expression, F)):\n                         attr = Value(attr, output_field=field)\n                     when_statements.append(When(pk=obj.pk, then=attr))\n                 case_statement = Case(*when_statements, output_field=field)\n",
+  "exit_status": "Submitted",
+  "patch_source": "submission",
+  "empty_patch": false,
+  "edits_test_files": false,
+  "patch_apply_failed": false,
+  "resolved": true,
+  "turns": 11,
+  "attempts": 10,
+  "actions": [
+    "ls",
+    "ls",
+    "ls",
+    "head",
+    "grep",
+    "sed",
+    "malformed",
+    "sed",
+    "git",
+    "cat",
+    "echo",
+    "exit:Submitted"
+  ],
+  "malformed": 1,
+  "prompt_tokens": 42116,
+  "completion_tokens": 2543,
+  "solve_seconds": 144.559,
+  "eval_seconds": 11.831,
+  "raw_output": "THOUGHT: The patch looks correct. It only modifies `django/db/models/query.py` and implements the suggested fix by changing the type check from `isinstance(attr, Expression)` to `isinstance(attr, (Expression, F))`.\n\nI will now submit the final output using the required exact command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).\n\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in <format_example>.\n\n<format_example>\nTHOUGHT: Your reasoning and analysis here\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nFailure to follow these rules will cause your response to be rejected."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nbulk_update() does not work with plain F('...') expressions.\nDescription\n\t\nRepro:\nassign plain F(...) to some model instance field\nsave with bulk_update\nExample:\nCode highlighting:\n>>> from exampleapp.models import SelfRef\n>>> o = SelfRef.objects.all().first()\n>>> o.c8 = F('name')\t# model has char fields 'c8' and 'name'\n>>> SelfRef.objects.bulk_update([o], ['c8'])\n1\n>>> o.refresh_from_db()\n>>> o.c8\n'F(name)'\n>>> from django.db import connection\n>>> connection.queries[-2]\n{'sql': 'UPDATE \"exampleapp_selfref\" SET \"c8\" = CASE WHEN (\"exampleapp_selfref\".\"id\" = 1290012) THEN \\'F(name)\\' ELSE NULL END WHERE \"exampleapp_selfref\".\"id\" IN (1290012)', 'time': '0.001'}\nThe created SQL contains the string repr of F(), instead of resolving to the column name. Looking at the source code, the culprit seems to be a too narrow type check in \u200bhttps://github.com/django/django/blob/2eed554c3fd75dae1beade79f357ffd18d3c4fdf/django/db/models/query.py#L673.\nIt works, if the type check gets replaced by one of these:\nCode highlighting:\n# either do duck type testing\nif not hasattr(attr, 'resolve_expression'):\n\t...\n# or test for F explicitly:\nif not isinstance(attr, (Expression, F)):\n\t...\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n\n<IMPORTANT>This is an interactive process where you will think and issue ONE command, see its result, then think and issue your next command.</IMPORTANT>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide exactly ONE bash command to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You write a single command\n2. The system executes that command in a subshell\n3. You see the result\n4. You write your next command\n\nEach response should include:\n\n1. A **THOUGHT** section where you explain your reasoning and plan\n2. A single bash code block with your command\n\nFormat your responses like demonstrated within the <format_example> block:\n\n<format_example>\nTHOUGHT: Here I explain my reasoning process, analysis of the current situation,\nand what I'm trying to accomplish with the command below.\n\n```mswea_bash_command\nyour_command_here\n```\n</format_example>\n\nCommands must be specified in a single bash code block:\n\n```mswea_bash_command\nyour_command_here\n```\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include a THOUGHT section explaining your reasoning\n- Your response MUST include EXACTLY ONE bash code block\n- This bash block MUST contain EXACTLY ONE command (or a set of commands connected with && or ||)\n- If you include zero or multiple bash blocks, or no command at all, YOUR RESPONSE WILL FAIL\n- Do NOT try to run multiple independent commands in separate blocks in one response\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```mswea_bash_command\nls -la\n```\n</example_response>\n\nExample of an INCORRECT response:\n\n<example_response>\nTHOUGHT: I need to examine the codebase and then look at a specific file. I'll run multiple commands to do this.\n\n```mswea_bash_command\nls -la\n```\n\nNow I'll read the file:\n\n```mswea_bash_command\ncat file.txt\n```\n</example_response>\n\nIf you need to run multiple commands, either:\n\n1. Combine them in one block using && or ||\n```mswea_bash_command\ncommand1 && command2 || echo \"Error occurred\"\n```\n\n2. Wait for the first command to complete, see its output, then issue the next command in your following response.\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The user wants me to fix a bug in Django where `bulk_update` does not correctly handle plain `F('...')` expressions when they are assigned to model instance fields. The PR description points to a narrow type check in `django/db/models/query.py` around line 673, suggesting it should check for `Expression` or `F` explicitly, or use duck typing (`hasattr(attr, 'resolve_expression')`).\n\nSince I don't have the full codebase structure, I need to start by listing the files to locate `django/db/models/query.py` or related files, assuming this is a Django project environment. I will start by listing the files in the current directory.\n\n```mswea_bash_command\nls -F\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\nAUTHORS\nCONTRIBUTING.rst\nDjango.egg-info/\nGruntfile.js\nINSTALL\nLICENSE\nLICENSE.python\nMANIFEST.in\nREADME.rst\ndjango/\ndocs/\nextras/\njs_tests/\npackage.json\npyproject.toml\nscripts/\nsetup.cfg\nsetup.py\ntests/\ntox.ini\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The file listing shows a `django/` directory, which is where the relevant code likely resides. The PR description specifically mentions `django/db/models/query.py`. I need to navigate into the `django/` directory and then look for `db/models/query.py` to apply the fix. I will start by listing the contents of the `django/` directory.\n\n```mswea_bash_command\nls django/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\n__main__.py\n__pycache__\napps\nconf\ncontrib\ncore\ndb\ndispatch\nforms\nhttp\nmiddleware\nshortcuts.py\ntemplate\ntemplatetags\ntest\nurls\nutils\nviews\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have found the `db` directory. Following the path suggested in the PR description, I need to look inside `django/db/models/` for `query.py`. I will list the contents of `django/db/models/`.\n\n```mswea_bash_command\nls django/db/models/\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n__init__.py\naggregates.py\nbase.py\nconstants.py\nconstraints.py\ndeletion.py\nenums.py\nexpressions.py\nfields\nfunctions\nindexes.py\nlookups.py\nmanager.py\noptions.py\nquery.py\nquery_utils.py\nsignals.py\nsql\nutils.py\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I have located `query.py` inside `django/db/models/`. The PR description suggests modifying this file around line 673 to change a type check. I will now examine the contents of `django/db/models/query.py` to find the relevant code block.\n\n```mswea_bash_command\nhead -n 100 django/db/models/query.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n\"\"\"\nThe main QuerySet implementation. This provides the public API for the ORM.\n\"\"\"\n\nimport copy\nimport operator\nimport warnings\nfrom itertools import chain, islice\n\nimport django\nfrom django.conf import settings\nfrom django.core import exceptions\nfrom django.db import (\n    DJANGO_VERSION_PICKLE_KEY, IntegrityError, NotSupportedError, connections,\n    router, transaction,\n)\nfrom django.db.models import AutoField, DateField, DateTimeField, sql\nfrom django.db.models.constants import LOOKUP_SEP, OnConflict\nfrom django.db.models.deletion import Collector\nfrom django.db.models.expressions import Case, Expression, F, Ref, Value, When\nfrom django.db.models.functions import Cast, Trunc\nfrom django.db.models.query_utils import FilteredRelation, Q\nfrom django.db.models.sql.constants import CURSOR, GET_ITERATOR_CHUNK_SIZE\nfrom django.db.models.utils import create_namedtuple_class, resolve_callables\nfrom django.utils import timezone\nfrom django.utils.deprecation import RemovedInDjango50Warning\nfrom django.utils.functional import cached_property, partition\n\n# The maximum number of results to fetch in a get() query.\nMAX_GET_RESULTS = 21\n\n# The maximum number of items to display in a QuerySet.__repr__\nREPR_OUTPUT_SIZE = 20\n\n\nclass BaseIterable:\n    def __init__(self, queryset, chunked_fetch=False, chunk_size=GET_ITERATOR_CHUNK_SIZE):\n        self.queryset = queryset\n        self.chunked_fetch = chunked_fetch\n        self.chunk_size = chunk_size\n\n\nclass ModelIterable(BaseIterable):\n    \"\"\"Iterable that yields a model instance for each row.\"\"\"\n\n    def __iter__(self):\n        queryset = self.queryset\n        db = queryset.db\n        compiler = queryset.query.get_compiler(using=db)\n        # Execute the query. This will also fill compiler.select, klass_info,\n        # and annotations.\n        results = compiler.execute_sql(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size)\n        select, klass_info, annotation_col_map = (compiler.select, compiler.klass_info,\n                                                  compiler.annotation_col_map)\n        model_cls = klass_info['model']\n        select_fields = klass_info['select_fields']\n        model_fields_start, model_fields_end = select_fields[0], select_fields[-1] + 1\n        init_list = [f[0].target.attname\n                     for f in select[model_fields_start:model_fields_end]]\n        related_populators = get_related_populators(klass_info, select, db)\n        known_related_objects = [\n            (field, related_objs, operator.attrgetter(*[\n                field.attname\n                if from_field == 'self' else\n                queryset.model._meta.get_field(from_field).attname\n                for from_field in field.from_fields\n            ])) for field, related_objs in queryset._known_related_objects.items()\n        ]\n        for row in compiler.results_iter(results):\n            obj = model_cls.from_db(db, init_list, row[model_fields_start:model_fields_end])\n            for rel_populator in related_populators:\n                rel_populator.populate(row, obj)\n            if annotation_col_map:\n                for attr_name, col_pos in annotation_col_map.items():\n                    setattr(obj, attr_name, row[col_pos])\n\n            # Add the known related objects to the model.\n            for field, rel_objs, rel_getter in known_related_objects:\n                # Avoid overwriting objects loaded by, e.g., select_related().\n                if field.is_cached(obj):\n                    continue\n                rel_obj_id = rel_getter(obj)\n                try:\n                    rel_obj = rel_objs[rel_obj_id]\n                except KeyError:\n                    pass  # May happen in qs1 | qs2 scenarios.\n                else:\n                    setattr(obj, field.name, rel_obj)\n\n            yield obj\n\n\nclass ValuesIterable(BaseIterable):\n    \"\"\"\n    Iterable returned by QuerySet.values() that yields a dict for each row.\n    \"\"\"\n\n    def __iter__(self):\n        queryset = self.queryset\n        query = queryset.query\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output shows the beginning of `query.py`. The PR description mentions line 673 and a type check related to `F(...)` expressions in `bulk_update`. Since I don't see line 673 in the snippet, I need to scroll down or search for where `bulk_update` logic or field assignment validation might occur. The snippet ends mid-function definition. I will use `grep` to search for `bulk_update` or related logic to pinpoint the area of change.\n\n```mswea_bash_command\ngrep -n \"bulk_update\" django/db/models/query.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n639:    def bulk_update(self, objs, fields, batch_size=None):\n646:            raise ValueError('Field names must be given to bulk_update().')\n649:            raise ValueError('All bulk_update() objects must have a primary key set.')\n652:            raise ValueError('bulk_update() can only be used with concrete fields.')\n654:            raise ValueError('bulk_update() cannot be used with primary key fields.')\n658:            obj._prepare_related_fields_for_save(operation_name='bulk_update', fields=fields)\n686:    bulk_update.alters_data = True\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The output shows `bulk_update` starting around line 639, and line 686 is where `bulk_update.alters_data = True` is set. The PR description mentions a type check in `query.py#L673`. Line 673 is likely within the logic that processes the fields being updated.\n\nThe PR suggests changing a type check that currently rejects `F(...)` expressions. I need to find the code block that performs this check. Since the provided output is truncated, I will now read the lines around 673 to see the exact check.\n\n```mswea_bash_command\nsed -n '660,690p' django/db/models/query.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n        # and once in the WHEN. Each field will also have one CAST.\n        connection = connections[self.db]\n        max_batch_size = connection.ops.bulk_batch_size(['pk', 'pk'] + fields, objs)\n        batch_size = min(batch_size, max_batch_size) if batch_size else max_batch_size\n        requires_casting = connection.features.requires_casted_case_in_updates\n        batches = (objs[i:i + batch_size] for i in range(0, len(objs), batch_size))\n        updates = []\n        for batch_objs in batches:\n            update_kwargs = {}\n            for field in fields:\n                when_statements = []\n                for obj in batch_objs:\n                    attr = getattr(obj, field.attname)\n                    if not isinstance(attr, Expression):\n                        attr = Value(attr, output_field=field)\n                    when_statements.append(When(pk=obj.pk, then=attr))\n                case_statement = Case(*when_statements, output_field=field)\n                if requires_casting:\n                    case_statement = Cast(case_statement, output_field=field)\n                update_kwargs[field.attname] = case_statement\n            updates.append(([obj.pk for obj in batch_objs], update_kwargs))\n        rows_updated = 0\n        with transaction.atomic(using=self.db, savepoint=False):\n            for pks, update_kwargs in updates:\n                rows_updated += self.filter(pk__in=pks).update(**update_kwargs)\n        return rows_updated\n    bulk_update.alters_data = True\n\n    def get_or_create(self, defaults=None, **kwargs):\n        \"\"\"\n        Look up an object with the given kwargs, creating one if necessary.\n</output>"
+    },
+    {
+      "role": "user",
+      "content": "Format error:\n\n<error>\nExpected exactly 1 action, found 2.\n</error>\n\nHere is general guidance on how to format your response:\n\nPlease always provide EXACTLY ONE action in triple backticks, found 2 actions.\n\nPlease format your action in triple backticks as shown in <response_example>.\n\n<response_example>\nHere are some thoughts about why you want to perform the action.\n\n```mswea_bash_command\n<action>\n```\n</response_example>\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that)."
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: I apologize for the previous formatting error. I need to apply the fix suggested in the PR description to the code snippet I just retrieved from `django/db/models/query.py`.\n\nThe relevant section is:\n```python\n                for obj in batch_objs:\n                    attr = getattr(obj, field.attname)\n                    if not isinstance(attr, Expression):\n                        attr = Value(attr, output_field=field)\n                    when_statements.append(When(pk=obj.pk, then=attr))\n```\n\nThe PR suggests changing `if not isinstance(attr, Expression):` to check for `Expression` or `F` explicitly, or using duck typing. Since `F` inherits from `Expression` in modern Django, checking for `Expression` might be too broad if it excludes something else, but the PR specifically mentions the issue is when `attr` *is* an `F` expression, but the check fails to treat it correctly, leading to it being wrapped in `Value()`.\n\nThe suggestion is:\n1. Duck type testing: `if not hasattr(attr, 'resolve_expression'):`\n2. Explicitly test for `F`: `if not isinstance(attr, (Expression, F)):`\n\nGiven the context of `bulk_update` where we are building `When` clauses, we want to avoid wrapping things that are already expressions (like `F` or `Case`). If `attr` is an `F` expression, it *is* an `Expression`. The problem description implies that when `attr` is `F('name')`, it is *not* being treated as an expression that should be used directly in `When(then=attr)`.\n\nIf I use `if not isinstance(attr, (Expression, F)):`, since `F` is an `Expression`, this is equivalent to `if not isinstance(attr, Expression):` unless there's a subtle difference in how Django handles `F` vs `Expression` in this context, or if the original check was flawed because `F` objects don't behave exactly like base `Expression` objects in this specific check.\n\nThe PR suggests replacing the check with one that explicitly allows `F`. Let's implement the explicit check: `if not isinstance(attr, (Expression, F)):`.\n\nI will use `sed` to replace the line:\n`if not isinstance(attr, Expression):`\nwith:\n`if not isinstance(attr, (Expression, F)):`\n\nI need to be careful with line numbers, but since I have the content, I'll use a pattern match replacement.\n\nThe line is: `if not isinstance(attr, Expression):`\n\n```mswea_bash_command\nsed -i 's/if not isinstance(attr, Expression):/if not isinstance(attr, (Expression, F)):/g' django/db/models/query.py\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The change has been applied to `django/db/models/query.py`. Now I need to follow the submission steps:\n1. Create the patch file.\n2. Verify the patch.\n3. Submit the patch using the exact required command.\n\nI will now create the patch file.\n\n```mswea_bash_command\ngit diff -- django/db/models/query.py > patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch file `patch.txt` has been created. I will now inspect its content to ensure it only contains the intended change to `django/db/models/query.py` and that the headers are correct, as per the instructions.\n\n```mswea_bash_command\ncat patch.txt\n```"
+    },
+    {
+      "role": "user",
+      "content": "<returncode>0</returncode>\n<output>\ndiff --git a/django/db/models/query.py b/django/db/models/query.py\nindex f8d848e926..3c234d8241 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -670,7 +670,7 @@ class QuerySet:\n                 when_statements = []\n                 for obj in batch_objs:\n                     attr = getattr(obj, field.attname)\n-                    if not isinstance(attr, Expression):\n+                    if not isinstance(attr, (Expression, F)):\n                         attr = Value(attr, output_field=field)\n                     when_statements.append(When(pk=obj.pk, then=attr))\n                 case_statement = Case(*when_statements, output_field=field)\n</output>"
+    },
+    {
+      "role": "assistant",
+      "content": "THOUGHT: The patch looks correct. It only modifies `django/db/models/query.py` and implements the suggested fix by changing the type check from `isinstance(attr, Expression)` to `isinstance(attr, (Expression, F))`.\n\nI will now submit the final output using the required exact command.\n\n```mswea_bash_command\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```"
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/django/db/models/query.py b/django/db/models/query.py\nindex f8d848e926..3c234d8241 100644\n--- a/django/db/models/query.py\n+++ b/django/db/models/query.py\n@@ -670,7 +670,7 @@ class QuerySet:\n                 when_statements = []\n                 for obj in batch_objs:\n                     attr = getattr(obj, field.attname)\n-                    if not isinstance(attr, Expression):\n+                    if not isinstance(attr, (Expression, F)):\n                         attr = Value(attr, output_field=field)\n                     when_statements.append(When(pk=obj.pk, then=attr))\n                 case_statement = Case(*when_statements, output_field=field)\n"
+    }
+  ],
+  "eval": {
+    "instance_id": "django__django-15368",
+    "status": "resolved",
+    "resolved": true,
+    "patch_successfully_applied": true,
+    "tests_status": {
+      "FAIL_TO_PASS": {
+        "success": [
+          "test_f_expression (queries.test_bulk_update.BulkUpdateTests)"
+        ],
+        "failure": []
+      },
+      "PASS_TO_PASS": {
+        "success": [
+          "test_batch_size (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_foreign_keys_do_not_lookup (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_functions (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_multiple_fields (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_set_field_to_null (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_set_mixed_fields_to_null (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_simple (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_unsaved_models (queries.test_bulk_update.BulkUpdateNoteTests)",
+          "test_booleanfield (queries.test_bulk_update.BulkUpdateTests)",
+          "test_custom_db_columns (queries.test_bulk_update.BulkUpdateTests)",
+          "test_custom_pk (queries.test_bulk_update.BulkUpdateTests)",
+          "test_datetime_field (queries.test_bulk_update.BulkUpdateTests)",
+          "test_empty_objects (queries.test_bulk_update.BulkUpdateTests)",
+          "test_falsey_pk_value (queries.test_bulk_update.BulkUpdateTests)",
+          "test_field_references (queries.test_bulk_update.BulkUpdateTests)",
+          "test_inherited_fields (queries.test_bulk_update.BulkUpdateTests)",
+          "test_invalid_batch_size (queries.test_bulk_update.BulkUpdateTests)",
+          "test_ipaddressfield (queries.test_bulk_update.BulkUpdateTests)",
+          "test_json_field (queries.test_bulk_update.BulkUpdateTests)",
+          "test_large_batch (queries.test_bulk_update.BulkUpdateTests)",
+          "test_no_fields (queries.test_bulk_update.BulkUpdateTests)",
+          "test_nonexistent_field (queries.test_bulk_update.BulkUpdateTests)",
+          "test_nullable_fk_after_related_save (queries.test_bulk_update.BulkUpdateTests)",
+          "test_only_concrete_fields_allowed (queries.test_bulk_update.BulkUpdateTests)",
+          "test_unsaved_parent (queries.test_bulk_update.BulkUpdateTests)",
+          "test_unspecified_unsaved_parent (queries.test_bulk_update.BulkUpdateTests)",
+          "test_update_custom_primary_key (queries.test_bulk_update.BulkUpdateTests)",
+          "test_update_primary_key (queries.test_bulk_update.BulkUpdateTests)",
+          "test_updated_rows_when_passing_duplicates (queries.test_bulk_update.BulkUpdateTests)"
+        ],
+        "failure": []
+      },
+      "FAIL_TO_FAIL": {
+        "success": [],
+        "failure": []
+      },
+      "PASS_TO_FAIL": {
+        "success": [],
+        "failure": []
+      }
+    },
+    "eval_seconds": 11.831
+  }
+}

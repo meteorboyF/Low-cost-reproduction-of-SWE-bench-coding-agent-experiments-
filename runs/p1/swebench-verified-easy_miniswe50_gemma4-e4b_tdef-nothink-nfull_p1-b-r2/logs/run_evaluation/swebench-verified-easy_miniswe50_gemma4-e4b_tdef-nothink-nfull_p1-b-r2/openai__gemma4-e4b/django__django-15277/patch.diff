@@ -1,0 +1,13 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index f30b523346..9fb33def1a 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -141,6 +141,8 @@ class Field(RegisterLookupMixin):
+         self._verbose_name = verbose_name  # Store original for deconstruction
+         self.primary_key = primary_key
+         self.max_length, self._unique = max_length, unique
++      if self.max_length is not None:
++                  self.validators.append(validators.MaxLengthValidator(self.max_length))
+         self.blank, self.null = blank, null
+         self.remote_field = rel
+         self.is_relation = self.remote_field is not None

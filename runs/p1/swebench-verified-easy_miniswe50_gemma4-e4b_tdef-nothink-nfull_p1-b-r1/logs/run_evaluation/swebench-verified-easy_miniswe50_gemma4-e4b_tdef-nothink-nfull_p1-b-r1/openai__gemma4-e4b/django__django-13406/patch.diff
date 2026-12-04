@@ -1,0 +1,24 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index b48d0df9c0..bffc1e5beb 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -92,6 +92,7 @@ class ModelIterable(BaseIterable):
+ 
+ 
+ class ValuesIterable(BaseIterable):
++    def __iter__(self):
+     """
+     Iterable returned by QuerySet.values() that yields a dict for each row.
+     """
+@@ -109,7 +110,10 @@ class ValuesIterable(BaseIterable):
+         ]
+         indexes = range(len(names))
+         for row in compiler.results_iter(chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size):
+-            yield {names[i]: row[i] for i in indexes}
++            result_dict = {}
++            for i in indexes:
++                result_dict[names[i]] = row[i]
++            yield result_dict
+ 
+ 
+ class ValuesListIterable(BaseIterable):

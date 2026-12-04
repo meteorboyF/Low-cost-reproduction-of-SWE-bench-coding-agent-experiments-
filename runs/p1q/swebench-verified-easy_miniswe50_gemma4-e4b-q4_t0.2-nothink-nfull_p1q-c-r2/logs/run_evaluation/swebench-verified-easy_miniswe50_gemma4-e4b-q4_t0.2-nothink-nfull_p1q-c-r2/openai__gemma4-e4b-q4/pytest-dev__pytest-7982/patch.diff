@@ -1,0 +1,25 @@
+diff --git a/src/pytest/collect.py b/src/pytest/collect.py
+index 2edf4470f..33e50e3a4 100644
+--- a/src/pytest/collect.py
++++ b/src/pytest/collect.py
+@@ -20,20 +20,3 @@ COLLECT_FAKEMODULE_ATTRIBUTES = [
+ ]
+ 
+ 
+-class FakeCollectModule(ModuleType):
+-    def __init__(self) -> None:
+-        super().__init__("pytest.collect")
+-        self.__all__ = list(COLLECT_FAKEMODULE_ATTRIBUTES)
+-        self.__pytest = pytest
+-
+-    def __dir__(self) -> List[str]:
+-        return dir(super()) + self.__all__
+-
+-    def __getattr__(self, name: str) -> Any:
+-        if name not in self.__all__:
+-            raise AttributeError(name)
+-        warnings.warn(PYTEST_COLLECT_MODULE.format(name=name), stacklevel=2)
+-        return getattr(pytest, name)
+-
+-
+-sys.modules["pytest.collect"] = FakeCollectModule()

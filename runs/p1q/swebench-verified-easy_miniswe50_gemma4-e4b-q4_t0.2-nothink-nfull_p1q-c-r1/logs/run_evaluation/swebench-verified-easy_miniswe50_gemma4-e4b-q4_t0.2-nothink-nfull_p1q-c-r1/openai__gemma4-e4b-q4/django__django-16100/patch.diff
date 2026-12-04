@@ -1,0 +1,13 @@
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index 5f07a4208a..d52903c928 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -693,7 +693,7 @@ class ModelAdmin(BaseModelAdmin):
+         info = self.opts.app_label, self.opts.model_name
+ 
+         return [
+-            path("", wrap(self.changelist_view), name="%s_%s_changelist" % info),
++            path("", transaction.atomic(lambda: wrap(self.changelist_view)), name="%s_%s_changelist" % info),
+             path("add/", wrap(self.add_view), name="%s_%s_add" % info),
+             path(
+                 "<path:object_id>/history/",

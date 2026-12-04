@@ -1,0 +1,19 @@
+--- a/django/contrib/admin/views/autocomplete.py
++++ b/django/contrib/admin/views/autocomplete.py
+@@ -61,10 +61,14 @@
+         if not model_admin.to_field_allowed(request, to_field_name):
+             raise PermissionDenied
+ 
++    def serialize_result(self, obj, to_field_name):
++        return {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++
+         return JsonResponse({
+-            'results': [
+-                {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
+-                for obj in context['object_list']
+-            ],
++            'results': [
++                self.serialize_result(obj, to_field_name) for obj in context['object_list']
++            ],
+             'pagination': {'more': context['page_obj'].has_next()},
+         })

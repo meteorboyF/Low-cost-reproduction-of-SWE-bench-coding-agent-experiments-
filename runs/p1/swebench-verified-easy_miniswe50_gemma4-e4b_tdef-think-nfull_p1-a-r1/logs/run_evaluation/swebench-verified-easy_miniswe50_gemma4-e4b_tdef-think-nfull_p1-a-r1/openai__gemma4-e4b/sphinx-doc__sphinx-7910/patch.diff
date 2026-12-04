@@ -1,0 +1,20 @@
+diff --git a/sphinx/util/inspect.py b/sphinx/util/inspect.py
+index 441f850d1..f2fb33ffc 100644
+--- a/sphinx/util/inspect.py
++++ b/sphinx/util/inspect.py
+@@ -477,6 +477,7 @@ def signature(subject: Callable, bound_method: bool = False, follow_wrapped: boo
+ 
+     if bound_method:
+         if inspect.ismethod(subject):
++        subject = unwrap_all(subject)
+             # ``inspect.signature()`` considers the subject is a bound method and removes
+             # first argument from signature.  Therefore no skips are needed here.
+             pass
+@@ -650,6 +651,7 @@ class Signature:
+             # client gives a hint that the subject is a bound method
+ 
+             if inspect.ismethod(subject):
++        subject = unwrap_all(subject)
+                 # inspect.signature already considers the subject is bound method.
+                 # So it is not need to skip first argument.
+                 self.skip_first_argument = False

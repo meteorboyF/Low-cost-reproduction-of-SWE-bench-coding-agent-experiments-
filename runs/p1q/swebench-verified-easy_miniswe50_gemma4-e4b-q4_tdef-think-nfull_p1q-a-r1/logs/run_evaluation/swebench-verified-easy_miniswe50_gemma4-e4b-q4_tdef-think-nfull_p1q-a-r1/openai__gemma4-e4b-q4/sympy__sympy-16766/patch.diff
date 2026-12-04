@@ -1,0 +1,14 @@
+diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py
+index a3f031073..817fcc518 100644
+--- a/sympy/printing/pycode.py
++++ b/sympy/printing/pycode.py
+@@ -76,6 +76,9 @@ def _print_known_const(self, expr):
+ 
+ 
+ class AbstractPythonCodePrinter(CodePrinter):
++    def _print_Indexed(self, expr):
++        base, *index = expr.args
++        return "{}[{}]".format(str(base), ", ".join([self._print(ind) for ind in index]))
+     printmethod = "_pythoncode"
+     language = "Python"
+     standard = "python3"

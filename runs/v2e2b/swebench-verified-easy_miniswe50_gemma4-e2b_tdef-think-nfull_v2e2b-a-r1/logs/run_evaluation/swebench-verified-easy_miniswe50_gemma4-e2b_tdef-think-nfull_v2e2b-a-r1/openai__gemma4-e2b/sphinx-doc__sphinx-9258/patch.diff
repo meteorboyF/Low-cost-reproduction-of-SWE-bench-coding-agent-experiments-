@@ -1,0 +1,33 @@
+diff --git a/sphinx/ext/autodoc/typehints.py b/sphinx/ext/autodoc/typehints.py
+index af4b47bb0..c5d33db94 100644
+--- a/sphinx/ext/autodoc/typehints.py
++++ b/sphinx/ext/autodoc/typehints.py
+@@ -145,10 +145,25 @@ def augment_descriptions_with_types(
+                 # :param xxx yyy:
+                 name = ' '.join(parts[2:])
+                 has_description.add(name)
+-                has_type.add(name)
++                # Extract type string which might contain '|'
++                type_spec = ' '.join(parts[len(parts) - 1:])
++                if type_spec:
++                    types = [t.strip() for t in type_spec.split('|')]
++                    has_type.add(name)
++                    for t in types:
++                        has_type.add(f"{name} ({t})") # Track individual types
+         elif parts[0] == 'type':
+-            name = ' '.join(parts[1:])
+-            has_type.add(name)
++            # Handle :type name: type1 | type2
++            name_type_str = ' '.join(parts[1:])
++            if ':' in name_type_str:
++                name, type_spec = name_type_str.split(':', 1)
++                if type_spec:
++                    types = [t.strip() for t in type_spec.split('|')]
++                    has_type.add(name)
++                    for t in types:
++                        has_type.add(f"{name} ({t})")
++            else:
++                has_type.add(name_type_str)
+         elif parts[0] == 'return':
+             has_description.add('return')
+         elif parts[0] == 'rtype':

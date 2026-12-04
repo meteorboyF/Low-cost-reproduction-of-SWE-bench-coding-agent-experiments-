@@ -1,0 +1,41 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..7136aca327 100755
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -22,6 +22,7 @@
+ import warnings
+ 
+ from sympy.core import S, sympify, Expr
++from sympy.core.mul import Mul
+ from sympy.core.compatibility import is_sequence
+ from sympy.core.containers import Tuple
+ from sympy.simplify import nsimplify, simplify
+@@ -55,7 +56,7 @@ class Point(GeometryEntity):
+         coordinates of a point need to be changed by adding or
+         removing zeros.  Possible values are `'warn'`, `'error'`, or
+         `ignore` (default).  No warning or error is given when `*args`
+-        is empty and `dim` is given. An error is always raised when
++        is empty and `dim` is given. An error is always raise ed when
+         trying to remove nonzero coordinates.
+ 
+ 
+@@ -214,6 +215,10 @@ def __add__(self, other):
+ 
+         """
+         try:
++            if isinstance(other, Mul) and isinstance(other.args[-1], Point):
++                return self + other.args[-1].scale(other.args[0])
++            raise e
++        except TypeError as e:
+             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
+         except TypeError:
+             raise GeometryError("Don't know how to add {} and a Point object".format(other))
+@@ -434,7 +439,7 @@ def distance(self, other):
+     def dot(self, p):
+         """Return dot product of self with another Point."""
+         if not is_sequence(p):
+-            p = Point(p)  # raise the error via Point
++            p = Point(p)  # raise e the error via Point
+         return Add(*(a*b for a, b in zip(self, p)))
+ 
+     def equals(self, other):

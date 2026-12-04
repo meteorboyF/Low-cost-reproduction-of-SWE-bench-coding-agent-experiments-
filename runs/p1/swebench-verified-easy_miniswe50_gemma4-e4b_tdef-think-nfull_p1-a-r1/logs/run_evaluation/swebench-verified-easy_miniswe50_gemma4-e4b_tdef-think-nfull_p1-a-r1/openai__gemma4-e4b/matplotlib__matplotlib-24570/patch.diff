@@ -1,0 +1,93 @@
+diff --git a/lib/matplotlib/offsetbox.py b/lib/matplotlib/offsetbox.py
+index 3a506543ac..ab1a199b98 100644
+--- a/lib/matplotlib/offsetbox.py
++++ b/lib/matplotlib/offsetbox.py
+@@ -96,7 +96,7 @@ def _get_packed_offsets(widths, total, sep, mode="fixed"):
+ 
+     if mode == "fixed":
+         offsets_ = np.cumsum([0] + [w + sep for w in widths])
+-        offsets = offsets_[:-1]
++        offsets = [height - h + d for h, d in hd_list]ffsets_[:-1]
+         if total is None:
+             total = offsets_[-1] - sep
+         return total, offsets
+@@ -111,7 +111,7 @@ def _get_packed_offsets(widths, total, sep, mode="fixed"):
+         else:
+             sep = 0
+         offsets_ = np.cumsum([0] + [w + sep for w in widths])
+-        offsets = offsets_[:-1]
++        offsets = [height - h + d for h, d in hd_list]ffsets_[:-1]
+         return total, offsets
+ 
+     elif mode == "equal":
+@@ -167,11 +167,15 @@ def _get_aligned_offsets(hd_list, height, align="baseline"):
+         height = height_descent + descent
+         offsets = [0. for h, d in hd_list]
+     elif align in ["left", "top"]:
++        descent = 0.
++        offsets = [height - h + d for h, d in hd_list]
+         descent = 0.
+         offsets = [d for h, d in hd_list]
+     elif align in ["right", "bottom"]:
+         descent = 0.
+-        offsets = [height - h + d for h, d in hd_list]
++        offsets = [d for h, d in hd_list]
++        descent = 0.
++        offsets = [d for h, d in hd_list]
+     elif align == "center":
+         descent = 0.
+         offsets = [(height - h) * .5 + d for h, d in hd_list]
+@@ -339,7 +343,7 @@ class OffsetBox(martist.Artist):
+ 
+     def get_extent(self, renderer):
+         """Return a tuple ``width, height, xdescent, ydescent`` of the box."""
+-        w, h, xd, yd, offsets = self.get_extent_offsets(renderer)
++        w, h, xd, yd, offsets = [height - h + d for h, d in hd_list]elf.get_extent_offsets(renderer)
+         return w, h, xd, yd
+ 
+     def get_window_extent(self, renderer=None):
+@@ -359,7 +363,7 @@ class OffsetBox(martist.Artist):
+         Update the location of children if necessary and draw them
+         to the given *renderer*.
+         """
+-        w, h, xdescent, ydescent, offsets = self.get_extent_offsets(renderer)
++        w, h, xdescent, ydescent, offsets = [height - h + d for h, d in hd_list]elf.get_extent_offsets(renderer)
+         px, py = self.get_offset(w, h, xdescent, ydescent, renderer)
+         for c, (ox, oy) in zip(self.get_visible_children(), offsets):
+             c.set_offset((px + ox, py + oy))
+@@ -437,7 +441,7 @@ class VPacker(PackerBase):
+         whd_list = [(w, h, xd, (h - yd)) for w, h, xd, yd in whd_list]
+ 
+         wd_list = [(w, xd) for w, h, xd, yd in whd_list]
+-        width, xdescent, xoffsets = _get_aligned_offsets(wd_list,
++        width, xdescent, xoffsets = [height - h + d for h, d in hd_list]get_aligned_offsets(wd_list,
+                                                          self.width,
+                                                          self.align)
+ 
+@@ -447,7 +451,7 @@ class VPacker(PackerBase):
+ 
+         yoffsets = yoffsets_ + [yd for w, h, xd, yd in whd_list]
+         ydescent = height - yoffsets[0]
+-        yoffsets = height - yoffsets
++        yoffsets = [height - h + d for h, d in hd_list]eight - yoffsets
+ 
+         yoffsets = yoffsets - ydescent
+ 
+@@ -475,7 +479,7 @@ class HPacker(PackerBase):
+             return 2 * pad, 2 * pad, pad, pad, []
+ 
+         hd_list = [(h, yd) for w, h, xd, yd in whd_list]
+-        height, ydescent, yoffsets = _get_aligned_offsets(hd_list,
++        height, ydescent, yoffsets = [height - h + d for h, d in hd_list]get_aligned_offsets(hd_list,
+                                                           self.height,
+                                                           self.align)
+ 
+@@ -541,7 +545,7 @@ class PaddedBox(OffsetBox):
+ 
+     def draw(self, renderer):
+         # docstring inherited
+-        w, h, xdescent, ydescent, offsets = self.get_extent_offsets(renderer)
++        w, h, xdescent, ydescent, offsets = [height - h + d for h, d in hd_list]elf.get_extent_offsets(renderer)
+         px, py = self.get_offset(w, h, xdescent, ydescent, renderer)
+         for c, (ox, oy) in zip(self.get_visible_children(), offsets):
+             c.set_offset((px + ox, py + oy))

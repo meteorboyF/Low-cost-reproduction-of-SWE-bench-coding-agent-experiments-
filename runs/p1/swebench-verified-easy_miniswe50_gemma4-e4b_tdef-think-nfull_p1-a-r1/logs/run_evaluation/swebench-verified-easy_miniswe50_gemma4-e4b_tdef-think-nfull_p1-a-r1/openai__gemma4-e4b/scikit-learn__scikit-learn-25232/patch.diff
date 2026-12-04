@@ -1,0 +1,27 @@
+diff --git a/sklearn/impute/_base.py b/sklearn/impute/_base.py
+index ab92e8397..8814135e1 100644
+--- a/sklearn/impute/_base.py
++++ b/sklearn/impute/_base.py
+@@ -84,7 +84,7 @@ class _BaseImputer(TransformerMixin, BaseEstimator):
+     }
+ 
+     def __init__(
+-        self, *, missing_values=np.nan, add_indicator=False, keep_empty_features=False
++        self, *, missing_values=np.nan, fill_value=0, fill_value=0, add_indicator=False, keep_empty_features=False
+     ):
+         self.missing_values = missing_values
+         self.add_indicator = add_indicator
+diff --git a/sklearn/impute/_iterative.py b/sklearn/impute/_iterative.py
+index 1d918bc0c..eac482d21 100644
+--- a/sklearn/impute/_iterative.py
++++ b/sklearn/impute/_iterative.py
+@@ -112,6 +112,9 @@ class IterativeImputer(_BaseImputer):
+         imputed target feature. Can provide significant speed-up when the
+         number of features is huge. If `None`, all features will be used.
+ 
++        fill_value : int or np.nan, default=0\n
++        Constant value used when initial_strategy=\constant\. This allows\n
++        defining a specific constant value, including np.nan.
+     initial_strategy : {'mean', 'median', 'most_frequent', 'constant'}, \
+             default='mean'
+         Which strategy to use to initialize the missing values. Same as the

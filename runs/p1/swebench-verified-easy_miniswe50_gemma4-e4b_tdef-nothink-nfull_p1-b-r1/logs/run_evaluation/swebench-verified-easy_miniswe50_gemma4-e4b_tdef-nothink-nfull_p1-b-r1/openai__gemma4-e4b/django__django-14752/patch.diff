@@ -1,0 +1,16 @@
+diff --git a/django/contrib/admin/views/autocomplete.py b/django/contrib/admin/views/autocomplete.py
+index 3903e4c98c..4296751304 100755
+--- a/django/contrib/admin/views/autocomplete.py
++++ b/django/contrib/admin/views/autocomplete.py
+@@ -15,7 +15,10 @@ class AutocompleteJsonView(BaseListView):
+         {
+             results: [{id: "123" text: "foo"}],
+             pagination: {more: true}
+-        }
++
++    def serialize_result(self, obj, to_field_name):
++        return {'id': str(getattr(obj, to_field_name)), 'text': str(obj)}
++        
+         """
+         self.term, self.model_admin, self.source_field, to_field_name = self.process_request(request)
+ 

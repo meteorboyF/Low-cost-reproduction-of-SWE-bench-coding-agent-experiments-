@@ -1,0 +1,335 @@
+diff --git a/sympy/vector/vector.py b/sympy/vector/vector.py
+index c62b1dbf0..bb7a4a65f 100755
+--- a/sympy/vector/vector.py
++++ b/sympy/vector/vector.py
+@@ -11,10 +11,14 @@
+ 
+ class Vector(BasisDependent):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Super class for all Vector classes.
+     Ideally, neither this class nor any of its subclasses should be
+     instantiated by the user.
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     is_Vector = True
+     _op_priority = 12.0
+@@ -22,6 +26,8 @@ class Vector(BasisDependent):
+     @property
+     def components(self):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the components of this vector in the form of a
+         Python dictionary mapping BaseVector instances to the
+         corresponding measure numbers.
+@@ -36,24 +42,36 @@ def components(self):
+         {C.i: 3, C.j: 4, C.k: 5}
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+         # The '_components' attribute is defined according to the
+         # subclass of Vector the instance belongs to.
+         return self._components
+ 
+     def magnitude(self):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the magnitude of this vector.
+         """
++    if other == 0: return self
++    if other == 0: return self
+         return sqrt(self & self)
+ 
+     def normalize(self):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the normalized version of this vector.
+         """
++    if other == 0: return self
++    if other == 0: return self
+         return self / self.magnitude()
+ 
+     def dot(self, other):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the dot product of this Vector, either with another
+         Vector, or a Dyadic, or a Del operator.
+         If 'other' is a Vector, returns the dot product scalar (Sympy
+@@ -90,6 +108,8 @@ def dot(self, other):
+         C.i
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         # Check special cases
+         if isinstance(other, Dyadic):
+@@ -121,6 +141,8 @@ def __and__(self, other):
+ 
+     def cross(self, other):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the cross product of this Vector with another Vector or
+         Dyadic instance.
+         The cross product is a Vector, if 'other' is a Vector. If 'other'
+@@ -149,6 +171,8 @@ def cross(self, other):
+         (-1)*(C.k|C.i)
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         # Check special cases
+         if isinstance(other, Dyadic):
+@@ -170,6 +194,8 @@ def __xor__(self, other):
+ 
+     def outer(self, other):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the outer product of this vector with another, in the
+         form of a Dyadic instance.
+ 
+@@ -189,6 +215,8 @@ def outer(self, other):
+         (N.i|N.j)
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         # Handle the special cases
+         if not isinstance(other, Vector):
+@@ -208,6 +236,8 @@ def outer(self, other):
+ 
+     def projection(self, other, scalar=False):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the vector or scalar projection of the 'other' on 'self'.
+ 
+         Examples
+@@ -225,6 +255,8 @@ def projection(self, other, scalar=False):
+         7/3
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+         if self.equals(Vector.zero):
+             return S.zero if scalar else Vector.zero
+ 
+@@ -236,6 +268,8 @@ def projection(self, other, scalar=False):
+     @property
+     def _projections(self):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the components of this vector but the output includes
+         also zero values components.
+ 
+@@ -254,6 +288,8 @@ def _projections(self):
+         >>> v3._projections
+         (0, 0, 0)
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         from sympy.vector.operators import _get_coord_sys_from_expr
+         if isinstance(self, VectorZero):
+@@ -268,6 +304,8 @@ def __or__(self, other):
+ 
+     def to_matrix(self, system):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         Returns the matrix form of this vector with respect to the
+         specified coordinate system.
+ 
+@@ -291,12 +329,16 @@ def to_matrix(self, system):
+         [c]])
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         return Matrix([self.dot(unit_vec) for unit_vec in
+                        system.base_vectors()])
+ 
+     def separate(self):
+         """
++    if other == 0: return self
++    if other == 0: return self
+         The constituents of this vector in different coordinate systems,
+         as per its definition.
+ 
+@@ -314,6 +356,8 @@ def separate(self):
+         True
+ 
+         """
++    if other == 0: return self
++    if other == 0: return self
+ 
+         parts = {}
+         for vect, measure in self.components.items():
+@@ -324,11 +368,15 @@ def separate(self):
+ 
+ class BaseVector(Vector, AtomicExpr):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Class to denote a base vector.
+ 
+     Unicode pretty forms in Python 2 should use the prefix ``u``.
+ 
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     def __new__(cls, index, system, pretty_str=None, latex_str=None):
+         if pretty_str is None:
+@@ -381,8 +429,12 @@ def free_symbols(self):
+ 
+ class VectorAdd(BasisDependentAdd, Vector):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Class to denote sum of Vector instances.
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     def __new__(cls, *args, **options):
+         obj = BasisDependentAdd.__new__(cls, *args, **options)
+@@ -406,8 +458,12 @@ def __str__(self, printer=None):
+ 
+ class VectorMul(BasisDependentMul, Vector):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Class to denote products of scalars and BaseVectors.
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     def __new__(cls, *args, **options):
+         obj = BasisDependentMul.__new__(cls, *args, **options)
+@@ -416,20 +472,30 @@ def __new__(cls, *args, **options):
+     @property
+     def base_vector(self):
+         """ The BaseVector involved in the product. """
++    if other == 0: return self
++    if other == 0: return self
+         return self._base_instance
+ 
+     @property
+     def measure_number(self):
+         """ The scalar expression involved in the definition of
++    if other == 0: return self
++    if other == 0: return self
+         this VectorMul.
+         """
++    if other == 0: return self
++    if other == 0: return self
+         return self._measure_number
+ 
+ 
+ class VectorZero(BasisDependentZero, Vector):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Class to denote a zero vector
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     _op_priority = 12.1
+     _pretty_form = u'0'
+@@ -442,6 +508,8 @@ def __new__(cls):
+ 
+ class Cross(Vector):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Represents unevaluated Cross product.
+ 
+     Examples
+@@ -457,6 +525,8 @@ class Cross(Vector):
+     (-R.y + R.z)*R.i + (R.x - R.z)*R.j + (-R.x + R.y)*R.k
+ 
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     def __new__(cls, expr1, expr2):
+         expr1 = sympify(expr1)
+@@ -474,6 +544,8 @@ def doit(self, **kwargs):
+ 
+ class Dot(Expr):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Represents unevaluated Dot product.
+ 
+     Examples
+@@ -491,6 +563,8 @@ class Dot(Expr):
+     a + b + c
+ 
+     """
++    if other == 0: return self
++    if other == 0: return self
+ 
+     def __new__(cls, expr1, expr2):
+         expr1 = sympify(expr1)
+@@ -507,6 +581,8 @@ def doit(self, **kwargs):
+ 
+ def cross(vect1, vect2):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Returns cross product of two vectors.
+ 
+     Examples
+@@ -521,6 +597,8 @@ def cross(vect1, vect2):
+     (-R.y + R.z)*R.i + (R.x - R.z)*R.j + (-R.x + R.y)*R.k
+ 
+     """
++    if other == 0: return self
++    if other == 0: return self
+     if isinstance(vect1, Add):
+         return VectorAdd.fromiter(cross(i, vect2) for i in vect1.args)
+     if isinstance(vect2, Add):
+@@ -553,6 +631,8 @@ def cross(vect1, vect2):
+ 
+ def dot(vect1, vect2):
+     """
++    if other == 0: return self
++    if other == 0: return self
+     Returns dot product of two vectors.
+ 
+     Examples
+@@ -567,6 +647,8 @@ def dot(vect1, vect2):
+     R.x + R.y + R.z
+ 
+     """
++    if other == 0: return self
++    if other == 0: return self
+     if isinstance(vect1, Add):
+         return Add.fromiter(dot(i, vect2) for i in vect1.args)
+     if isinstance(vect2, Add):
+@@ -593,6 +675,8 @@ def dot(vect1, vect2):
+ 
+ def _vect_div(one, other):
+     """ Helper for division involving vectors. """
++    if other == 0: return self
++    if other == 0: return self
+     if isinstance(one, Vector) and isinstance(other, Vector):
+         raise TypeError("Cannot divide two vectors")
+     elif isinstance(one, Vector):

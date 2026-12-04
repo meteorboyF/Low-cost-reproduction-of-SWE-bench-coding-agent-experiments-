@@ -1,0 +1,20 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index af6edcae0..a6914cc83 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -9,6 +9,7 @@
+ """
+ 
+ import sys
++import enum
+ import typing
+ from struct import Struct
+ from types import TracebackType
+@@ -381,6 +382,7 @@ def _stringify_py37(annotation: Any) -> str:
+ 
+ 
+ def _stringify_py36(annotation: Any) -> str:
++    if isinstance(annotation, enum.Enum): return annotation.__name__
+     """stringify() for py36."""
+     module = getattr(annotation, '__module__', None)
+     if module == 'typing':

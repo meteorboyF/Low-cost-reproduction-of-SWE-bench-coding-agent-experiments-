@@ -1,0 +1,17 @@
+diff --git a/requests/models.py b/requests/models.py
+index 9926045..887a188 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -155,6 +155,12 @@ class RequestHooksMixin(object):
+ 
+ 
+ class Request(RequestHooksMixin):
++  def __init__(self, *args, **kwargs):
++   self._method = kwargs.get("method", "GET").upper()
++   if self._method == "GET" and kwargs.get("data") is not None:
++     kwargs["data"] = None
++   if self._method == "GET" and kwargs.get("files") is not None:
++     kwargs["files"] = None
+     """A user-created :class:`Request <Request>` object.
+ 
+     Used to prepare a :class:`PreparedRequest <PreparedRequest>`, which is sent to the server.

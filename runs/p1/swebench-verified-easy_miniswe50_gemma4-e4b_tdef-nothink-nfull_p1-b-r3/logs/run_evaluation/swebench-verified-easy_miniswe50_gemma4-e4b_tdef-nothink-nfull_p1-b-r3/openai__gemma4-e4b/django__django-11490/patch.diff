@@ -1,0 +1,30 @@
+diff --git a/django/db/models/query.py b/django/db/models/query.py
+index 1544beb613..1bc4e4af7b 100644
+--- a/django/db/models/query.py
++++ b/django/db/models/query.py
+@@ -162,7 +162,11 @@ class NamedValuesListIterable(ValuesListIterable):
+     def __iter__(self):
+         queryset = self.queryset
+         if queryset._fields:
+-            names = queryset._fields
++            names = [
++                *query.extra_select,
++                *query.values_select if not hasattr(self, "values_list_fields") else self.values_list_fields,
++                *query.annotation_select,
++            ueryset._fields
+         else:
+             query = queryset.query
+             names = [*query.extra_select, *query.values_select, *query.annotation_select]
+@@ -1039,7 +1043,11 @@ class QuerySet:
+         clone = self._chain()
+         names = self._fields
+         if names is None:
+-            names = set(chain.from_iterable(
++            names = [
++                *query.extra_select,
++                *query.values_select if not hasattr(self, "values_list_fields") else self.values_list_fields,
++                *query.annotation_select,
++            et(chain.from_iterable(
+                 (field.name, field.attname) if hasattr(field, 'attname') else (field.name,)
+                 for field in self.model._meta.get_fields()
+             ))

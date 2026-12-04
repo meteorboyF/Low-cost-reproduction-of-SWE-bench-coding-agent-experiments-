@@ -1,0 +1,13 @@
+diff --git a/sklearn/linear_model/huber.py b/sklearn/linear_model/huber.py
+index 65c686400..e3520e1f2 100644
+--- a/sklearn/linear_model/huber.py
++++ b/sklearn/linear_model/huber.py
+@@ -49,6 +49,8 @@ def _huber_loss_and_gradient(w, X, y, epsilon, alpha, sample_weight=None):
+         coefficient, intercept and the scale as a vector.
+     """
+     _, n_features = X.shape
++    if X.dtype == bool:
++        X = X.astype(float)
+     fit_intercept = (n_features + 2 == w.shape[0])
+     if fit_intercept:
+         intercept = w[-2]

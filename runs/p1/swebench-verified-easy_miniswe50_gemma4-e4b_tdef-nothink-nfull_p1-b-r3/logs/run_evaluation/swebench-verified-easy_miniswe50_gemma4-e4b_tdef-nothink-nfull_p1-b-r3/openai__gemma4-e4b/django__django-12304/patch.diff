@@ -1,0 +1,36 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index c5374c7e9d..7883b093ae 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -768,6 +768,7 @@ class CallableChoiceIterator:
+ 
+ 
+ class ChoiceField(Field):
++   do_not_call_in_templates = True
+     widget = Select
+     default_error_messages = {
+         'invalid_choice': _('Select a valid choice. %(value)s is not one of the available choices.'),
+@@ -830,6 +831,7 @@ class ChoiceField(Field):
+ 
+ 
+ class TypedChoiceField(ChoiceField):
++   do_not_call_in_templates = True
+     def __init__(self, *, coerce=lambda val: val, empty_value='', **kwargs):
+         self.coerce = coerce
+         self.empty_value = empty_value
+@@ -857,6 +859,7 @@ class TypedChoiceField(ChoiceField):
+ 
+ 
+ class MultipleChoiceField(ChoiceField):
++   do_not_call_in_templates = True
+     hidden_widget = MultipleHiddenInput
+     widget = SelectMultiple
+     default_error_messages = {
+@@ -899,6 +902,7 @@ class MultipleChoiceField(ChoiceField):
+ 
+ 
+ class TypedMultipleChoiceField(MultipleChoiceField):
++   do_not_call_in_templates = True
+     def __init__(self, *, coerce=lambda val: val, **kwargs):
+         self.coerce = coerce
+         self.empty_value = kwargs.pop('empty_value', [])

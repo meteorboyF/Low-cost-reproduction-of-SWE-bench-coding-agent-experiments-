@@ -1,0 +1,35 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..9ae67d9fdf 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -204,11 +204,25 @@ class Command(BaseCommand):
+                 log=self.log,
+             )
+         # Set up autodetector
+-        autodetector = MigrationAutodetector(
+-            loader.project_state(),
+-            ProjectState.from_apps(apps),
+-            questioner,
+-        )
++        if self.check_changes:
++            # Perform check without writing migrations
++            autodetector = MigrationAutodetector(
++                loader.project_state(),
++                ProjectState.from_apps(apps),
++                questioner,
++            )
++            # If changes are found, exit with non-zero status
++            if autodetector.get_migrations():
++                raise CommandError(
++                    "Makemigrations --check: Migration changes detected, but no migration was created."
++                )
++            return # Successful check, nothing to write
++        else:
++            autodetector = MigrationAutodetector(
++                loader.project_state(),
++                ProjectState.from_apps(apps),
++                questioner,
++            )
+ 
+         # If they want to make an empty migration, make one for each app
+         if self.empty:

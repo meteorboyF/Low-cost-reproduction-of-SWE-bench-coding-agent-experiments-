@@ -1,0 +1,29 @@
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index 90289d0da2..dfa6de1d32 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -37,11 +37,13 @@ class QueryWrapper:
+     """
+     contains_aggregate = False
+ 
+-    def __init__(self, sql, params):
++    def __init__(self, sql, params, without_table_prefix=False):
+         self.data = sql, list(params)
++self.without_table_prefix = without_table_prefix
++self.without_table_prefix = without_table_prefix/
+ 
+     def as_sql(self, compiler=None, connection=None):
+-        return self.data
++        return self.data + (self.without_table_prefix,)
+ 
+ 
+ class Q(tree.Node):
+@@ -90,7 +92,7 @@ class Q(tree.Node):
+     def resolve_expression(self, query=None, allow_joins=True, reuse=None, summarize=False, for_save=False):
+         # We must promote any new joins to left outer joins so that when Q is
+         # used as an expression, rows aren't filtered due to joins.
+-        clause, joins = query._add_q(self, reuse, allow_joins=allow_joins, split_subq=False)
++        clause, joins = query._add_q(self, reuse, allow_joins=allow_joins, split_subq=False, without_table_prefix=self.without_table_prefix)
+         query.promote_joins(joins)
+         return clause
+ 

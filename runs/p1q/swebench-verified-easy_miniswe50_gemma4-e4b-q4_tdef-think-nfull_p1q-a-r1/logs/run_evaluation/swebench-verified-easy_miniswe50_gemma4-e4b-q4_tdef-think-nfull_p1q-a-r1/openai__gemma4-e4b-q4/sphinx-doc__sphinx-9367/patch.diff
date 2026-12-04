@@ -1,0 +1,20 @@
+diff --git a/sphinx/pycode/ast.py b/sphinx/pycode/ast.py
+index f541ec0a9..e7020923e 100644
+--- a/sphinx/pycode/ast.py
++++ b/sphinx/pycode/ast.py
+@@ -212,7 +212,14 @@ class _UnparseVisitor(ast.NodeVisitor):
+     def visit_UnaryOp(self, node: ast.UnaryOp) -> str:
+         return "%s %s" % (self.visit(node.op), self.visit(node.operand))
+ 
+-    def visit_Tuple(self, node: ast.Tuple) -> str:
++    rendered_elements = [self.visit(e) for e in node.elts]
++    if len(rendered_elements) == 1:
++        return f"({rendered_elements[0]},)" 
++    elif not rendered_elements:
++        return "()" 
++    else:
++        return "(" + ", ".join(rendered_elements) + ")" 
++
+         if node.elts:
+             return "(" + ", ".join(self.visit(e) for e in node.elts) + ")"
+         else:

@@ -1,0 +1,23 @@
+--- a/sympy/simplify/simplify.py
++++ b/sympy/simplify/simplify.py
+@@ -X,X +X @@
+-def posify(eq):
+-    >>> from sympy import posify, Symbol, log, solve
+-    >>> posify(x + Symbol('p', positive=True) + Symbol('n', negative=True))
+-    >>> log(posify(eq)[0]).expand()
+-    >>> p, rep = posify(eq)
+-    >>> eq_x, reps = posify([eq, x]); eq_x
+-    reps.update(dict((v, k) for k, v in posify(s)[1].items()))
+-    posify: replace all symbols with symbols having positive assumptions
++def posify(eq):
++    # Preserve finite assumption if present, as required by PR
++    if isinstance(eq, Symbol) and eq.finite:
++        return eq
++    
++    >>> from sympy import posify, Symbol, log, solve
++    >>> posify(x + Symbol('p', positive=True) + Symbol('n', negative=True))
++    >>> log(posify(eq)[0]).expand()
++    >>> p, rep = posify(eq)
++    >>> eq_x, reps = posify([eq, x]); eq_x
++    reps.update(dict((v, k) for k, v in posify(s)[1].items()))
++    posify: replace all symbols with symbols having positive assumptions

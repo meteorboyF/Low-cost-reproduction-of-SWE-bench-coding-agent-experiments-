@@ -1,0 +1,17 @@
+diff --git a/django/db/migrations/writer.py b/django/db/migrations/writer.py
+index 4918261fb0..b6ccba0b55 100755
+--- a/django/db/migrations/writer.py
++++ b/django/db/migrations/writer.py
+@@ -164,7 +164,11 @@ class MigrationWriter:
+ 
+         # django.db.migrations is always used, but models import may not be.
+         # If models import exists, merge it with migrations import.
+-        if "from django.db import models" in imports:
++        # Ensure models is imported if it is needed for operations (like referencing models.Model)
++        if "from django.db import models" not in imports:
++            imports.add("from django.db import models")
++        if "from django.db import migrations" not in imports:
++            imports.add("from django.db import migrations")
+             imports.discard("from django.db import models")
+             imports.add("from django.db import migrations, models")
+         else:

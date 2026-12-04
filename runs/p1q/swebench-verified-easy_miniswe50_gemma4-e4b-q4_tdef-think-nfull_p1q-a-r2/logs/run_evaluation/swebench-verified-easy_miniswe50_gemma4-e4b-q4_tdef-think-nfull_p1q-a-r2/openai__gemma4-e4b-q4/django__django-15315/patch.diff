@@ -1,0 +1,18 @@
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 88c9ca9f28..e13684952b 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -127,6 +127,13 @@ class Field(RegisterLookupMixin):
+         return _('Field of type: %(field_type)s') % {
+             'field_type': self.__class__.__name__
+         }
++    def __hash__(self):
++        return hash((self.__class__.__name__, self.name))
++
++    def __eq__(self, other):
++        if not isinstance(other, Field):
++            return False
++        return self.name == other.name and self.__class__ == other.__class__
+     description = property(_description)
+ 
+     def __init__(self, verbose_name=None, name=None, primary_key=False,

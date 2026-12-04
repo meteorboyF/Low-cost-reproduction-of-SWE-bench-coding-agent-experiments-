@@ -1,0 +1,17 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..d98c07517 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -25,6 +25,12 @@ from sphinx.util.nodes import process_index_entry, set_role_source_info, split_e
+ from sphinx.util.typing import RoleFunction
+ 
+ if False:
++def custom_kbd_role(typ: str, rawtext: str, text: str, lineno: int, inliner: Inliner, options: Dict = {}, content: List[str] = []) -> Tuple[List[Node], List[system_message]]:
++    # Fix for kbd: Ensure compound separators are treated as literal keystrokes.
++    # The original issue stemmed from regex treating -, +, ^ as separators.
++    # We treat the whole input text as a single literal node to prevent spurious splitting.
++    node = nodes.literal(text, text)
++    return [node], []
+     # For type annotation
+     from typing import Type  # for python3.5.1
+ 

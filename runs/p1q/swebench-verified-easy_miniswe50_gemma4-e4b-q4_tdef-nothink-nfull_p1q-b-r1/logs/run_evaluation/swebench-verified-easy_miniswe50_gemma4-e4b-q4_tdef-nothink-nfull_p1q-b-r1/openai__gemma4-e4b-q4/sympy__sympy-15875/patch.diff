@@ -1,0 +1,13 @@
+diff --git a/sympy/core/exprtools.py b/sympy/core/exprtools.py
+index 039a2470c..5d76c352d 100644
+--- a/sympy/core/exprtools.py
++++ b/sympy/core/exprtools.py
+@@ -415,7 +415,7 @@ def is_zero(self):  # Factors
+         True
+         """
+         f = self.factors
+-        return len(f) == 1 and S.Zero in f
++        return f[0].is_zero() if f[0].is_number else (f[0].evalf(2) == 0.0 if f[0].is_evalf_able else None)
+ 
+     @property
+     def is_one(self):  # Factors

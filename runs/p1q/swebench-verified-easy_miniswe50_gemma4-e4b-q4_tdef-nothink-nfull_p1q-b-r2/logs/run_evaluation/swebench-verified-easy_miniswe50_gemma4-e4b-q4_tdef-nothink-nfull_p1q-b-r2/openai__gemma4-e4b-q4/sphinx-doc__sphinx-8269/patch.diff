@@ -1,0 +1,15 @@
+diff --git a/sphinx/builders/linkcheck.py b/sphinx/builders/linkcheck.py
+index 9b54afc7c..58f0c77a0 100644
+--- a/sphinx/builders/linkcheck.py
++++ b/sphinx/builders/linkcheck.py
+@@ -60,6 +60,10 @@ class AnchorCheckParser(HTMLParser):
+ 
+ 
+ def check_anchor(response: requests.requests.Response, anchor: str) -> bool:
++    if not response.ok:
++        raise requests.HTTPError(response=response) 
++    
++    parser = AnchorCheckParser(anchor)
+     """Reads HTML data from a response object `response` searching for `anchor`.
+     Returns True if anchor was found, False otherwise.
+     """

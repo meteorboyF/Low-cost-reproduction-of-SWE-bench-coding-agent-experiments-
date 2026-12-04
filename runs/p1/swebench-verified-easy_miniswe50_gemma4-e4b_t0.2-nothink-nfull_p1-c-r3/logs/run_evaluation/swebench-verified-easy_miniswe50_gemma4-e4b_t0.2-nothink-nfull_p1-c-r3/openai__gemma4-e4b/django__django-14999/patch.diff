@@ -1,0 +1,23 @@
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 982816be3a..2c46c305d5 100755
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -32,6 +32,9 @@ class ModelOperation(Operation):
+         return name.lower() == self.name_lower
+ 
+     def reduce(self, operation, app_label):
++        if self.db_table is not None:
++            return []
++        return super(ModelOperation, self).reduce(operation, app_label) or not operation.references_model(self.new_name, app_label)
+         return (
+             super().reduce(operation, app_label) or
+             not operation.references_model(self.name, app_label)
+@@ -289,7 +292,7 @@ class DeleteModel(ModelOperation):
+ class RenameModel(ModelOperation):
+     """Rename a model."""
+ 
+-    def __init__(self, old_name, new_name):
++    def __init__(self, old_name, new_name, db_table=None):
+         self.old_name = old_name
+         self.new_name = new_name
+         super().__init__(old_name)

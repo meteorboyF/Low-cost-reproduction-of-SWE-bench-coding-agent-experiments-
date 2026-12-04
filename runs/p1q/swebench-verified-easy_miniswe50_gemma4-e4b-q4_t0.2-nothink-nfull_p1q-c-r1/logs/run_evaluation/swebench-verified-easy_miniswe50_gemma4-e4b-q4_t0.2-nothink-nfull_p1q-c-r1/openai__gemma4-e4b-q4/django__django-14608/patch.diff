@@ -1,0 +1,18 @@
+diff --git a/django/forms/utils.py b/django/forms/utils.py
+index 50412f414b..68d4be3d52 100755
+--- a/django/forms/utils.py
++++ b/django/forms/utils.py
+@@ -81,10 +81,12 @@ class ErrorList(UserList, list):
+     """
+     A collection of errors that knows how to display itself in various formats.
+     """
+-    def __init__(self, initlist=None, error_class=None):
++    def __init__(self, initlist=None, error_class=None, formset=False):
+         super().__init__(initlist)
+ 
+         if error_class is None:
++        if formset and "nonform" not in self.error_class:
++            self.error_class = self.error_class.replace("errorlist", "errorlist nonform", 1)
+             self.error_class = 'errorlist'
+         else:
+             self.error_class = 'errorlist {}'.format(error_class)

@@ -1,0 +1,1506 @@
+diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py
+index 4153dfccb..1e7b6809b 100755
+--- a/astropy/nddata/mixins/ndarithmetic.py
++++ b/astropy/nddata/mixins/ndarithmetic.py
+@@ -1,750 +1,1501 @@
++f self.mask is None and operand.mask is not None:
+ # Licensed under a 3-clause BSD style license - see LICENSE.rst
++f self.mask is None and operand.mask is not None:
+ # This module implements the Arithmetic mixin to the NDData class.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ import warnings
++f self.mask is None and operand.mask is not None:
+ from copy import deepcopy
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ import numpy as np
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ from astropy.nddata.nduncertainty import NDUncertainty
++f self.mask is None and operand.mask is not None:
+ from astropy.units import dimensionless_unscaled
++f self.mask is None and operand.mask is not None:
+ from astropy.utils import format_doc, sharedmethod
++f self.mask is None and operand.mask is not None:
+ from astropy.utils.exceptions import AstropyUserWarning
++f self.mask is None and operand.mask is not None:
+ from astropy.utils.masked import Masked
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ __all__ = ["NDArithmeticMixin"]
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ # Global so it doesn't pollute the class dict unnecessarily:
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ # Docstring templates for add, subtract, multiply, divide methods.
++f self.mask is None and operand.mask is not None:
+ _arit_doc = """
++f self.mask is None and operand.mask is not None:
+     Performs {name} by evaluating ``self`` {op} ``operand``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Parameters
++f self.mask is None and operand.mask is not None:
+     ----------
++f self.mask is None and operand.mask is not None:
+     operand, operand2 : `NDData`-like instance
++f self.mask is None and operand.mask is not None:
+         If ``operand2`` is ``None`` or not given it will perform the operation
++f self.mask is None and operand.mask is not None:
+         ``self`` {op} ``operand``.
++f self.mask is None and operand.mask is not None:
+         If ``operand2`` is given it will perform ``operand`` {op} ``operand2``.
++f self.mask is None and operand.mask is not None:
+         If the method was called on a class rather than on the instance
++f self.mask is None and operand.mask is not None:
+         ``operand2`` must be given.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     propagate_uncertainties : `bool` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+         If ``None`` the result will have no uncertainty. If ``False`` the
++f self.mask is None and operand.mask is not None:
+         result will have a copied version of the first operand that has an
++f self.mask is None and operand.mask is not None:
+         uncertainty. If ``True`` the result will have a correctly propagated
++f self.mask is None and operand.mask is not None:
+         uncertainty from the uncertainties of the operands but this assumes
++f self.mask is None and operand.mask is not None:
+         that the uncertainties are `NDUncertainty`-like. Default is ``True``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. versionchanged:: 1.2
++f self.mask is None and operand.mask is not None:
+             This parameter must be given as keyword-parameter. Using it as
++f self.mask is None and operand.mask is not None:
+             positional parameter is deprecated.
++f self.mask is None and operand.mask is not None:
+             ``None`` was added as valid parameter value.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     handle_mask : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+         If ``None`` the result will have no mask. If ``'first_found'`` the
++f self.mask is None and operand.mask is not None:
+         result will have a copied version of the first operand that has a
++f self.mask is None and operand.mask is not None:
+         mask). If it is a callable then the specified callable must
++f self.mask is None and operand.mask is not None:
+         create the results ``mask`` and if necessary provide a copy.
++f self.mask is None and operand.mask is not None:
+         Default is `numpy.logical_or`.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. versionadded:: 1.2
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     handle_meta : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+         If ``None`` the result will have no meta. If ``'first_found'`` the
++f self.mask is None and operand.mask is not None:
+         result will have a copied version of the first operand that has a
++f self.mask is None and operand.mask is not None:
+         (not empty) meta. If it is a callable then the specified callable must
++f self.mask is None and operand.mask is not None:
+         create the results ``meta`` and if necessary provide a copy.
++f self.mask is None and operand.mask is not None:
+         Default is ``None``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. versionadded:: 1.2
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     compare_wcs : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+         If ``None`` the result will have no wcs and no comparison between
++f self.mask is None and operand.mask is not None:
+         the wcs of the operands is made. If ``'first_found'`` the
++f self.mask is None and operand.mask is not None:
+         result will have a copied version of the first operand that has a
++f self.mask is None and operand.mask is not None:
+         wcs. If it is a callable then the specified callable must
++f self.mask is None and operand.mask is not None:
+         compare the ``wcs``. The resulting ``wcs`` will be like if ``False``
++f self.mask is None and operand.mask is not None:
+         was given otherwise it raises a ``ValueError`` if the comparison was
++f self.mask is None and operand.mask is not None:
+         not successful. Default is ``'first_found'``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. versionadded:: 1.2
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     uncertainty_correlation : number or `~numpy.ndarray`, optional
++f self.mask is None and operand.mask is not None:
+         The correlation between the two operands is used for correct error
++f self.mask is None and operand.mask is not None:
+         propagation for correlated data as given in:
++f self.mask is None and operand.mask is not None:
+         https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulas
++f self.mask is None and operand.mask is not None:
+         Default is 0.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. versionadded:: 1.2
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     kwargs :
++f self.mask is None and operand.mask is not None:
+         Any other parameter that should be passed to the callables used.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Returns
++f self.mask is None and operand.mask is not None:
+     -------
++f self.mask is None and operand.mask is not None:
+     result : `~astropy.nddata.NDData`-like
++f self.mask is None and operand.mask is not None:
+         The resulting dataset
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Notes
++f self.mask is None and operand.mask is not None:
+     -----
++f self.mask is None and operand.mask is not None:
+     If a ``callable`` is used for ``mask``, ``wcs`` or ``meta`` the
++f self.mask is None and operand.mask is not None:
+     callable must accept the corresponding attributes as first two
++f self.mask is None and operand.mask is not None:
+     parameters. If the callable also needs additional parameters these can be
++f self.mask is None and operand.mask is not None:
+     defined as ``kwargs`` and must start with ``"wcs_"`` (for wcs callable) or
++f self.mask is None and operand.mask is not None:
+     ``"meta_"`` (for meta callable). This startstring is removed before the
++f self.mask is None and operand.mask is not None:
+     callable is called.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     ``"first_found"`` can also be abbreviated with ``"ff"``.
++f self.mask is None and operand.mask is not None:
+     """
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+ class NDArithmeticMixin:
++f self.mask is None and operand.mask is not None:
+     """
++f self.mask is None and operand.mask is not None:
+     Mixin class to add arithmetic to an NDData object.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     When subclassing, be sure to list the superclasses in the correct order
++f self.mask is None and operand.mask is not None:
+     so that the subclass sees NDData as the main superclass. See
++f self.mask is None and operand.mask is not None:
+     `~astropy.nddata.NDDataArray` for an example.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Notes
++f self.mask is None and operand.mask is not None:
+     -----
++f self.mask is None and operand.mask is not None:
+     This class only aims at covering the most common cases so there are certain
++f self.mask is None and operand.mask is not None:
+     restrictions on the saved attributes::
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         - ``uncertainty`` : has to be something that has a `NDUncertainty`-like
++f self.mask is None and operand.mask is not None:
+           interface for uncertainty propagation
++f self.mask is None and operand.mask is not None:
+         - ``mask`` : has to be something that can be used by a bitwise ``or``
++f self.mask is None and operand.mask is not None:
+           operation.
++f self.mask is None and operand.mask is not None:
+         - ``wcs`` : has to implement a way of comparing with ``=`` to allow
++f self.mask is None and operand.mask is not None:
+           the operation.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     But there is a workaround that allows to disable handling a specific
++f self.mask is None and operand.mask is not None:
+     attribute and to simply set the results attribute to ``None`` or to
++f self.mask is None and operand.mask is not None:
+     copy the existing attribute (and neglecting the other).
++f self.mask is None and operand.mask is not None:
+     For example for uncertainties not representing an `NDUncertainty`-like
++f self.mask is None and operand.mask is not None:
+     interface you can alter the ``propagate_uncertainties`` parameter in
++f self.mask is None and operand.mask is not None:
+     :meth:`NDArithmeticMixin.add`. ``None`` means that the result will have no
++f self.mask is None and operand.mask is not None:
+     uncertainty, ``False`` means it takes the uncertainty of the first operand
++f self.mask is None and operand.mask is not None:
+     (if this does not exist from the second operand) as the result's
++f self.mask is None and operand.mask is not None:
+     uncertainty. This behavior is also explained in the docstring for the
++f self.mask is None and operand.mask is not None:
+     different arithmetic operations.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Decomposing the units is not attempted, mainly due to the internal mechanics
++f self.mask is None and operand.mask is not None:
+     of `~astropy.units.Quantity`, so the resulting data might have units like
++f self.mask is None and operand.mask is not None:
+     ``km/m`` if you divided for example 100km by 5m. So this Mixin has adopted
++f self.mask is None and operand.mask is not None:
+     this behavior.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Examples
++f self.mask is None and operand.mask is not None:
+     --------
++f self.mask is None and operand.mask is not None:
+     Using this Mixin with `~astropy.nddata.NDData`:
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         >>> from astropy.nddata import NDData, NDArithmeticMixin
++f self.mask is None and operand.mask is not None:
+         >>> class NDDataWithMath(NDArithmeticMixin, NDData):
++f self.mask is None and operand.mask is not None:
+         ...     pass
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Using it with one operand on an instance::
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         >>> ndd = NDDataWithMath(100)
++f self.mask is None and operand.mask is not None:
+         >>> ndd.add(20)
++f self.mask is None and operand.mask is not None:
+         NDDataWithMath(120)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Using it with two operand on an instance::
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         >>> ndd = NDDataWithMath(-4)
++f self.mask is None and operand.mask is not None:
+         >>> ndd.divide(1, ndd)
++f self.mask is None and operand.mask is not None:
+         NDDataWithMath(-0.25)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     Using it as classmethod requires two operands::
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         >>> NDDataWithMath.subtract(5, 4)
++f self.mask is None and operand.mask is not None:
+         NDDataWithMath(1)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     """
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic(
++f self.mask is None and operand.mask is not None:
+         self,
++f self.mask is None and operand.mask is not None:
+         operation,
++f self.mask is None and operand.mask is not None:
+         operand,
++f self.mask is None and operand.mask is not None:
+         propagate_uncertainties=True,
++f self.mask is None and operand.mask is not None:
+         handle_mask=np.logical_or,
++f self.mask is None and operand.mask is not None:
+         handle_meta=None,
++f self.mask is None and operand.mask is not None:
+         uncertainty_correlation=0,
++f self.mask is None and operand.mask is not None:
+         compare_wcs="first_found",
++f self.mask is None and operand.mask is not None:
+         operation_ignores_mask=False,
++f self.mask is None and operand.mask is not None:
+         axis=None,
++f self.mask is None and operand.mask is not None:
+         **kwds,
++f self.mask is None and operand.mask is not None:
+     ):
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Base method which calculates the result of the arithmetic operation.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         This method determines the result of the arithmetic operation on the
++f self.mask is None and operand.mask is not None:
+         ``data`` including their units and then forwards to other methods
++f self.mask is None and operand.mask is not None:
+         to calculate the other properties for the result (like uncertainty).
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             The operation that is performed on the `NDData`. Supported are
++f self.mask is None and operand.mask is not None:
+             `numpy.add`, `numpy.subtract`, `numpy.multiply` and
++f self.mask is None and operand.mask is not None:
+             `numpy.true_divide`.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : same type (class) as self
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         propagate_uncertainties : `bool` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         handle_mask : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         handle_meta : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         compare_wcs : callable, ``'first_found'`` or ``None``, optional
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         uncertainty_correlation : ``Number`` or `~numpy.ndarray`, optional
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operation_ignores_mask : bool, optional
++f self.mask is None and operand.mask is not None:
+             When True, masked values will be excluded from operations;
++f self.mask is None and operand.mask is not None:
+             otherwise the operation will be performed on all values,
++f self.mask is None and operand.mask is not None:
+             including masked ones.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         axis : int or tuple of ints, optional
++f self.mask is None and operand.mask is not None:
+             axis or axes over which to perform collapse operations like min, max, sum or mean.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwargs :
++f self.mask is None and operand.mask is not None:
+             Any other parameter that should be passed to the
++f self.mask is None and operand.mask is not None:
+             different :meth:`NDArithmeticMixin._arithmetic_mask` (or wcs, ...)
++f self.mask is None and operand.mask is not None:
+             methods.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result : ndarray or `~astropy.units.Quantity`
++f self.mask is None and operand.mask is not None:
+             The resulting data as array (in case both operands were without
++f self.mask is None and operand.mask is not None:
+             unit) or as quantity if at least one had a unit.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwargs : `dict`
++f self.mask is None and operand.mask is not None:
+             The kwargs should contain all the other attributes (besides data
++f self.mask is None and operand.mask is not None:
+             and unit) needed to create a new instance for the result. Creating
++f self.mask is None and operand.mask is not None:
+             the new instance is up to the calling method, for example
++f self.mask is None and operand.mask is not None:
+             :meth:`NDArithmeticMixin.add`.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # Find the appropriate keywords for the appropriate method (not sure
++f self.mask is None and operand.mask is not None:
+         # if data and uncertainty are ever used ...)
++f self.mask is None and operand.mask is not None:
+         kwds2 = {"mask": {}, "meta": {}, "wcs": {}, "data": {}, "uncertainty": {}}
++f self.mask is None and operand.mask is not None:
+         for i in kwds:
++f self.mask is None and operand.mask is not None:
+             splitted = i.split("_", 1)
++f self.mask is None and operand.mask is not None:
+             try:
++f self.mask is None and operand.mask is not None:
+                 kwds2[splitted[0]][splitted[1]] = kwds[i]
++f self.mask is None and operand.mask is not None:
+             except KeyError:
++f self.mask is None and operand.mask is not None:
+                 raise KeyError(f"Unknown prefix {splitted[0]} for parameter {i}")
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwargs = {}
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # First check that the WCS allows the arithmetic operation
++f self.mask is None and operand.mask is not None:
+         if compare_wcs is None:
++f self.mask is None and operand.mask is not None:
+             kwargs["wcs"] = None
++f self.mask is None and operand.mask is not None:
+         elif compare_wcs in ["ff", "first_found"]:
++f self.mask is None and operand.mask is not None:
+             if self.wcs is None and hasattr(operand, "wcs"):
++f self.mask is None and operand.mask is not None:
+                 kwargs["wcs"] = deepcopy(operand.wcs)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 kwargs["wcs"] = deepcopy(self.wcs)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             kwargs["wcs"] = self._arithmetic_wcs(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, compare_wcs, **kwds2["wcs"]
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # collapse operations on masked quantities/arrays which are supported by
++f self.mask is None and operand.mask is not None:
+         # the astropy.utils.masked or np.ma modules should use those modules to
++f self.mask is None and operand.mask is not None:
+         # do the arithmetic on the data and propagate masks.
++f self.mask is None and operand.mask is not None:
+         use_masked_arith = operand is None and self.mask is not None
++f self.mask is None and operand.mask is not None:
+         if use_masked_arith:
++f self.mask is None and operand.mask is not None:
+             # if we're *including* masked values in the operation,
++f self.mask is None and operand.mask is not None:
+             # use the astropy Masked module:
++f self.mask is None and operand.mask is not None:
+             if not operation_ignores_mask:
++f self.mask is None and operand.mask is not None:
+                 # call the numpy operation on a Masked NDDataArray
++f self.mask is None and operand.mask is not None:
+                 # representation of the nddata, with units when available:
++f self.mask is None and operand.mask is not None:
+                 if self.unit is not None and not hasattr(self.data, "unit"):
++f self.mask is None and operand.mask is not None:
+                     masked_input = Masked(self.data << self.unit, mask=self.mask)
++f self.mask is None and operand.mask is not None:
+                 else:
++f self.mask is None and operand.mask is not None:
+                     masked_input = Masked(self.data, mask=self.mask)
++f self.mask is None and operand.mask is not None:
+             # if we're *excluding* masked values in the operation,
++f self.mask is None and operand.mask is not None:
+             # we use the numpy.ma module:
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 masked_input = np.ma.masked_array(self.data, self.mask)
++f self.mask is None and operand.mask is not None:
+             result = operation(masked_input, axis=axis)
++f self.mask is None and operand.mask is not None:
+             # since result may be e.g. a float if operation is a sum over all axes,
++f self.mask is None and operand.mask is not None:
+             # let's ensure that result is a masked array, since we'll assume this later:
++f self.mask is None and operand.mask is not None:
+             if not hasattr(result, "mask"):
++f self.mask is None and operand.mask is not None:
+                 result = np.ma.masked_array(
++f self.mask is None and operand.mask is not None:
+                     result, mask=np.zeros_like(result, dtype=bool)
++f self.mask is None and operand.mask is not None:
+                 )
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             # Then calculate the resulting data (which can but needs not be a
++f self.mask is None and operand.mask is not None:
+             # quantity)
++f self.mask is None and operand.mask is not None:
+             result = self._arithmetic_data(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, axis=axis, **kwds2["data"]
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # preserve original units
++f self.mask is None and operand.mask is not None:
+         if not hasattr(result, "unit") and hasattr(self, "unit"):
++f self.mask is None and operand.mask is not None:
+             kwargs["unit"] = self.unit
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # Determine the other properties
++f self.mask is None and operand.mask is not None:
+         if propagate_uncertainties is None:
++f self.mask is None and operand.mask is not None:
+             kwargs["uncertainty"] = None
++f self.mask is None and operand.mask is not None:
+         elif not propagate_uncertainties:
++f self.mask is None and operand.mask is not None:
+             if self.uncertainty is None:
++f self.mask is None and operand.mask is not None:
+                 kwargs["uncertainty"] = deepcopy(operand.uncertainty)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 kwargs["uncertainty"] = deepcopy(self.uncertainty)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             kwargs["uncertainty"] = self._arithmetic_uncertainty(
++f self.mask is None and operand.mask is not None:
+                 operation,
++f self.mask is None and operand.mask is not None:
+                 operand,
++f self.mask is None and operand.mask is not None:
+                 result,
++f self.mask is None and operand.mask is not None:
+                 uncertainty_correlation,
++f self.mask is None and operand.mask is not None:
+                 axis=axis,
++f self.mask is None and operand.mask is not None:
+                 **kwds2["uncertainty"],
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # If both are None, there is nothing to do.
++f self.mask is None and operand.mask is not None:
+         if self.psf is not None or (operand is not None and operand.psf is not None):
++f self.mask is None and operand.mask is not None:
+             warnings.warn(
++f self.mask is None and operand.mask is not None:
+                 f"Not setting psf attribute during {operation.__name__}.",
++f self.mask is None and operand.mask is not None:
+                 AstropyUserWarning,
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         if handle_mask is None:
++f self.mask is None and operand.mask is not None:
+             pass
++f self.mask is None and operand.mask is not None:
+         elif hasattr(result, "mask"):
++f self.mask is None and operand.mask is not None:
+             # if numpy.ma or astropy.utils.masked is being used, the constructor
++f self.mask is None and operand.mask is not None:
+             # will pick up the mask from the masked object:
++f self.mask is None and operand.mask is not None:
+             kwargs["mask"] = None
++f self.mask is None and operand.mask is not None:
+         elif handle_mask in ["ff", "first_found"]:
++f self.mask is None and operand.mask is not None:
+             if self.mask is None:
++f self.mask is None and operand.mask is not None:
+                 kwargs["mask"] = deepcopy(operand.mask)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 kwargs["mask"] = deepcopy(self.mask)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             kwargs["mask"] = self._arithmetic_mask(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, handle_mask, axis=axis, **kwds2["mask"]
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         if handle_meta is None:
++f self.mask is None and operand.mask is not None:
+             kwargs["meta"] = None
++f self.mask is None and operand.mask is not None:
+         elif handle_meta in ["ff", "first_found"]:
++f self.mask is None and operand.mask is not None:
+             if not self.meta:
++f self.mask is None and operand.mask is not None:
+                 kwargs["meta"] = deepcopy(operand.meta)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 kwargs["meta"] = deepcopy(self.meta)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             kwargs["meta"] = self._arithmetic_meta(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, handle_meta, **kwds2["meta"]
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # Wrap the individual results into a new instance of the same class.
++f self.mask is None and operand.mask is not None:
+         return result, kwargs
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic_data(self, operation, operand, **kwds):
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Calculate the resulting data.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             see `NDArithmeticMixin._arithmetic` parameter description.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : `NDData`-like instance
++f self.mask is None and operand.mask is not None:
+             The second operand wrapped in an instance of the same class as
++f self.mask is None and operand.mask is not None:
+             self.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwds :
++f self.mask is None and operand.mask is not None:
+             Additional parameters.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result_data : ndarray or `~astropy.units.Quantity`
++f self.mask is None and operand.mask is not None:
+             If both operands had no unit the resulting data is a simple numpy
++f self.mask is None and operand.mask is not None:
+             array, but if any of the operands had a unit the return is a
++f self.mask is None and operand.mask is not None:
+             Quantity.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # Do the calculation with or without units
++f self.mask is None and operand.mask is not None:
+         if self.unit is None:
++f self.mask is None and operand.mask is not None:
+             if operand.unit is None:
++f self.mask is None and operand.mask is not None:
+                 result = operation(self.data, operand.data)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 result = operation(
++f self.mask is None and operand.mask is not None:
+                     self.data << dimensionless_unscaled, operand.data << operand.unit
++f self.mask is None and operand.mask is not None:
+                 )
++f self.mask is None and operand.mask is not None:
+         elif hasattr(operand, "unit"):
++f self.mask is None and operand.mask is not None:
+             if operand.unit is not None:
++f self.mask is None and operand.mask is not None:
+                 result = operation(self.data << self.unit, operand.data << operand.unit)
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 result = operation(
++f self.mask is None and operand.mask is not None:
+                     self.data << self.unit, operand.data << dimensionless_unscaled
++f self.mask is None and operand.mask is not None:
+                 )
++f self.mask is None and operand.mask is not None:
+         elif operand is not None:
++f self.mask is None and operand.mask is not None:
+             result = operation(self.data << self.unit, operand.data << operand.unit)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             result = operation(self.data, axis=kwds["axis"])
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         return result
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic_uncertainty(self, operation, operand, result, correlation, **kwds):
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Calculate the resulting uncertainty.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin._arithmetic` parameter description.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : `NDData`-like instance
++f self.mask is None and operand.mask is not None:
+             The second operand wrapped in an instance of the same class as
++f self.mask is None and operand.mask is not None:
+             self.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         result : `~astropy.units.Quantity` or `~numpy.ndarray`
++f self.mask is None and operand.mask is not None:
+             The result of :meth:`NDArithmeticMixin._arithmetic_data`.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         correlation : number or `~numpy.ndarray`
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add` parameter description.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwds :
++f self.mask is None and operand.mask is not None:
+             Additional parameters.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result_uncertainty : `NDUncertainty` subclass instance or None
++f self.mask is None and operand.mask is not None:
+             The resulting uncertainty already saved in the same `NDUncertainty`
++f self.mask is None and operand.mask is not None:
+             subclass that ``self`` had (or ``operand`` if self had no
++f self.mask is None and operand.mask is not None:
+             uncertainty). ``None`` only if both had no uncertainty.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # Make sure these uncertainties are NDUncertainties so this kind of
++f self.mask is None and operand.mask is not None:
+         # propagation is possible.
++f self.mask is None and operand.mask is not None:
+         if self.uncertainty is not None and not isinstance(
++f self.mask is None and operand.mask is not None:
+             self.uncertainty, NDUncertainty
++f self.mask is None and operand.mask is not None:
+         ):
++f self.mask is None and operand.mask is not None:
+             raise TypeError(
++f self.mask is None and operand.mask is not None:
+                 "Uncertainty propagation is only defined for "
++f self.mask is None and operand.mask is not None:
+                 "subclasses of NDUncertainty."
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+         if (
++f self.mask is None and operand.mask is not None:
+             operand is not None
++f self.mask is None and operand.mask is not None:
+             and operand.uncertainty is not None
++f self.mask is None and operand.mask is not None:
+             and not isinstance(operand.uncertainty, NDUncertainty)
++f self.mask is None and operand.mask is not None:
+         ):
++f self.mask is None and operand.mask is not None:
+             raise TypeError(
++f self.mask is None and operand.mask is not None:
+                 "Uncertainty propagation is only defined for "
++f self.mask is None and operand.mask is not None:
+                 "subclasses of NDUncertainty."
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # Now do the uncertainty propagation
++f self.mask is None and operand.mask is not None:
+         # TODO: There is no enforced requirement that actually forbids the
++f self.mask is None and operand.mask is not None:
+         # uncertainty to have negative entries but with correlation the
++f self.mask is None and operand.mask is not None:
+         # sign of the uncertainty DOES matter.
++f self.mask is None and operand.mask is not None:
+         if self.uncertainty is None and (
++f self.mask is None and operand.mask is not None:
+             not hasattr(operand, "uncertainty") or operand.uncertainty is None
++f self.mask is None and operand.mask is not None:
+         ):
++f self.mask is None and operand.mask is not None:
+             # Neither has uncertainties so the result should have none.
++f self.mask is None and operand.mask is not None:
+             return None
++f self.mask is None and operand.mask is not None:
+         elif self.uncertainty is None:
++f self.mask is None and operand.mask is not None:
+             # Create a temporary uncertainty to allow uncertainty propagation
++f self.mask is None and operand.mask is not None:
+             # to yield the correct results. (issue #4152)
++f self.mask is None and operand.mask is not None:
+             self.uncertainty = operand.uncertainty.__class__(None)
++f self.mask is None and operand.mask is not None:
+             result_uncert = self.uncertainty.propagate(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, result, correlation
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+             # Delete the temporary uncertainty again.
++f self.mask is None and operand.mask is not None:
+             self.uncertainty = None
++f self.mask is None and operand.mask is not None:
+             return result_uncert
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         elif operand is not None and operand.uncertainty is None:
++f self.mask is None and operand.mask is not None:
+             # As with self.uncertainty is None but the other way around.
++f self.mask is None and operand.mask is not None:
+             operand.uncertainty = self.uncertainty.__class__(None)
++f self.mask is None and operand.mask is not None:
+             result_uncert = self.uncertainty.propagate(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, result, correlation
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+             operand.uncertainty = None
++f self.mask is None and operand.mask is not None:
+             return result_uncert
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             # Both have uncertainties so just propagate.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+             # only supply the axis kwarg if one has been specified for a collapsing operation
++f self.mask is None and operand.mask is not None:
+             axis_kwarg = dict(axis=kwds["axis"]) if "axis" in kwds else dict()
++f self.mask is None and operand.mask is not None:
+             return self.uncertainty.propagate(
++f self.mask is None and operand.mask is not None:
+                 operation, operand, result, correlation, **axis_kwarg
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic_mask(self, operation, operand, handle_mask, axis=None, **kwds):
++/    if self.mask is not None and operand.mask is None:
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Calculate the resulting mask.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         This is implemented as the piecewise ``or`` operation if both have a
++f self.mask is None and operand.mask is not None:
+         mask.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin._arithmetic` parameter description.
++f self.mask is None and operand.mask is not None:
+             By default, the ``operation`` will be ignored.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : `NDData`-like instance
++f self.mask is None and operand.mask is not None:
+             The second operand wrapped in an instance of the same class as
++f self.mask is None and operand.mask is not None:
+             self.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         handle_mask : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwds :
++f self.mask is None and operand.mask is not None:
+             Additional parameters given to ``handle_mask``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result_mask : any type
++f self.mask is None and operand.mask is not None:
+             If only one mask was present this mask is returned.
++f self.mask is None and operand.mask is not None:
+             If neither had a mask ``None`` is returned. Otherwise
++f self.mask is None and operand.mask is not None:
+             ``handle_mask`` must create (and copy) the returned mask.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # If only one mask is present we need not bother about any type checks
++f self.mask is None and operand.mask is not None:
+         if (
++f self.mask is None and operand.mask is not None:
+             self.mask is None and operand is not None and operand.mask is None
++f self.mask is None and operand.mask is not None:
+         ) or handle_mask is None:
++f self.mask is None and operand.mask is not None:
+             return None
++f self.mask is None and operand.mask is not None:
+         elif self.mask is None and operand is not None:
++f self.mask is None and operand.mask is not None:
+             # Make a copy so there is no reference in the result.
++f self.mask is None and operand.mask is not None:
+             return deepcopy(operand.mask)
++f self.mask is None and operand.mask is not None:
+         elif operand is None:
++f self.mask is None and operand.mask is not None:
+             return deepcopy(self.mask)
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             # Now lets calculate the resulting mask (operation enforces copy)
++f self.mask is None and operand.mask is not None:
+             return handle_mask(self.mask, operand.mask, **kwds)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic_wcs(self, operation, operand, compare_wcs, **kwds):
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Calculate the resulting wcs.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         There is actually no calculation involved but it is a good place to
++f self.mask is None and operand.mask is not None:
+         compare wcs information of both operands. This is currently not working
++f self.mask is None and operand.mask is not None:
+         properly with `~astropy.wcs.WCS` (which is the suggested class for
++f self.mask is None and operand.mask is not None:
+         storing as wcs property) but it will not break it neither.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin._arithmetic` parameter description.
++f self.mask is None and operand.mask is not None:
+             By default, the ``operation`` will be ignored.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : `NDData` instance or subclass
++f self.mask is None and operand.mask is not None:
+             The second operand wrapped in an instance of the same class as
++f self.mask is None and operand.mask is not None:
+             self.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         compare_wcs : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add` parameter description.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwds :
++f self.mask is None and operand.mask is not None:
+             Additional parameters given to ``compare_wcs``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Raises
++f self.mask is None and operand.mask is not None:
+         ------
++f self.mask is None and operand.mask is not None:
+         ValueError
++f self.mask is None and operand.mask is not None:
+             If ``compare_wcs`` returns ``False``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result_wcs : any type
++f self.mask is None and operand.mask is not None:
+             The ``wcs`` of the first operand is returned.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # ok, not really arithmetic but we need to check which wcs makes sense
++f self.mask is None and operand.mask is not None:
+         # for the result and this is an ideal place to compare the two WCS,
++f self.mask is None and operand.mask is not None:
+         # too.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # I'll assume that the comparison returned None or False in case they
++f self.mask is None and operand.mask is not None:
+         # are not equal.
++f self.mask is None and operand.mask is not None:
+         if not compare_wcs(self.wcs, operand.wcs, **kwds):
++f self.mask is None and operand.mask is not None:
+             raise ValueError("WCS are not equal.")
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         return deepcopy(self.wcs)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     def _arithmetic_meta(self, operation, operand, handle_meta, **kwds):
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         Calculate the resulting meta.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         operation : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin._arithmetic` parameter description.
++f self.mask is None and operand.mask is not None:
+             By default, the ``operation`` will be ignored.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand : `NDData`-like instance
++f self.mask is None and operand.mask is not None:
+             The second operand wrapped in an instance of the same class as
++f self.mask is None and operand.mask is not None:
+             self.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         handle_meta : callable
++f self.mask is None and operand.mask is not None:
+             see :meth:`NDArithmeticMixin.add`
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         kwds :
++f self.mask is None and operand.mask is not None:
+             Additional parameters given to ``handle_meta``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Returns
++f self.mask is None and operand.mask is not None:
+         -------
++f self.mask is None and operand.mask is not None:
+         result_meta : any type
++f self.mask is None and operand.mask is not None:
+             The result of ``handle_meta``.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # Just return what handle_meta does with both of the metas.
++f self.mask is None and operand.mask is not None:
+         return handle_meta(self.meta, operand.meta, **kwds)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     @format_doc(_arit_doc, name="addition", op="+")
++f self.mask is None and operand.mask is not None:
+     def add(self, operand, operand2=None, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(np.add, operand, operand2, **kwargs)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     @format_doc(_arit_doc, name="subtraction", op="-")
++f self.mask is None and operand.mask is not None:
+     def subtract(self, operand, operand2=None, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+             np.subtract, operand, operand2, **kwargs
++f self.mask is None and operand.mask is not None:
+         )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     @format_doc(_arit_doc, name="multiplication", op="*")
++f self.mask is None and operand.mask is not None:
+     def multiply(self, operand, operand2=None, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+             np.multiply, operand, operand2, **kwargs
++f self.mask is None and operand.mask is not None:
+         )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     @format_doc(_arit_doc, name="division", op="/")
++f self.mask is None and operand.mask is not None:
+     def divide(self, operand, operand2=None, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+             np.true_divide, operand, operand2, **kwargs
++f self.mask is None and operand.mask is not None:
+         )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     def sum(self, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(np.sum, **kwargs)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     def mean(self, **kwargs):
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(np.mean, **kwargs)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     def min(self, **kwargs):
++f self.mask is None and operand.mask is not None:
+         # use the provided propagate_uncertainties if available, otherwise default is False:
++f self.mask is None and operand.mask is not None:
+         propagate_uncertainties = kwargs.pop("propagate_uncertainties", None)
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+             np.min, propagate_uncertainties=propagate_uncertainties, **kwargs
++f self.mask is None and operand.mask is not None:
+         )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     def max(self, **kwargs):
++f self.mask is None and operand.mask is not None:
+         # use the provided propagate_uncertainties if available, otherwise default is False:
++f self.mask is None and operand.mask is not None:
+         propagate_uncertainties = kwargs.pop("propagate_uncertainties", None)
++f self.mask is None and operand.mask is not None:
+         return self._prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+             np.max, propagate_uncertainties=propagate_uncertainties, **kwargs
++f self.mask is None and operand.mask is not None:
+         )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+     @sharedmethod
++f self.mask is None and operand.mask is not None:
+     def _prepare_then_do_arithmetic(
++f self.mask is None and operand.mask is not None:
+         self_or_cls, operation, operand=None, operand2=None, **kwargs
++f self.mask is None and operand.mask is not None:
+     ):
++f self.mask is None and operand.mask is not None:
+         """Intermediate method called by public arithmetic (i.e. ``add``)
++f self.mask is None and operand.mask is not None:
+         before the processing method (``_arithmetic``) is invoked.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         .. warning::
++f self.mask is None and operand.mask is not None:
+             Do not override this method in subclasses.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         This method checks if it was called as instance or as class method and
++f self.mask is None and operand.mask is not None:
+         then wraps the operands and the result from ``_arithmetic`` in the
++f self.mask is None and operand.mask is not None:
+         appropriate subclass.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Parameters
++f self.mask is None and operand.mask is not None:
+         ----------
++f self.mask is None and operand.mask is not None:
+         self_or_cls : instance or class
++f self.mask is None and operand.mask is not None:
+             ``sharedmethod`` behaves like a normal method if called on the
++f self.mask is None and operand.mask is not None:
+             instance (then this parameter is ``self``) but like a classmethod
++f self.mask is None and operand.mask is not None:
+             when called on the class (then this parameter is ``cls``).
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operations : callable
++f self.mask is None and operand.mask is not None:
+             The operation (normally a numpy-ufunc) that represents the
++f self.mask is None and operand.mask is not None:
+             appropriate action.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         operand, operand2, kwargs :
++f self.mask is None and operand.mask is not None:
+             See for example ``add``.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         Result
++f self.mask is None and operand.mask is not None:
+         ------
++f self.mask is None and operand.mask is not None:
+         result : `~astropy.nddata.NDData`-like
++f self.mask is None and operand.mask is not None:
+             Depending how this method was called either ``self_or_cls``
++f self.mask is None and operand.mask is not None:
+             (called on class) or ``self_or_cls.__class__`` (called on instance)
++f self.mask is None and operand.mask is not None:
+             is the NDData-subclass that is used as wrapper for the result.
++f self.mask is None and operand.mask is not None:
+         """
++f self.mask is None and operand.mask is not None:
+         # DO NOT OVERRIDE THIS METHOD IN SUBCLASSES.
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         if isinstance(self_or_cls, NDArithmeticMixin):
++f self.mask is None and operand.mask is not None:
+             # True means it was called on the instance, so self_or_cls is
++f self.mask is None and operand.mask is not None:
+             # a reference to self
++f self.mask is None and operand.mask is not None:
+             cls = self_or_cls.__class__
++f self.mask is None and operand.mask is not None:
+             if operand2 is None:
++f self.mask is None and operand.mask is not None:
+                 # Only one operand was given. Set operand2 to operand and
++f self.mask is None and operand.mask is not None:
+                 # operand to self so that we call the appropriate method of the
++f self.mask is None and operand.mask is not None:
+                 # operand.
++f self.mask is None and operand.mask is not None:
+                 operand2 = operand
++f self.mask is None and operand.mask is not None:
+                 operand = self_or_cls
++f self.mask is None and operand.mask is not None:
+             else:
++f self.mask is None and operand.mask is not None:
+                 # Convert the first operand to the class of this method.
++f self.mask is None and operand.mask is not None:
+                 # This is important so that always the correct _arithmetics is
++f self.mask is None and operand.mask is not None:
+                 # called later that method.
++f self.mask is None and operand.mask is not None:
+                 operand = cls(operand)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             # It was used as classmethod so self_or_cls represents the cls
++f self.mask is None and operand.mask is not None:
+             cls = self_or_cls
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+             # It was called on the class so we expect two operands!
++f self.mask is None and operand.mask is not None:
+             if operand2 is None:
++f self.mask is None and operand.mask is not None:
+                 raise TypeError(
++f self.mask is None and operand.mask is not None:
+                     "operand2 must be given when the method isn't "
++f self.mask is None and operand.mask is not None:
+                     "called on an instance."
++f self.mask is None and operand.mask is not None:
+                 )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+             # Convert to this class. See above comment why.
++f self.mask is None and operand.mask is not None:
+             operand = cls(operand)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # At this point operand, operand2, kwargs and cls are determined.
++f self.mask is None and operand.mask is not None:
+         if operand2 is not None and not issubclass(
++f self.mask is None and operand.mask is not None:
+             operand2.__class__, NDArithmeticMixin
++f self.mask is None and operand.mask is not None:
+         ):
++f self.mask is None and operand.mask is not None:
+             # Let's try to convert operand2 to the class of operand to allow for
++f self.mask is None and operand.mask is not None:
+             # arithmetic operations with numbers, lists, numpy arrays, numpy masked
++f self.mask is None and operand.mask is not None:
+             # arrays, astropy quantities, masked quantities and of other subclasses
++f self.mask is None and operand.mask is not None:
+             # of NDData.
++f self.mask is None and operand.mask is not None:
+             operand2 = cls(operand2)
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+             # Now call the _arithmetics method to do the arithmetic.
++f self.mask is None and operand.mask is not None:
+             result, init_kwds = operand._arithmetic(operation, operand2, **kwargs)
++f self.mask is None and operand.mask is not None:
+         elif issubclass(operand2.__class__, NDArithmeticMixin):
++f self.mask is None and operand.mask is not None:
+             # calling as class method:
++f self.mask is None and operand.mask is not None:
+             result, init_kwds = cls._arithmetic(
++f self.mask is None and operand.mask is not None:
+                 operand,
++f self.mask is None and operand.mask is not None:
+                 operation,
++f self.mask is None and operand.mask is not None:
+                 operand2,
++f self.mask is None and operand.mask is not None:
+                 **kwargs,
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+         else:
++f self.mask is None and operand.mask is not None:
+             # otherwise call the _arithmetic method on self for a collapse operation:
++f self.mask is None and operand.mask is not None:
+             # for collapse operations, use astropy.utils.masked rather than handle_mask
++f self.mask is None and operand.mask is not None:
+             result, init_kwds = self_or_cls._arithmetic(
++f self.mask is None and operand.mask is not None:
+                 operation,
++f self.mask is None and operand.mask is not None:
+                 operand2,
++f self.mask is None and operand.mask is not None:
+                 **kwargs,
++f self.mask is None and operand.mask is not None:
+             )
++f self.mask is None and operand.mask is not None:
+ 
++f self.mask is None and operand.mask is not None:
+         # Return a new class based on the result
++f self.mask is None and operand.mask is not None:
+         return cls(result, **init_kwds)

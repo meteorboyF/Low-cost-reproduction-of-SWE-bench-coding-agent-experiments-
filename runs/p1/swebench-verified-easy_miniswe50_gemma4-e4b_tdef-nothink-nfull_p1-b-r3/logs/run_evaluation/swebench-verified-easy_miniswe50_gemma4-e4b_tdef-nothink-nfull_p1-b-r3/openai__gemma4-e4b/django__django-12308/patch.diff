@@ -1,0 +1,19 @@
+diff --git a/django/contrib/admin/utils.py b/django/contrib/admin/utils.py
+index e4ddc8f017..e5cfa4fb3d 100755
+--- a/django/contrib/admin/utils.py
++++ b/django/contrib/admin/utils.py
+@@ -1,4 +1,5 @@
+ import datetime
++import json
+ import decimal
+ from collections import defaultdict
+ 
+@@ -397,6 +398,8 @@ def display_for_field(value, field, empty_value_display):
+     elif isinstance(field, (models.IntegerField, models.FloatField)):
+         return formats.number_format(value)
+     elif isinstance(field, models.FileField) and value:
++    elif isinstance(field, models.JSONField) and value is not None:
++        return json.dumps(field.prepare_value(value))
+         return format_html('<a href="{}">{}</a>', value.url, value)
+     else:
+         return display_for_value(value, empty_value_display)

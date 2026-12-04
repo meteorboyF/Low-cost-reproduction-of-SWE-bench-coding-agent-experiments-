@@ -1,0 +1,30 @@
+diff --git a/Makefile b/Makefile
+index 5ba113dc3..07cec61f1 100755
+--- a/Makefile
++++ b/Makefile
+@@ -82,3 +82,11 @@ ifndef target
+ 	$(info You need to provide a target variable, e.g. `make docs target=html`.)
+ endif
+ 	$(MAKE) -C doc $(target)
++.PHONY: html epub
++html epub: docs html epub
++docs:  -C doc html epub
++.PHONY: html epub
++html epub: docs html epub
++docs html epub:  -C doc html epub
++.PHONY: html epub
++html epub: make -C doc html epub
+diff --git a/doc/conf.py b/doc/conf.py
+index 9f018bc7b..946ee4ad1 100755
+--- a/doc/conf.py
++++ b/doc/conf.py
+@@ -49,7 +49,8 @@ epub_exclude_files = ['_static/opensearch.xml', '_static/doctools.js',
+ epub_fix_images = False
+ epub_max_image_width = 0
+ epub_show_urls = 'inline'
+-epub_use_index = False
++epub_use_index = 
++    False if not os.environ.get("VIEWCODE_ENABLE_EPUB", "True") else False
+ epub_guide = (('toc', 'contents.xhtml', 'Table of Contents'),)
+ epub_description = 'Sphinx documentation generator system manual'
+ 

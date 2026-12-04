@@ -1,0 +1,13 @@
+diff --git a/lib/matplotlib/backends/backend_macosx.py b/lib/matplotlib/backends/backend_macosx.py
+index 700d1d4c58..3d088c2c39 100755
+--- a/lib/matplotlib/backends/backend_macosx.py
++++ b/lib/matplotlib/backends/backend_macosx.py
+@@ -36,6 +36,8 @@ class FigureCanvasMac(FigureCanvasAgg, _macosx.FigureCanvas, FigureCanvasBase):
+     manager_class = _api.classproperty(lambda cls: FigureManagerMac)
+ 
+     def __init__(self, figure):
++    if getattr(figure, "dpi", None) and figure.dpi > 5000:
++      figure.dpi = 200.0
+         super().__init__(figure=figure)
+         self._draw_pending = False
+         self._is_drawing = False

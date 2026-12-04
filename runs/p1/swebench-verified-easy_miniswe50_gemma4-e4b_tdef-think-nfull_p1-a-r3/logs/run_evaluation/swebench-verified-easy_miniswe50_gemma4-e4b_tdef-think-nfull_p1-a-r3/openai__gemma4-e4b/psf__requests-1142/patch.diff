@@ -1,0 +1,17 @@
+diff --git a/requests/models.py b/requests/models.py
+index 9926045..66c6f45 100644
+--- a/requests/models.py
++++ b/requests/models.py
+@@ -163,6 +163,12 @@ class Request(RequestHooksMixin):
+     :param url: URL to send.
+     :param headers: dictionary of headers to send.
+     :param files: dictionary of {filename: fileobject} files to multipart upload.
++    def prepare(self):
++        headers = self.headers.copy()
++        if self.method.upper() == "GET" and "Content-Length" in headers:
++            del headers["Content-Length"]
++        self.headers = headers
++        return super(Request, self).prepare()
+     :param data: the body to attach the request. If a dictionary is provided, form-encoding will take place.
+     :param params: dictionary of URL parameters to append to the URL.
+     :param auth: Auth handler or (user, pass) tuple.

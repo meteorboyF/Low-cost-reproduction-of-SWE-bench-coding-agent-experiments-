@@ -1,0 +1,34 @@
+diff --git a/astropy/nddata/mixins/ndarithmetic.py b/astropy/nddata/mixins/ndarithmetic.py
+index 4153dfccb..d54c7ea17 100755
+--- a/astropy/nddata/mixins/ndarithmetic.py
++++ b/astropy/nddata/mixins/ndarithmetic.py
+@@ -164,11 +164,12 @@ class NDArithmeticMixin:
+     """
+ 
+     def _arithmetic(
++    if handle_mask is not None and (handle_mask is np.bitwise_or or handle_mask == np.bitwise_or):
+         self,
+         operation,
+         operand,
+         propagate_uncertainties=True,
+-        handle_mask=np.logical_or,
++        handle_mask=None,
+         handle_meta=None,
+         uncertainty_correlation=0,
+         compare_wcs="first_found",
+@@ -273,6 +274,15 @@ class NDArithmeticMixin:
+                     masked_input = Masked(self.data << self.unit, mask=self.mask)
+                 else:
+                     masked_input = Masked(self.data, mask=self.mask)
++    if handle_mask is not None and (handle_mask is np.bitwise_or or handle_mask == np.bitwise_or):
++                  # Check if either operand mask is None and we are using bitwise_or
++                  mask1 = self.mask
++                  mask2 = operand.mask if operand is not None else None
++                  if mask1 is None and mask2 is not None and handle_mask is not None and (handle_mask is np.bitwise_or or handle_mask == np.bitwise_or):
++                      mask1 = mask2
++                  elif mask2 is None and mask1 is not None and handle_mask is not None and (handle_mask is np.bitwise_or or handle_mask == np.bitwise_or):
++                      mask2 = mask1
++                   end
+             # if we're *excluding* masked values in the operation,
+             # we use the numpy.ma module:
+             else:

@@ -1,0 +1,2149 @@
+diff --git a/django/forms/widgets.py b/django/forms/widgets.py
+index 338d54d72f..bee4bf373b 100644
+--- a/django/forms/widgets.py
++++ b/django/forms/widgets.py
+@@ -1,1074 +1,2144 @@
++f initial:
+ """
++f initial:
+ HTML Widget classes
++f initial:
+ """
++f initial:
+ 
++f initial:
+ import copy
++f initial:
+ import datetime
++f initial:
+ import warnings
++f initial:
+ from collections import defaultdict
++f initial:
+ from itertools import chain
++f initial:
+ 
++f initial:
+ from django.conf import settings
++f initial:
+ from django.forms.utils import to_current_timezone
++f initial:
+ from django.templatetags.static import static
++f initial:
+ from django.utils import datetime_safe, formats
++f initial:
+ from django.utils.datastructures import OrderedSet
++f initial:
+ from django.utils.dates import MONTHS
++f initial:
+ from django.utils.formats import get_format
++f initial:
+ from django.utils.html import format_html, html_safe
++f initial:
+ from django.utils.regex_helper import _lazy_re_compile
++f initial:
+ from django.utils.safestring import mark_safe
++f initial:
+ from django.utils.topological_sort import (
++f initial:
+     CyclicDependencyError, stable_topological_sort,
++f initial:
+ )
++f initial:
+ from django.utils.translation import gettext_lazy as _
++f initial:
+ 
++f initial:
+ from .renderers import get_default_renderer
++f initial:
+ 
++f initial:
+ __all__ = (
++f initial:
+     'Media', 'MediaDefiningClass', 'Widget', 'TextInput', 'NumberInput',
++f initial:
+     'EmailInput', 'URLInput', 'PasswordInput', 'HiddenInput',
++f initial:
+     'MultipleHiddenInput', 'FileInput', 'ClearableFileInput', 'Textarea',
++f initial:
+     'DateInput', 'DateTimeInput', 'TimeInput', 'CheckboxInput', 'Select',
++f initial:
+     'NullBooleanSelect', 'SelectMultiple', 'RadioSelect',
++f initial:
+     'CheckboxSelectMultiple', 'MultiWidget', 'SplitDateTimeWidget',
++f initial:
+     'SplitHiddenDateTimeWidget', 'SelectDateWidget',
++f initial:
+ )
++f initial:
+ 
++f initial:
+ MEDIA_TYPES = ('css', 'js')
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class MediaOrderConflictWarning(RuntimeWarning):
++f initial:
+     pass
++f initial:
+ 
++f initial:
+ 
++f initial:
+ @html_safe
++f initial:
+ class Media:
++f initial:
+     def __init__(self, media=None, css=None, js=None):
++f initial:
+         if media is not None:
++f initial:
+             css = getattr(media, 'css', {})
++f initial:
+             js = getattr(media, 'js', [])
++f initial:
+         else:
++f initial:
+             if css is None:
++f initial:
+                 css = {}
++f initial:
+             if js is None:
++f initial:
+                 js = []
++f initial:
+         self._css_lists = [css]
++f initial:
+         self._js_lists = [js]
++f initial:
+ 
++f initial:
+     def __repr__(self):
++f initial:
+         return 'Media(css=%r, js=%r)' % (self._css, self._js)
++f initial:
+ 
++f initial:
+     def __str__(self):
++f initial:
+         return self.render()
++f initial:
+ 
++f initial:
+     @property
++f initial:
+     def _css(self):
++f initial:
+         css = defaultdict(list)
++f initial:
+         for css_list in self._css_lists:
++f initial:
+             for medium, sublist in css_list.items():
++f initial:
+                 css[medium].append(sublist)
++f initial:
+         return {medium: self.merge(*lists) for medium, lists in css.items()}
++f initial:
+ 
++f initial:
+     @property
++f initial:
+     def _js(self):
++f initial:
+         return self.merge(*self._js_lists)
++f initial:
+ 
++f initial:
+     def render(self):
++f initial:
+         return mark_safe('\n'.join(chain.from_iterable(getattr(self, 'render_' + name)() for name in MEDIA_TYPES)))
++f initial:
+ 
++f initial:
+     def render_js(self):
++f initial:
+         return [
++f initial:
+             format_html(
++f initial:
+                 '<script src="{}"></script>',
++f initial:
+                 self.absolute_path(path)
++f initial:
+             ) for path in self._js
++f initial:
+         ]
++f initial:
+ 
++f initial:
+     def render_css(self):
++f initial:
+         # To keep rendering order consistent, we can't just iterate over items().
++f initial:
+         # We need to sort the keys, and iterate over the sorted list.
++f initial:
+         media = sorted(self._css)
++f initial:
+         return chain.from_iterable([
++f initial:
+             format_html(
++f initial:
+                 '<link href="{}" type="text/css" media="{}" rel="stylesheet">',
++f initial:
+                 self.absolute_path(path), medium
++f initial:
+             ) for path in self._css[medium]
++f initial:
+         ] for medium in media)
++f initial:
+ 
++f initial:
+     def absolute_path(self, path):
++f initial:
+         """
++f initial:
+         Given a relative or absolute path to a static asset, return an absolute
++f initial:
+         path. An absolute path will be returned unchanged while a relative path
++f initial:
+         will be passed to django.templatetags.static.static().
++f initial:
+         """
++f initial:
+         if path.startswith(('http://', 'https://', '/')):
++f initial:
+             return path
++f initial:
+         return static(path)
++f initial:
+ 
++f initial:
+     def __getitem__(self, name):
++f initial:
+         """Return a Media object that only contains media of the given type."""
++f initial:
+         if name in MEDIA_TYPES:
++f initial:
+             return Media(**{str(name): getattr(self, '_' + name)})
++f initial:
+         raise KeyError('Unknown media type "%s"' % name)
++f initial:
+ 
++f initial:
+     @staticmethod
++f initial:
+     def merge(*lists):
++f initial:
+         """
++f initial:
+         Merge lists while trying to keep the relative order of the elements.
++f initial:
+         Warn if the lists have the same elements in a different relative order.
++f initial:
+ 
++f initial:
+         For static assets it can be important to have them included in the DOM
++f initial:
+         in a certain order. In JavaScript you may not be able to reference a
++f initial:
+         global or in CSS you might want to override a style.
++f initial:
+         """
++f initial:
+         dependency_graph = defaultdict(set)
++f initial:
+         all_items = OrderedSet()
++f initial:
+         for list_ in filter(None, lists):
++f initial:
+             head = list_[0]
++f initial:
+             # The first items depend on nothing but have to be part of the
++f initial:
+             # dependency graph to be included in the result.
++f initial:
+             dependency_graph.setdefault(head, set())
++f initial:
+             for item in list_:
++f initial:
+                 all_items.add(item)
++f initial:
+                 # No self dependencies
++f initial:
+                 if head != item:
++f initial:
+                     dependency_graph[item].add(head)
++f initial:
+                 head = item
++f initial:
+         try:
++f initial:
+             return stable_topological_sort(all_items, dependency_graph)
++f initial:
+         except CyclicDependencyError:
++f initial:
+             warnings.warn(
++f initial:
+                 'Detected duplicate Media files in an opposite order: {}'.format(
++f initial:
+                     ', '.join(repr(l) for l in lists)
++f initial:
+                 ), MediaOrderConflictWarning,
++f initial:
+             )
++f initial:
+             return list(all_items)
++f initial:
+ 
++f initial:
+     def __add__(self, other):
++f initial:
+         combined = Media()
++f initial:
+         combined._css_lists = self._css_lists + other._css_lists
++f initial:
+         combined._js_lists = self._js_lists + other._js_lists
++f initial:
+         return combined
++f initial:
+ 
++f initial:
+ 
++f initial:
+ def media_property(cls):
++f initial:
+     def _media(self):
++f initial:
+         # Get the media property of the superclass, if it exists
++f initial:
+         sup_cls = super(cls, self)
++f initial:
+         try:
++f initial:
+             base = sup_cls.media
++f initial:
+         except AttributeError:
++f initial:
+             base = Media()
++f initial:
+ 
++f initial:
+         # Get the media definition for this class
++f initial:
+         definition = getattr(cls, 'Media', None)
++f initial:
+         if definition:
++f initial:
+             extend = getattr(definition, 'extend', True)
++f initial:
+             if extend:
++f initial:
+                 if extend is True:
++f initial:
+                     m = base
++f initial:
+                 else:
++f initial:
+                     m = Media()
++f initial:
+                     for medium in extend:
++f initial:
+                         m = m + base[medium]
++f initial:
+                 return m + Media(definition)
++f initial:
+             return Media(definition)
++f initial:
+         return base
++f initial:
+     return property(_media)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class MediaDefiningClass(type):
++f initial:
+     """
++f initial:
+     Metaclass for classes that can have media definitions.
++f initial:
+     """
++f initial:
+     def __new__(mcs, name, bases, attrs):
++f initial:
+         new_class = super().__new__(mcs, name, bases, attrs)
++f initial:
+ 
++f initial:
+         if 'media' not in attrs:
++f initial:
+             new_class.media = media_property(new_class)
++f initial:
+ 
++f initial:
+         return new_class
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class Widget(metaclass=MediaDefiningClass):
++f initial:
+     needs_multipart_form = False  # Determines does this widget need multipart form
++f initial:
+     is_localized = False
++f initial:
+     is_required = False
++f initial:
+     supports_microseconds = True
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None):
++f initial:
+         self.attrs = {} if attrs is None else attrs.copy()
++f initial:
+ 
++f initial:
+     def __deepcopy__(self, memo):
++f initial:
+         obj = copy.copy(self)
++f initial:
+         obj.attrs = self.attrs.copy()
++f initial:
+         memo[id(self)] = obj
++f initial:
+         return obj
++f initial:
+ 
++f initial:
+     @property
++f initial:
+     def is_hidden(self):
++f initial:
+         return self.input_type == 'hidden' if hasattr(self, 'input_type') else False
++f initial:
+ 
++f initial:
+     def subwidgets(self, name, value, attrs=None):
++f initial:
+         context = self.get_context(name, value, attrs)
++f initial:
+         yield context['widget']
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """
++f initial:
+         Return a value as it should appear when rendered in a template.
++f initial:
+         """
++f initial:
+         if value == '' or value is None:
++f initial:
+             return None
++f initial:
+         if self.is_localized:
++f initial:
+             return formats.localize_input(value)
++f initial:
+         return str(value)
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = {}
++f initial:
+         context['widget'] = {
++f initial:
+             'name': name,
++f initial:
+             'is_hidden': self.is_hidden,
++f initial:
+             'required': self.is_required,
++f initial:
+             'value': self.format_value(value),
++f initial:
+             'attrs': self.build_attrs(self.attrs, attrs),
++f initial:
+             'template_name': self.template_name,
++f initial:
+         }
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def render(self, name, value, attrs=None, renderer=None):
++f initial:
+         """Render the widget as an HTML string."""
++f initial:
+         context = self.get_context(name, value, attrs)
++f initial:
+         return self._render(self.template_name, context, renderer)
++f initial:
+ 
++f initial:
+     def _render(self, template_name, context, renderer=None):
++f initial:
+         if renderer is None:
++f initial:
+             renderer = get_default_renderer()
++f initial:
+         return mark_safe(renderer.render(template_name, context))
++f initial:
+ 
++f initial:
+     def build_attrs(self, base_attrs, extra_attrs=None):
++f initial:
+         """Build an attribute dictionary."""
++f initial:
+         return {**base_attrs, **(extra_attrs or {})}
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         """
++f initial:
+         Given a dictionary of data and this widget's name, return the value
++f initial:
+         of this widget or None if it's not provided.
++f initial:
+         """
++f initial:
+         return data.get(name)
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         return name not in data
++f initial:
+ 
++f initial:
+     def id_for_label(self, id_):
++f initial:
+         """
++f initial:
+         Return the HTML ID attribute of this Widget for use by a <label>,
++f initial:
+         given the ID of the field. Return None if no ID is available.
++f initial:
+ 
++f initial:
+         This hook is necessary because some widgets have multiple HTML
++f initial:
+         elements and, thus, multiple IDs. In that case, this method should
++f initial:
+         return an ID value that corresponds to the first ID in the widget's
++f initial:
+         tags.
++f initial:
+         """
++f initial:
+         return id_
++f initial:
+ 
+     def use_required_attribute(self, initial):
++f initial:
+         return not self.is_hidden
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class Input(Widget):
++f initial:
+     """
++f initial:
+     Base class for all <input> widgets.
++f initial:
+     """
++f initial:
+     input_type = None  # Subclasses must define this.
++f initial:
+     template_name = 'django/forms/widgets/input.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None):
++f initial:
+         if attrs is not None:
++f initial:
+             attrs = attrs.copy()
++f initial:
+             self.input_type = attrs.pop('type', self.input_type)
++f initial:
+         super().__init__(attrs)
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         context['widget']['type'] = self.input_type
++f initial:
+         return context
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class TextInput(Input):
++f initial:
+     input_type = 'text'
++f initial:
+     template_name = 'django/forms/widgets/text.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class NumberInput(Input):
++f initial:
+     input_type = 'number'
++f initial:
+     template_name = 'django/forms/widgets/number.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class EmailInput(Input):
++f initial:
+     input_type = 'email'
++f initial:
+     template_name = 'django/forms/widgets/email.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class URLInput(Input):
++f initial:
+     input_type = 'url'
++f initial:
+     template_name = 'django/forms/widgets/url.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class PasswordInput(Input):
++f initial:
+     input_type = 'password'
++f initial:
+     template_name = 'django/forms/widgets/password.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, render_value=False):
++f initial:
+         super().__init__(attrs)
++f initial:
+         self.render_value = render_value
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         if not self.render_value:
++f initial:
+             value = None
++f initial:
+         return super().get_context(name, value, attrs)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class HiddenInput(Input):
++f initial:
+     input_type = 'hidden'
++f initial:
+     template_name = 'django/forms/widgets/hidden.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class MultipleHiddenInput(HiddenInput):
++f initial:
+     """
++f initial:
+     Handle <input type="hidden"> for fields that have a list
++f initial:
+     of values.
++f initial:
+     """
++f initial:
+     template_name = 'django/forms/widgets/multiple_hidden.html'
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         final_attrs = context['widget']['attrs']
++f initial:
+         id_ = context['widget']['attrs'].get('id')
++f initial:
+ 
++f initial:
+         subwidgets = []
++f initial:
+         for index, value_ in enumerate(context['widget']['value']):
++f initial:
+             widget_attrs = final_attrs.copy()
++f initial:
+             if id_:
++f initial:
+                 # An ID attribute was given. Add a numeric index as a suffix
++f initial:
+                 # so that the inputs don't all have the same ID attribute.
++f initial:
+                 widget_attrs['id'] = '%s_%s' % (id_, index)
++f initial:
+             widget = HiddenInput()
++f initial:
+             widget.is_required = self.is_required
++f initial:
+             subwidgets.append(widget.get_context(name, value_, widget_attrs)['widget'])
++f initial:
+ 
++f initial:
+         context['widget']['subwidgets'] = subwidgets
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         try:
++f initial:
+             getter = data.getlist
++f initial:
+         except AttributeError:
++f initial:
+             getter = data.get
++f initial:
+         return getter(name)
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         return [] if value is None else value
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class FileInput(Input):
++f initial:
+     input_type = 'file'
++f initial:
+     needs_multipart_form = True
++f initial:
+     template_name = 'django/forms/widgets/file.html'
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """File input never renders a value."""
++f initial:
+         return
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         "File widgets take data from FILES, not POST"
++f initial:
+         return files.get(name)
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         return name not in files
++f initial:
+ 
++f initial:
+ 
++f initial:
+ FILE_INPUT_CONTRADICTION = object()
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class ClearableFileInput(FileInput):
++f initial:
+     clear_checkbox_label = _('Clear')
++f initial:
+     initial_text = _('Currently')
++f initial:
+     input_text = _('Change')
++f initial:
+     template_name = 'django/forms/widgets/clearable_file_input.html'
++f initial:
+ 
++f initial:
+     def clear_checkbox_name(self, name):
++f initial:
+         """
++f initial:
+         Given the name of the file input, return the name of the clear checkbox
++f initial:
+         input.
++f initial:
+         """
++f initial:
+         return name + '-clear'
++f initial:
+ 
++f initial:
+     def clear_checkbox_id(self, name):
++f initial:
+         """
++f initial:
+         Given the name of the clear checkbox input, return the HTML id for it.
++f initial:
+         """
++f initial:
+         return name + '_id'
++f initial:
+ 
++f initial:
+     def is_initial(self, value):
++f initial:
+         """
++f initial:
+         Return whether value is considered to be initial value.
++f initial:
+         """
++f initial:
+         return bool(value and getattr(value, 'url', False))
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """
++f initial:
+         Return the file object if it has a defined url attribute.
++f initial:
+         """
++f initial:
+         if self.is_initial(value):
++f initial:
+             return value
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         checkbox_name = self.clear_checkbox_name(name)
++f initial:
+         checkbox_id = self.clear_checkbox_id(checkbox_name)
++f initial:
+         context['widget'].update({
++f initial:
+             'checkbox_name': checkbox_name,
++f initial:
+             'checkbox_id': checkbox_id,
++f initial:
+             'is_initial': self.is_initial(value),
++f initial:
+             'input_text': self.input_text,
++f initial:
+             'initial_text': self.initial_text,
++f initial:
+             'clear_checkbox_label': self.clear_checkbox_label,
++f initial:
+         })
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         upload = super().value_from_datadict(data, files, name)
++f initial:
+         if not self.is_required and CheckboxInput().value_from_datadict(
++f initial:
+                 data, files, self.clear_checkbox_name(name)):
++f initial:
+ 
++f initial:
+             if upload:
++f initial:
+                 # If the user contradicts themselves (uploads a new file AND
++f initial:
+                 # checks the "clear" checkbox), we return a unique marker
++f initial:
+                 # object that FileField will turn into a ValidationError.
++f initial:
+                 return FILE_INPUT_CONTRADICTION
++f initial:
+             # False signals to clear any existing value, as opposed to just None
++f initial:
+             return False
++f initial:
+         return upload
++f initial:
+ 
+     def use_required_attribute(self, initial):
++f initial:
+         return super().use_required_attribute(initial) and not initial
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         return (
++f initial:
+             super().value_omitted_from_data(data, files, name) and
++f initial:
+             self.clear_checkbox_name(name) not in data
++f initial:
+         )
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class Textarea(Widget):
++f initial:
+     template_name = 'django/forms/widgets/textarea.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None):
++f initial:
+         # Use slightly better defaults than HTML's 20x2 box
++f initial:
+         default_attrs = {'cols': '40', 'rows': '10'}
++f initial:
+         if attrs:
++f initial:
+             default_attrs.update(attrs)
++f initial:
+         super().__init__(default_attrs)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class DateTimeBaseInput(TextInput):
++f initial:
+     format_key = ''
++f initial:
+     supports_microseconds = False
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, format=None):
++f initial:
+         super().__init__(attrs)
++f initial:
+         self.format = format or None
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         return formats.localize_input(value, self.format or formats.get_format(self.format_key)[0])
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class DateInput(DateTimeBaseInput):
++f initial:
+     format_key = 'DATE_INPUT_FORMATS'
++f initial:
+     template_name = 'django/forms/widgets/date.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class DateTimeInput(DateTimeBaseInput):
++f initial:
+     format_key = 'DATETIME_INPUT_FORMATS'
++f initial:
+     template_name = 'django/forms/widgets/datetime.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class TimeInput(DateTimeBaseInput):
++f initial:
+     format_key = 'TIME_INPUT_FORMATS'
++f initial:
+     template_name = 'django/forms/widgets/time.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ # Defined at module level so that CheckboxInput is picklable (#17976)
++f initial:
+ def boolean_check(v):
++f initial:
+     return not (v is False or v is None or v == '')
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class CheckboxInput(Input):
++f initial:
+     input_type = 'checkbox'
++f initial:
+     template_name = 'django/forms/widgets/checkbox.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, check_test=None):
++f initial:
+         super().__init__(attrs)
++f initial:
+         # check_test is a callable that takes a value and returns True
++f initial:
+         # if the checkbox should be checked for that value.
++f initial:
+         self.check_test = boolean_check if check_test is None else check_test
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """Only return the 'value' attribute if value isn't empty."""
++f initial:
+         if value is True or value is False or value is None or value == '':
++f initial:
+             return
++f initial:
+         return str(value)
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         if self.check_test(value):
++f initial:
+             attrs = {**(attrs or {}), 'checked': True}
++f initial:
+         return super().get_context(name, value, attrs)
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         if name not in data:
++f initial:
+             # A missing value means False because HTML form submission does not
++f initial:
+             # send results for unselected checkboxes.
++f initial:
+             return False
++f initial:
+         value = data.get(name)
++f initial:
+         # Translate true and false strings to boolean values.
++f initial:
+         values = {'true': True, 'false': False}
++f initial:
+         if isinstance(value, str):
++f initial:
+             value = values.get(value.lower(), value)
++f initial:
+         return bool(value)
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         # HTML checkboxes don't appear in POST data if not checked, so it's
++f initial:
+         # never known if the value is actually omitted.
++f initial:
+         return False
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class ChoiceWidget(Widget):
++f initial:
+     allow_multiple_selected = False
++f initial:
+     input_type = None
++f initial:
+     template_name = None
++f initial:
+     option_template_name = None
++f initial:
+     add_id_index = True
++f initial:
+     checked_attribute = {'checked': True}
++f initial:
+     option_inherits_attrs = True
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, choices=()):
++f initial:
+         super().__init__(attrs)
++f initial:
+         # choices can be any iterable, but we may need to render this widget
++f initial:
+         # multiple times. Thus, collapse it into a list so it can be consumed
++f initial:
+         # more than once.
++f initial:
+         self.choices = list(choices)
++f initial:
+ 
++f initial:
+     def __deepcopy__(self, memo):
++f initial:
+         obj = copy.copy(self)
++f initial:
+         obj.attrs = self.attrs.copy()
++f initial:
+         obj.choices = copy.copy(self.choices)
++f initial:
+         memo[id(self)] = obj
++f initial:
+         return obj
++f initial:
+ 
++f initial:
+     def subwidgets(self, name, value, attrs=None):
++f initial:
+         """
++f initial:
+         Yield all "subwidgets" of this widget. Used to enable iterating
++f initial:
+         options from a BoundField for choice widgets.
++f initial:
+         """
++f initial:
+         value = self.format_value(value)
++f initial:
+         yield from self.options(name, value, attrs)
++f initial:
+ 
++f initial:
+     def options(self, name, value, attrs=None):
++f initial:
+         """Yield a flat list of options for this widgets."""
++f initial:
+         for group in self.optgroups(name, value, attrs):
++f initial:
+             yield from group[1]
++f initial:
+ 
++f initial:
+     def optgroups(self, name, value, attrs=None):
++f initial:
+         """Return a list of optgroups for this widget."""
++f initial:
+         groups = []
++f initial:
+         has_selected = False
++f initial:
+ 
++f initial:
+         for index, (option_value, option_label) in enumerate(self.choices):
++f initial:
+             if option_value is None:
++f initial:
+                 option_value = ''
++f initial:
+ 
++f initial:
+             subgroup = []
++f initial:
+             if isinstance(option_label, (list, tuple)):
++f initial:
+                 group_name = option_value
++f initial:
+                 subindex = 0
++f initial:
+                 choices = option_label
++f initial:
+             else:
++f initial:
+                 group_name = None
++f initial:
+                 subindex = None
++f initial:
+                 choices = [(option_value, option_label)]
++f initial:
+             groups.append((group_name, subgroup, index))
++f initial:
+ 
++f initial:
+             for subvalue, sublabel in choices:
++f initial:
+                 selected = (
++f initial:
+                     str(subvalue) in value and
++f initial:
+                     (not has_selected or self.allow_multiple_selected)
++f initial:
+                 )
++f initial:
+                 has_selected |= selected
++f initial:
+                 subgroup.append(self.create_option(
++f initial:
+                     name, subvalue, sublabel, selected, index,
++f initial:
+                     subindex=subindex, attrs=attrs,
++f initial:
+                 ))
++f initial:
+                 if subindex is not None:
++f initial:
+                     subindex += 1
++f initial:
+         return groups
++f initial:
+ 
++f initial:
+     def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
++f initial:
+         index = str(index) if subindex is None else "%s_%s" % (index, subindex)
++f initial:
+         if attrs is None:
++f initial:
+             attrs = {}
++f initial:
+         option_attrs = self.build_attrs(self.attrs, attrs) if self.option_inherits_attrs else {}
++f initial:
+         if selected:
++f initial:
+             option_attrs.update(self.checked_attribute)
++f initial:
+         if 'id' in option_attrs:
++f initial:
+             option_attrs['id'] = self.id_for_label(option_attrs['id'], index)
++f initial:
+         return {
++f initial:
+             'name': name,
++f initial:
+             'value': value,
++f initial:
+             'label': label,
++f initial:
+             'selected': selected,
++f initial:
+             'index': index,
++f initial:
+             'attrs': option_attrs,
++f initial:
+             'type': self.input_type,
++f initial:
+             'template_name': self.option_template_name,
++f initial:
+             'wrap_label': True,
++f initial:
+         }
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         context['widget']['optgroups'] = self.optgroups(name, context['widget']['value'], attrs)
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def id_for_label(self, id_, index='0'):
++f initial:
+         """
++f initial:
+         Use an incremented id for each option where the main widget
++f initial:
+         references the zero index.
++f initial:
+         """
++f initial:
+         if id_ and self.add_id_index:
++f initial:
+             id_ = '%s_%s' % (id_, index)
++f initial:
+         return id_
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         getter = data.get
++f initial:
+         if self.allow_multiple_selected:
++f initial:
+             try:
++f initial:
+                 getter = data.getlist
++f initial:
+             except AttributeError:
++f initial:
+                 pass
++f initial:
+         return getter(name)
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """Return selected values as a list."""
++f initial:
+         if value is None and self.allow_multiple_selected:
++f initial:
+             return []
++f initial:
+         if not isinstance(value, (tuple, list)):
++f initial:
+             value = [value]
++f initial:
+         return [str(v) if v is not None else '' for v in value]
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class Select(ChoiceWidget):
++f initial:
+     input_type = 'select'
++f initial:
+     template_name = 'django/forms/widgets/select.html'
++f initial:
+     option_template_name = 'django/forms/widgets/select_option.html'
++f initial:
+     add_id_index = False
++f initial:
+     checked_attribute = {'selected': True}
++f initial:
+     option_inherits_attrs = False
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         if self.allow_multiple_selected:
++f initial:
+             context['widget']['attrs']['multiple'] = True
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     @staticmethod
++f initial:
+     def _choice_has_empty_value(choice):
++f initial:
+         """Return True if the choice's value is empty string or None."""
++f initial:
+         value, _ = choice
++f initial:
+         return value is None or value == ''
++f initial:
+ 
+     def use_required_attribute(self, initial):
++f initial:
+         """
++f initial:
+         Don't render 'required' if the first <option> has a value, as that's
++f initial:
+         invalid HTML.
++f initial:
+         """
++f initial:
+         use_required_attribute = super().use_required_attribute(initial)
++f initial:
+         # 'required' is always okay for <select multiple>.
++f initial:
+         if self.allow_multiple_selected:
++f initial:
+             return use_required_attribute
++f initial:
+ 
++f initial:
+         first_choice = next(iter(self.choices), None)
++f initial:
+         return use_required_attribute and first_choice is not None and self._choice_has_empty_value(first_choice)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class NullBooleanSelect(Select):
++f initial:
+     """
++f initial:
+     A Select Widget intended to be used with NullBooleanField.
++f initial:
+     """
++f initial:
+     def __init__(self, attrs=None):
++f initial:
+         choices = (
++f initial:
+             ('unknown', _('Unknown')),
++f initial:
+             ('true', _('Yes')),
++f initial:
+             ('false', _('No')),
++f initial:
+         )
++f initial:
+         super().__init__(attrs, choices)
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         try:
++f initial:
+             return {
++f initial:
+                 True: 'true', False: 'false',
++f initial:
+                 'true': 'true', 'false': 'false',
++f initial:
+                 # For backwards compatibility with Django < 2.2.
++f initial:
+                 '2': 'true', '3': 'false',
++f initial:
+             }[value]
++f initial:
+         except KeyError:
++f initial:
+             return 'unknown'
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         value = data.get(name)
++f initial:
+         return {
++f initial:
+             True: True,
++f initial:
+             'True': True,
++f initial:
+             'False': False,
++f initial:
+             False: False,
++f initial:
+             'true': True,
++f initial:
+             'false': False,
++f initial:
+             # For backwards compatibility with Django < 2.2.
++f initial:
+             '2': True,
++f initial:
+             '3': False,
++f initial:
+         }.get(value)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class SelectMultiple(Select):
++f initial:
+     allow_multiple_selected = True
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         try:
++f initial:
+             getter = data.getlist
++f initial:
+         except AttributeError:
++f initial:
+             getter = data.get
++f initial:
+         return getter(name)
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         # An unselected <select multiple> doesn't appear in POST data, so it's
++f initial:
+         # never known if the value is actually omitted.
++f initial:
+         return False
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class RadioSelect(ChoiceWidget):
++f initial:
+     input_type = 'radio'
++f initial:
+     template_name = 'django/forms/widgets/radio.html'
++f initial:
+     option_template_name = 'django/forms/widgets/radio_option.html'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class CheckboxSelectMultiple(ChoiceWidget):
++f initial:
+     allow_multiple_selected = True
++f initial:
+     input_type = 'checkbox'
++f initial:
+     template_name = 'django/forms/widgets/checkbox_select.html'
++f initial:
+     option_template_name = 'django/forms/widgets/checkbox_option.html'
++f initial:
+ 
+     def use_required_attribute(self, initial):
++f initial:
+         # Don't use the 'required' attribute because browser validation would
++f initial:
+         # require all checkboxes to be checked instead of at least one.
++f initial:
+         return False
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         # HTML checkboxes don't appear in POST data if not checked, so it's
++f initial:
+         # never known if the value is actually omitted.
++f initial:
+         return False
++f initial:
+ 
++f initial:
+     def id_for_label(self, id_, index=None):
++f initial:
+         """"
++f initial:
+         Don't include for="field_0" in <label> because clicking such a label
++f initial:
+         would toggle the first checkbox.
++f initial:
+         """
++f initial:
+         if index is None:
++f initial:
+             return ''
++f initial:
+         return super().id_for_label(id_, index)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class MultiWidget(Widget):
++f initial:
+     """
++f initial:
+     A widget that is composed of multiple widgets.
++f initial:
+ 
++f initial:
+     In addition to the values added by Widget.get_context(), this widget
++f initial:
+     adds a list of subwidgets to the context as widget['subwidgets'].
++f initial:
+     These can be looped over and rendered like normal widgets.
++f initial:
+ 
++f initial:
+     You'll probably want to use this class with MultiValueField.
++f initial:
+     """
++f initial:
+     template_name = 'django/forms/widgets/multiwidget.html'
++f initial:
+ 
++f initial:
+     def __init__(self, widgets, attrs=None):
++f initial:
+         self.widgets = [w() if isinstance(w, type) else w for w in widgets]
++f initial:
+         super().__init__(attrs)
++f initial:
+ 
++f initial:
+     @property
++f initial:
+     def is_hidden(self):
++f initial:
+         return all(w.is_hidden for w in self.widgets)
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         if self.is_localized:
++f initial:
+             for widget in self.widgets:
++f initial:
+                 widget.is_localized = self.is_localized
++f initial:
+         # value is a list of values, each corresponding to a widget
++f initial:
+         # in self.widgets.
++f initial:
+         if not isinstance(value, list):
++f initial:
+             value = self.decompress(value)
++f initial:
+ 
++f initial:
+         final_attrs = context['widget']['attrs']
++f initial:
+         input_type = final_attrs.pop('type', None)
++f initial:
+         id_ = final_attrs.get('id')
++f initial:
+         subwidgets = []
++f initial:
+         for i, widget in enumerate(self.widgets):
++f initial:
+             if input_type is not None:
++f initial:
+                 widget.input_type = input_type
++f initial:
+             widget_name = '%s_%s' % (name, i)
++f initial:
+             try:
++f initial:
+                 widget_value = value[i]
++f initial:
+             except IndexError:
++f initial:
+                 widget_value = None
++f initial:
+             if id_:
++f initial:
+                 widget_attrs = final_attrs.copy()
++f initial:
+                 widget_attrs['id'] = '%s_%s' % (id_, i)
++f initial:
+             else:
++f initial:
+                 widget_attrs = final_attrs
++f initial:
+             subwidgets.append(widget.get_context(widget_name, widget_value, widget_attrs)['widget'])
++f initial:
+         context['widget']['subwidgets'] = subwidgets
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def id_for_label(self, id_):
++f initial:
+         if id_:
++f initial:
+             id_ += '_0'
++f initial:
+         return id_
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         return [widget.value_from_datadict(data, files, name + '_%s' % i) for i, widget in enumerate(self.widgets)]
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         return all(
++f initial:
+             widget.value_omitted_from_data(data, files, name + '_%s' % i)
++f initial:
+             for i, widget in enumerate(self.widgets)
++f initial:
+         )
++f initial:
+ 
++f initial:
+     def decompress(self, value):
++f initial:
+         """
++f initial:
+         Return a list of decompressed values for the given compressed value.
++f initial:
+         The given value can be assumed to be valid, but not necessarily
++f initial:
+         non-empty.
++f initial:
+         """
++f initial:
+         raise NotImplementedError('Subclasses must implement this method.')
++f initial:
+ 
++f initial:
+     def _get_media(self):
++f initial:
+         """
++f initial:
+         Media for a multiwidget is the combination of all media of the
++f initial:
+         subwidgets.
++f initial:
+         """
++f initial:
+         media = Media()
++f initial:
+         for w in self.widgets:
++f initial:
+             media = media + w.media
++f initial:
+         return media
++f initial:
+     media = property(_get_media)
++f initial:
+ 
++f initial:
+     def __deepcopy__(self, memo):
++f initial:
+         obj = super().__deepcopy__(memo)
++f initial:
+         obj.widgets = copy.deepcopy(self.widgets)
++f initial:
+         return obj
++f initial:
+ 
++f initial:
+     @property
++f initial:
+     def needs_multipart_form(self):
++f initial:
+         return any(w.needs_multipart_form for w in self.widgets)
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class SplitDateTimeWidget(MultiWidget):
++f initial:
+     """
++f initial:
+     A widget that splits datetime input into two <input type="text"> boxes.
++f initial:
+     """
++f initial:
+     supports_microseconds = False
++f initial:
+     template_name = 'django/forms/widgets/splitdatetime.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, date_format=None, time_format=None, date_attrs=None, time_attrs=None):
++f initial:
+         widgets = (
++f initial:
+             DateInput(
++f initial:
+                 attrs=attrs if date_attrs is None else date_attrs,
++f initial:
+                 format=date_format,
++f initial:
+             ),
++f initial:
+             TimeInput(
++f initial:
+                 attrs=attrs if time_attrs is None else time_attrs,
++f initial:
+                 format=time_format,
++f initial:
+             ),
++f initial:
+         )
++f initial:
+         super().__init__(widgets)
++f initial:
+ 
++f initial:
+     def decompress(self, value):
++f initial:
+         if value:
++f initial:
+             value = to_current_timezone(value)
++f initial:
+             return [value.date(), value.time()]
++f initial:
+         return [None, None]
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class SplitHiddenDateTimeWidget(SplitDateTimeWidget):
++f initial:
+     """
++f initial:
+     A widget that splits datetime input into two <input type="hidden"> inputs.
++f initial:
+     """
++f initial:
+     template_name = 'django/forms/widgets/splithiddendatetime.html'
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, date_format=None, time_format=None, date_attrs=None, time_attrs=None):
++f initial:
+         super().__init__(attrs, date_format, time_format, date_attrs, time_attrs)
++f initial:
+         for widget in self.widgets:
++f initial:
+             widget.input_type = 'hidden'
++f initial:
+ 
++f initial:
+ 
++f initial:
+ class SelectDateWidget(Widget):
++f initial:
+     """
++f initial:
+     A widget that splits date input into three <select> boxes.
++f initial:
+ 
++f initial:
+     This also serves as an example of a Widget that has more than one HTML
++f initial:
+     element and hence implements value_from_datadict.
++f initial:
+     """
++f initial:
+     none_value = ('', '---')
++f initial:
+     month_field = '%s_month'
++f initial:
+     day_field = '%s_day'
++f initial:
+     year_field = '%s_year'
++f initial:
+     template_name = 'django/forms/widgets/select_date.html'
++f initial:
+     input_type = 'select'
++f initial:
+     select_widget = Select
++f initial:
+     date_re = _lazy_re_compile(r'(\d{4}|0)-(\d\d?)-(\d\d?)$')
++f initial:
+ 
++f initial:
+     def __init__(self, attrs=None, years=None, months=None, empty_label=None):
++f initial:
+         self.attrs = attrs or {}
++f initial:
+ 
++f initial:
+         # Optional list or tuple of years to use in the "year" select box.
++f initial:
+         if years:
++f initial:
+             self.years = years
++f initial:
+         else:
++f initial:
+             this_year = datetime.date.today().year
++f initial:
+             self.years = range(this_year, this_year + 10)
++f initial:
+ 
++f initial:
+         # Optional dict of months to use in the "month" select box.
++f initial:
+         if months:
++f initial:
+             self.months = months
++f initial:
+         else:
++f initial:
+             self.months = MONTHS
++f initial:
+ 
++f initial:
+         # Optional string, list, or tuple to use as empty_label.
++f initial:
+         if isinstance(empty_label, (list, tuple)):
++f initial:
+             if not len(empty_label) == 3:
++f initial:
+                 raise ValueError('empty_label list/tuple must have 3 elements.')
++f initial:
+ 
++f initial:
+             self.year_none_value = ('', empty_label[0])
++f initial:
+             self.month_none_value = ('', empty_label[1])
++f initial:
+             self.day_none_value = ('', empty_label[2])
++f initial:
+         else:
++f initial:
+             if empty_label is not None:
++f initial:
+                 self.none_value = ('', empty_label)
++f initial:
+ 
++f initial:
+             self.year_none_value = self.none_value
++f initial:
+             self.month_none_value = self.none_value
++f initial:
+             self.day_none_value = self.none_value
++f initial:
+ 
++f initial:
+     def get_context(self, name, value, attrs):
++f initial:
+         context = super().get_context(name, value, attrs)
++f initial:
+         date_context = {}
++f initial:
+         year_choices = [(i, str(i)) for i in self.years]
++f initial:
+         if not self.is_required:
++f initial:
+             year_choices.insert(0, self.year_none_value)
++f initial:
+         year_name = self.year_field % name
++f initial:
+         date_context['year'] = self.select_widget(attrs, choices=year_choices).get_context(
++f initial:
+             name=year_name,
++f initial:
+             value=context['widget']['value']['year'],
++f initial:
+             attrs={**context['widget']['attrs'], 'id': 'id_%s' % year_name},
++f initial:
+         )
++f initial:
+         month_choices = list(self.months.items())
++f initial:
+         if not self.is_required:
++f initial:
+             month_choices.insert(0, self.month_none_value)
++f initial:
+         month_name = self.month_field % name
++f initial:
+         date_context['month'] = self.select_widget(attrs, choices=month_choices).get_context(
++f initial:
+             name=month_name,
++f initial:
+             value=context['widget']['value']['month'],
++f initial:
+             attrs={**context['widget']['attrs'], 'id': 'id_%s' % month_name},
++f initial:
+         )
++f initial:
+         day_choices = [(i, i) for i in range(1, 32)]
++f initial:
+         if not self.is_required:
++f initial:
+             day_choices.insert(0, self.day_none_value)
++f initial:
+         day_name = self.day_field % name
++f initial:
+         date_context['day'] = self.select_widget(attrs, choices=day_choices,).get_context(
++f initial:
+             name=day_name,
++f initial:
+             value=context['widget']['value']['day'],
++f initial:
+             attrs={**context['widget']['attrs'], 'id': 'id_%s' % day_name},
++f initial:
+         )
++f initial:
+         subwidgets = []
++f initial:
+         for field in self._parse_date_fmt():
++f initial:
+             subwidgets.append(date_context[field]['widget'])
++f initial:
+         context['widget']['subwidgets'] = subwidgets
++f initial:
+         return context
++f initial:
+ 
++f initial:
+     def format_value(self, value):
++f initial:
+         """
++f initial:
+         Return a dict containing the year, month, and day of the current value.
++f initial:
+         Use dict instead of a datetime to allow invalid dates such as February
++f initial:
+         31 to display correctly.
++f initial:
+         """
++f initial:
+         year, month, day = None, None, None
++f initial:
+         if isinstance(value, (datetime.date, datetime.datetime)):
++f initial:
+             year, month, day = value.year, value.month, value.day
++f initial:
+         elif isinstance(value, str):
++f initial:
+             match = self.date_re.match(value)
++f initial:
+             if match:
++f initial:
+                 # Convert any zeros in the date to empty strings to match the
++f initial:
+                 # empty option value.
++f initial:
+                 year, month, day = [int(val) or '' for val in match.groups()]
++f initial:
+             elif settings.USE_L10N:
++f initial:
+                 input_format = get_format('DATE_INPUT_FORMATS')[0]
++f initial:
+                 try:
++f initial:
+                     d = datetime.datetime.strptime(value, input_format)
++f initial:
+                 except ValueError:
++f initial:
+                     pass
++f initial:
+                 else:
++f initial:
+                     year, month, day = d.year, d.month, d.day
++f initial:
+         return {'year': year, 'month': month, 'day': day}
++f initial:
+ 
++f initial:
+     @staticmethod
++f initial:
+     def _parse_date_fmt():
++f initial:
+         fmt = get_format('DATE_FORMAT')
++f initial:
+         escaped = False
++f initial:
+         for char in fmt:
++f initial:
+             if escaped:
++f initial:
+                 escaped = False
++f initial:
+             elif char == '\\':
++f initial:
+                 escaped = True
++f initial:
+             elif char in 'Yy':
++f initial:
+                 yield 'year'
++f initial:
+             elif char in 'bEFMmNn':
++f initial:
+                 yield 'month'
++f initial:
+             elif char in 'dj':
++f initial:
+                 yield 'day'
++f initial:
+ 
++f initial:
+     def id_for_label(self, id_):
++f initial:
+         for first_select in self._parse_date_fmt():
++f initial:
+             return '%s_%s' % (id_, first_select)
++f initial:
+         return '%s_month' % id_
++f initial:
+ 
++f initial:
+     def value_from_datadict(self, data, files, name):
++f initial:
+         y = data.get(self.year_field % name)
++f initial:
+         m = data.get(self.month_field % name)
++f initial:
+         d = data.get(self.day_field % name)
++f initial:
+         if y == m == d == '':
++f initial:
+             return None
++f initial:
+         if y is not None and m is not None and d is not None:
++f initial:
+             input_format = get_format('DATE_INPUT_FORMATS')[0]
++f initial:
+             try:
++f initial:
+                 date_value = datetime.date(int(y), int(m), int(d))
++f initial:
+             except ValueError:
++f initial:
+                 # Return pseudo-ISO dates with zeros for any unselected values,
++f initial:
+                 # e.g. '2017-0-23'.
++f initial:
+                 return '%s-%s-%s' % (y or 0, m or 0, d or 0)
++f initial:
+             date_value = datetime_safe.new_date(date_value)
++f initial:
+             return date_value.strftime(input_format)
++f initial:
+         return data.get(name)
++f initial:
+ 
++f initial:
+     def value_omitted_from_data(self, data, files, name):
++f initial:
+         return not any(
++f initial:
+             ('{}_{}'.format(name, interval) in data)
++f initial:
+             for interval in ('year', 'month', 'day')
++f initial:
+         )

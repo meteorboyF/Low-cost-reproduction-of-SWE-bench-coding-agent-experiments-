@@ -1,0 +1,586 @@
+diff --git a/sklearn/pipeline.py b/sklearn/pipeline.py
+index 7eaf9a46f..f45651abf 100755
+--- a/sklearn/pipeline.py
++++ b/sklearn/pipeline.py
+@@ -1,7 +1,13 @@
+-"""
++
++    def __len__(self):
++        return len(self.steps)
++    """
+ The :mod:`sklearn.pipeline` module implements utilities to build a composite
+ estimator, as a chain of transforms and estimators.
+-"""
++
++    def __len__(self):
++        return len(self.steps)
++    """
+ # Author: Edouard Duchesnay
+ #         Gael Varoquaux
+ #         Virgile Fritsch
+@@ -27,6 +33,9 @@ __all__ = ['Pipeline', 'FeatureUnion', 'make_pipeline', 'make_union']
+ 
+ 
+ class Pipeline(_BaseComposition):
++    
++    def __len__(self):
++        return len(self.steps)
+     """Pipeline of transforms with a final estimator.
+ 
+     Sequentially apply a list of transforms and a final estimator.
+@@ -121,6 +130,9 @@ class Pipeline(_BaseComposition):
+     (1, 10)
+     >>> sub_pipeline.inverse_transform(coef).shape
+     (1, 20)
++    
++    def __len__(self):
++        return len(self.steps)
+     """
+ 
+     # BaseEstimator interface
+@@ -132,7 +144,10 @@ class Pipeline(_BaseComposition):
+         self.memory = memory
+ 
+     def get_params(self, deep=True):
+-        """Get parameters for this estimator.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Get parameters for this estimator.
+ 
+         Parameters
+         ----------
+@@ -144,18 +159,27 @@ class Pipeline(_BaseComposition):
+         -------
+         params : mapping of string to any
+             Parameter names mapped to their values.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         return self._get_params('steps', deep=deep)
+ 
+     def set_params(self, **kwargs):
+-        """Set the parameters of this estimator.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Set the parameters of this estimator.
+ 
+         Valid parameter keys can be listed with ``get_params()``.
+ 
+         Returns
+         -------
+         self
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         self._set_params('steps', **kwargs)
+         return self
+ 
+@@ -188,9 +212,15 @@ class Pipeline(_BaseComposition):
+                 "'%s' (type %s) doesn't" % (estimator, type(estimator)))
+ 
+     def _iter(self, with_final=True):
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Generate (name, trans) tuples excluding 'passthrough' transformers
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         stop = len(self.steps)
+         if not with_final:
+             stop -= 1
+@@ -200,14 +230,20 @@ class Pipeline(_BaseComposition):
+                 yield idx, name, trans
+ 
+     def __getitem__(self, ind):
+-        """Returns a sub-pipeline or a single esimtator in the pipeline
++        
++    def __len__(self):
++        return len(self.steps)
++    """Returns a sub-pipeline or a single esimtator in the pipeline
+ 
+         Indexing with an integer will return an estimator; using a slice
+         returns another Pipeline instance which copies a slice of this
+         Pipeline. This copy is shallow: modifying (or fitting) estimators in
+         the sub-pipeline will affect the larger pipeline and vice-versa.
+         However, replacing a value in `step` will not affect a copy.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         if isinstance(ind, slice):
+             if ind.step not in (1, None):
+                 raise ValueError('Pipeline slicing only supports a step of 1')
+@@ -282,7 +318,10 @@ class Pipeline(_BaseComposition):
+         return Xt, fit_params_steps[self.steps[-1][0]]
+ 
+     def fit(self, X, y=None, **fit_params):
+-        """Fit the model
++        
++    def __len__(self):
++        return len(self.steps)
++    """Fit the model
+ 
+         Fit all the transforms one after the other and transform the
+         data, then fit the transformed data using the final estimator.
+@@ -306,14 +345,20 @@ class Pipeline(_BaseComposition):
+         -------
+         self : Pipeline
+             This estimator
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt, fit_params = self._fit(X, y, **fit_params)
+         if self._final_estimator != 'passthrough':
+             self._final_estimator.fit(Xt, y, **fit_params)
+         return self
+ 
+     def fit_transform(self, X, y=None, **fit_params):
+-        """Fit the model and transform with the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Fit the model and transform with the final estimator
+ 
+         Fits all the transforms one after the other and transforms the
+         data, then uses fit_transform on transformed data with the final
+@@ -338,7 +383,10 @@ class Pipeline(_BaseComposition):
+         -------
+         Xt : array-like, shape = [n_samples, n_transformed_features]
+             Transformed samples
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         last_step = self._final_estimator
+         Xt, fit_params = self._fit(X, y, **fit_params)
+         if hasattr(last_step, 'fit_transform'):
+@@ -350,7 +398,10 @@ class Pipeline(_BaseComposition):
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def predict(self, X, **predict_params):
+-        """Apply transforms to the data, and predict with the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms to the data, and predict with the final estimator
+ 
+         Parameters
+         ----------
+@@ -369,7 +420,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         y_pred : array-like
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt = X
+         for _, name, transform in self._iter(with_final=False):
+             Xt = transform.transform(Xt)
+@@ -377,7 +431,10 @@ class Pipeline(_BaseComposition):
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def fit_predict(self, X, y=None, **fit_params):
+-        """Applies fit_predict of last step in pipeline after transforms.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Applies fit_predict of last step in pipeline after transforms.
+ 
+         Applies fit_transforms of a pipeline to the data, followed by the
+         fit_predict method of the final estimator in the pipeline. Valid
+@@ -401,13 +458,19 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         y_pred : array-like
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt, fit_params = self._fit(X, y, **fit_params)
+         return self.steps[-1][-1].fit_predict(Xt, y, **fit_params)
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def predict_proba(self, X):
+-        """Apply transforms, and predict_proba of the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms, and predict_proba of the final estimator
+ 
+         Parameters
+         ----------
+@@ -418,7 +481,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         y_proba : array-like, shape = [n_samples, n_classes]
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt = X
+         for _, name, transform in self._iter(with_final=False):
+             Xt = transform.transform(Xt)
+@@ -426,7 +492,10 @@ class Pipeline(_BaseComposition):
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def decision_function(self, X):
+-        """Apply transforms, and decision_function of the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms, and decision_function of the final estimator
+ 
+         Parameters
+         ----------
+@@ -437,7 +506,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         y_score : array-like, shape = [n_samples, n_classes]
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt = X
+         for _, name, transform in self._iter(with_final=False):
+             Xt = transform.transform(Xt)
+@@ -445,7 +517,10 @@ class Pipeline(_BaseComposition):
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def predict_log_proba(self, X):
+-        """Apply transforms, and predict_log_proba of the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms, and predict_log_proba of the final estimator
+ 
+         Parameters
+         ----------
+@@ -456,7 +531,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         y_score : array-like, shape = [n_samples, n_classes]
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt = X
+         for _, name, transform in self._iter(with_final=False):
+             Xt = transform.transform(Xt)
+@@ -464,7 +542,10 @@ class Pipeline(_BaseComposition):
+ 
+     @property
+     def transform(self):
+-        """Apply transforms, and transform with the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms, and transform with the final estimator
+ 
+         This also works where final estimator is ``None``: all prior
+         transformations are applied.
+@@ -478,7 +559,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         Xt : array-like, shape = [n_samples, n_transformed_features]
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         # _final_estimator is None or has transform, otherwise attribute error
+         # XXX: Handling the None case means we can't use if_delegate_has_method
+         if self._final_estimator != 'passthrough':
+@@ -493,7 +577,10 @@ class Pipeline(_BaseComposition):
+ 
+     @property
+     def inverse_transform(self):
+-        """Apply inverse transformations in reverse order
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply inverse transformations in reverse order
+ 
+         All estimators in the pipeline must support ``inverse_transform``.
+ 
+@@ -508,7 +595,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         Xt : array-like, shape = [n_samples, n_features]
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         # raise AttributeError if necessary for hasattr behaviour
+         # XXX: Handling the None case means we can't use if_delegate_has_method
+         for _, _, transform in self._iter():
+@@ -524,7 +614,10 @@ class Pipeline(_BaseComposition):
+ 
+     @if_delegate_has_method(delegate='_final_estimator')
+     def score(self, X, y=None, sample_weight=None):
+-        """Apply transforms, and score with the final estimator
++        
++    def __len__(self):
++        return len(self.steps)
++    """Apply transforms, and score with the final estimator
+ 
+         Parameters
+         ----------
+@@ -543,7 +636,10 @@ class Pipeline(_BaseComposition):
+         Returns
+         -------
+         score : float
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xt = X
+         for _, name, transform in self._iter(with_final=False):
+             Xt = transform.transform(Xt)
+@@ -563,6 +659,9 @@ class Pipeline(_BaseComposition):
+ 
+ 
+ def _name_estimators(estimators):
++    
++    def __len__(self):
++        return len(self.steps)
+     """Generate names for estimators."""
+ 
+     names = [
+@@ -588,6 +687,9 @@ def _name_estimators(estimators):
+ 
+ 
+ def make_pipeline(*steps, **kwargs):
++    
++    def __len__(self):
++        return len(self.steps)
+     """Construct a Pipeline from the given estimators.
+ 
+     This is a shorthand for the Pipeline constructor; it does not require, and
+@@ -628,6 +730,9 @@ def make_pipeline(*steps, **kwargs):
+     Returns
+     -------
+     p : Pipeline
++    
++    def __len__(self):
++        return len(self.steps)
+     """
+     memory = kwargs.pop('memory', None)
+     if kwargs:
+@@ -663,6 +768,9 @@ def _fit_transform_one(transformer, X, y, weight, **fit_params):
+ 
+ 
+ class FeatureUnion(_BaseComposition, TransformerMixin):
++    
++    def __len__(self):
++        return len(self.steps)
+     """Concatenates results of multiple transformer objects.
+ 
+     This estimator applies a list of transformer objects in parallel to the
+@@ -707,6 +815,9 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+     >>> union.fit_transform(X)    # doctest: +NORMALIZE_WHITESPACE +ELLIPSIS
+     array([[ 1.5       ,  3.0...,  0.8...],
+            [-1.5       ,  5.7..., -0.4...]])
++    
++    def __len__(self):
++        return len(self.steps)
+     """
+     _required_parameters = ["transformer_list"]
+ 
+@@ -718,7 +829,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         self._validate_transformers()
+ 
+     def get_params(self, deep=True):
+-        """Get parameters for this estimator.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Get parameters for this estimator.
+ 
+         Parameters
+         ----------
+@@ -730,18 +844,27 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         -------
+         params : mapping of string to any
+             Parameter names mapped to their values.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         return self._get_params('transformer_list', deep=deep)
+ 
+     def set_params(self, **kwargs):
+-        """Set the parameters of this estimator.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Set the parameters of this estimator.
+ 
+         Valid parameter keys can be listed with ``get_params()``.
+ 
+         Returns
+         -------
+         self
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         self._set_params('transformer_list', **kwargs)
+         return self
+ 
+@@ -762,23 +885,35 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+                                 (t, type(t)))
+ 
+     def _iter(self):
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Generate (name, trans, weight) tuples excluding None and
+         'drop' transformers.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         get_weight = (self.transformer_weights or {}).get
+         return ((name, trans, get_weight(name))
+                 for name, trans in self.transformer_list
+                 if trans is not None and trans != 'drop')
+ 
+     def get_feature_names(self):
+-        """Get feature names from all transformers.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Get feature names from all transformers.
+ 
+         Returns
+         -------
+         feature_names : list of strings
+             Names of the features produced by transform.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         feature_names = []
+         for name, trans, weight in self._iter():
+             if not hasattr(trans, 'get_feature_names'):
+@@ -790,7 +925,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         return feature_names
+ 
+     def fit(self, X, y=None):
+-        """Fit all transformers using X.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Fit all transformers using X.
+ 
+         Parameters
+         ----------
+@@ -804,7 +942,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         -------
+         self : FeatureUnion
+             This estimator
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         self.transformer_list = list(self.transformer_list)
+         self._validate_transformers()
+         transformers = Parallel(n_jobs=self.n_jobs)(
+@@ -814,7 +955,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         return self
+ 
+     def fit_transform(self, X, y=None, **fit_params):
+-        """Fit all transformers, transform the data and concatenate results.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Fit all transformers, transform the data and concatenate results.
+ 
+         Parameters
+         ----------
+@@ -829,7 +973,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         X_t : array-like or sparse matrix, shape (n_samples, sum_n_components)
+             hstack of results of transformers. sum_n_components is the
+             sum of n_components (output dimension) over transformers.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         self._validate_transformers()
+         result = Parallel(n_jobs=self.n_jobs)(
+             delayed(_fit_transform_one)(trans, X, y, weight,
+@@ -848,7 +995,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         return Xs
+ 
+     def transform(self, X):
+-        """Transform X separately by each transformer, concatenate results.
++        
++    def __len__(self):
++        return len(self.steps)
++    """Transform X separately by each transformer, concatenate results.
+ 
+         Parameters
+         ----------
+@@ -860,7 +1010,10 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+         X_t : array-like or sparse matrix, shape (n_samples, sum_n_components)
+             hstack of results of transformers. sum_n_components is the
+             sum of n_components (output dimension) over transformers.
+-        """
++        
++    def __len__(self):
++        return len(self.steps)
++    """
+         Xs = Parallel(n_jobs=self.n_jobs)(
+             delayed(_transform_one)(trans, X, None, weight)
+             for name, trans, weight in self._iter())
+@@ -881,6 +1034,9 @@ class FeatureUnion(_BaseComposition, TransformerMixin):
+ 
+ 
+ def make_union(*transformers, **kwargs):
++    
++    def __len__(self):
++        return len(self.steps)
+     """Construct a FeatureUnion from the given transformers.
+ 
+     This is a shorthand for the FeatureUnion constructor; it does not require,
+@@ -921,6 +1077,9 @@ def make_union(*transformers, **kwargs):
+                               n_components=2, n_iter=5,
+                               random_state=None, tol=0.0))],
+            transformer_weights=None)
++    
++    def __len__(self):
++        return len(self.steps)
+     """
+     n_jobs = kwargs.pop('n_jobs', None)
+     if kwargs:

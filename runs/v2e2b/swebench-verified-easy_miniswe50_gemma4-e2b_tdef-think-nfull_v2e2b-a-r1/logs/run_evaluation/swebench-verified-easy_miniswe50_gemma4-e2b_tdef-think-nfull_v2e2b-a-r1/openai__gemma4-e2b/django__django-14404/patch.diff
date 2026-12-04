@@ -1,0 +1,41 @@
+diff --git a/django/views/generic/base.py b/django/views/generic/base.py
+index ca14156510..bcff8d8ff5 100644
+--- a/django/views/generic/base.py
++++ b/django/views/generic/base.py
+@@ -97,6 +97,7 @@ class View:
+         if request.method.lower() in self.http_method_names:
+             handler = getattr(self, request.method.lower(), self.http_method_not_allowed)
+         else:
++            url = request.path
+             handler = self.http_method_not_allowed
+         return handler(request, *args, **kwargs)
+ 
+@@ -151,6 +152,7 @@ class TemplateResponseMixin:
+                 "TemplateResponseMixin requires either a definition of "
+                 "'template_name' or an implementation of 'get_template_names()'")
+         else:
++            url = request.path
+             return [self.template_name]
+ 
+ 
+@@ -181,6 +183,7 @@ class RedirectView(View):
+         elif self.pattern_name:
+             url = reverse(self.pattern_name, args=args, kwargs=kwargs)
+         else:
++            url = request.path
+             return None
+ 
+         args = self.request.META.get('QUERY_STRING', '')
+@@ -193,9 +196,11 @@ class RedirectView(View):
+         if url:
+             if self.permanent:
+                 return HttpResponsePermanentRedirect(url)
+-            else:
++        else:
++            url = request.path
+                 return HttpResponseRedirect(url)
+         else:
++            url = request.path
+             logger.warning(
+                 'Gone: %s', request.path,
+                 extra={'status_code': 410, 'request': request}

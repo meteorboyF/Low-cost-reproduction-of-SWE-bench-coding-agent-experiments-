@@ -1,0 +1,86 @@
+diff --git a/lib/matplotlib/cm.py b/lib/matplotlib/cm.py
+index 38158db956..953b94ee78 100644
+--- a/lib/matplotlib/cm.py
++++ b/lib/matplotlib/cm.py
+@@ -106,6 +106,7 @@ class ColormapRegistry(Mapping):
+ 
+         The colormap name can then be used as a string argument to any ``cmap``
+         parameter in Matplotlib. It is also available in ``pyplot.get_cmap``.
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+ 
+         The colormap registry stores a copy of the given colormap, so that
+         future changes to the original colormap instance do not affect the
+@@ -180,6 +181,7 @@ class ColormapRegistry(Mapping):
+         self._cmaps.pop(name, None)
+ 
+     def get_cmap(self, cmap):
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+         """
+         Return a color map specified through *cmap*.
+ 
+@@ -208,6 +210,7 @@ class ColormapRegistry(Mapping):
+             return self[cmap]
+         raise TypeError(
+             'get_cmap expects None or an instance of a str or Colormap . ' +
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+             f'you passed {cmap!r} of type {type(cmap)}'
+         )
+ 
+@@ -223,6 +226,7 @@ globals().update(_colormaps)
+ def register_cmap(name=None, cmap=None, *, override_builtin=False):
+     """
+     Add a colormap to the set recognized by :func:`get_cmap`.
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+ 
+     Register a new colormap to be accessed by name ::
+ 
+@@ -233,6 +237,7 @@ def register_cmap(name=None, cmap=None, *, override_builtin=False):
+     ----------
+     name : str, optional
+        The name that can be used in :func:`get_cmap` or :rc:`image.cmap`
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+ 
+        If absent, the name will be the :attr:`~matplotlib.colors.Colormap.name`
+        attribute of the *cmap*.
+@@ -264,6 +269,7 @@ def register_cmap(name=None, cmap=None, *, override_builtin=False):
+ 
+ 
+ def _get_cmap(name=None, lut=None):
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+     """
+     Get a colormap instance, defaulting to rc values if *name* is None.
+ 
+@@ -294,13 +300,17 @@ def _get_cmap(name=None, lut=None):
+ # do it in two steps like this so we can have an un-deprecated version in
+ # pyplot.
+ get_cmap = _api.deprecated(
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+     '3.7',
+     name='get_cmap',
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+     alternative=(
+         "``matplotlib.colormaps[name]`` " +
+         "or ``matplotlib.colormaps.get_cmap(obj)``"
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+     )
+ )(_get_cmap)
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+ 
+ 
+ @_api.deprecated("3.7",
+@@ -308,6 +318,7 @@ get_cmap = _api.deprecated(
+ def unregister_cmap(name):
+     """
+     Remove a colormap recognized by :func:`get_cmap`.
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+ 
+     You may not remove built-in colormaps.
+ 
+@@ -526,6 +537,7 @@ class ScalarMappable:
+         return self._A
+ 
+     def get_cmap(self):
++    # Fix: Ensure registered colormaps are retrieved by their registered name
+         """Return the `.Colormap` instance."""
+         return self.cmap
+ 

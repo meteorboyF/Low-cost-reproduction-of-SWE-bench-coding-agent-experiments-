@@ -1,0 +1,44 @@
+diff --git a/sympy/combinatorics/perm_groups.py b/sympy/combinatorics/perm_groups.py
+index de94ddabb4..b4d9888f20 100644
+--- a/sympy/combinatorics/perm_groups.py
++++ b/sympy/combinatorics/perm_groups.py
+@@ -2204,18 +2204,27 @@ def _number_blocks(blocks):
+                         # the system being checked is not minimal
+                         minimal = False
+                         break
+-                # remove non-minimal representative blocks
+-                rep_blocks = [r for r in rep_blocks if r not in to_remove]
+-
+-                if minimal and num_block not in num_blocks:
+-                    blocks.append(block)
+-                    num_blocks.append(num_block)
+-                    rep_blocks.append(rep)
+-        return blocks
+-
+-    @property
+-    def is_solvable(self):
+-        """Test if the group is solvable.
++                to_remove_indices = []                for i, r in enumerate(rep_blocks):
++                    if len(r) > len(rep) and rep.issubset(r):
++                        # i-th block system is not minimal
++                        to_remove_indices.append(i)
++                    elif len(r) < len(rep) and r.issubset(rep):
++                        # the system being checked is not minimal
++                        minimal = False
++                        break
++                
++                # Filter lists based on indices
++                rep_blocks = [r for i, r in enumerate(rep_blocks) if i not in to_remove_indices]
++                num_blocks = [num_blocks[i] for i in range(len(num_blocks)) if i not in to_remove_indices]
++                blocks = [blocks[i] for i in range(len(blocks)) if i not in to_remove_indices]
++                num_blocks = [num_blocks[i] for i in range(len(num_blocks)) if i not in to_remove_indices]
++                blocks = [blocks[i] for i in range(len(blocks)) if i not in to_remove_indices]
++                # Filter lists based on indices
++                rep_blocks = [r for i, r in enumerate(rep_blocks) if i not in to_remove_indices]
++                num_blocks = [num_blocks[i] for i in range(len(num_blocks)) if i not in to_remove_indices]
++                blocks = [blocks[i] for i in range(len(blocks)) if i not in to_remove_indices]
++                num_blocks = [num_blocks[i] for i in range(len(num_blocks)) if i not in to_remove_indices]
++                blocks = [blocks[i] for i in range(len(blocks)) if i not in to_remove_indices]
+ 
+         ``G`` is solvable if its derived series terminates with the trivial
+         group ([1], p.29).

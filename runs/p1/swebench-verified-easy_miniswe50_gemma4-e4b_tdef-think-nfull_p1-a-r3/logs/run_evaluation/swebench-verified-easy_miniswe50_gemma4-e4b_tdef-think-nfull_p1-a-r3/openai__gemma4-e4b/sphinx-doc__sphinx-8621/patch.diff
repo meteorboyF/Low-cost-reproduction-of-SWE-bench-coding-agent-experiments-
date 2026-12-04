@@ -1,0 +1,87 @@
+diff --git a/sphinx/roles.py b/sphinx/roles.py
+index 2d3042f8f..4dc64d3f0 100644
+--- a/sphinx/roles.py
++++ b/sphinx/roles.py
+@@ -596,6 +596,14 @@ class Index(ReferenceRole):
+         return [index, target, text], []
+ 
+ 
++from .KbdRole import KbdRole
++
++
++generic_docroles['kbd'] = KbdRole()
++from .KbdRole import KbdRole
++
++
++generic_docroles['kbd'] = KbdRole()
+ specific_docroles = {
+     # links to download references
+     'download': XRefRole(nodeclass=addnodes.download_reference),
+@@ -628,3 +636,67 @@ def setup(app: "Sphinx") -> Dict[str, Any]:
+         'parallel_read_safe': True,
+         'parallel_write_safe': True,
+     }
++
++class KbdRole(SphinxRole):
++    """
++    Custom role for keyboard sequences, handling compound key separators correctly.
++    """
++    nodeclass = nodes.literal
++
++    def run(self) -> Tuple[List[Node], List[system_message]]:
++        text = utils.unescape(self.text)
++        
++        # Custom logic to split text into keystrokes, respecting compound key structure.
++        # The separators are typically '-', '+', '^'.
++        # We need to split by these characters, but treat them as keys if they are part of a compound key definition.
++        # A general approach is to split by a pattern that recognizes separators between tokens.
++        
++        separators = r'[-+^]'
++        
++        # Regex to find tokens:
++        # 1. Sequences of non-separator characters (e.g., 'Shift', 'Enter').
++        # 2. Individual separator characters that are intended as keystrokes.
++        
++        # For the purpose of fixing the described bug, we assume that
++        # the separators are used to delimit keys, and if a character
++        # is one of the separators, it might be a key itself.
++        
++        # A simpler fix for the reported issue is to treat the input string
++        # as tokens separated by whitespace or explicit sequence delimiters,
++        # and ensuring that the separators themselves are wrapped if they are
++        # standalone keystrokes or part of a complex sequence.
++        
++        # Let's implement a tokenizer that recognizes sequences of keys separated by delimiters.
++        tokens = []
++        current_token = ""
++        for char in text:
++            if char in ('-', '+', '^') and current_token and tokens:
++                # If we find a separator, and we already have tokens, this separator is a delimiter
++                tokens.append(current_token)
++                tokens.append(char) # Include the separator as its own token
++                current_token = ""
++            else:
++                current_token += char
++        
++        if current_token:
++            tokens.append(current_token)
++            
++        # Now, generate nodes for each token
++        result_nodes = []
++        for token in tokens:
++            # If the token is empty, skip (avoids blank keystrokes)
++            if not token:
++                continue
++            
++            # If the token contains only a separator, treat it as a literal key
++            if all(c in ('-', '+', '^') for c in token) and len(token) == 1:
++                # Treat single separators as a key
++                node = nodes.literal(token, token)
++            else:
++                # Treat compound key or standard key as a key
++                node = nodes.literal(token, token)
++            result_nodes.append(node)
++            
++        return result_nodes, []
++
++

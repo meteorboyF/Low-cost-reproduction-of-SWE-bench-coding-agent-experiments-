@@ -1,0 +1,13 @@
+diff --git a/django/contrib/admin/filters.py b/django/contrib/admin/filters.py
+index a9e5563c6c..3f19a2dbe2 100644
+--- a/django/contrib/admin/filters.py
++++ b/django/contrib/admin/filters.py
+@@ -199,7 +199,7 @@ class RelatedFieldListFilter(FieldListFilter):
+         """
+         related_admin = model_admin.admin_site._registry.get(field.remote_field.model)
+         if related_admin is not None:
+-            return related_admin.get_ordering(request)
++            return [o for o in related_admin.get_ordering(request) if not o.startswith("__pk") ]
+         return ()
+ 
+     def field_choices(self, field, request, model_admin):

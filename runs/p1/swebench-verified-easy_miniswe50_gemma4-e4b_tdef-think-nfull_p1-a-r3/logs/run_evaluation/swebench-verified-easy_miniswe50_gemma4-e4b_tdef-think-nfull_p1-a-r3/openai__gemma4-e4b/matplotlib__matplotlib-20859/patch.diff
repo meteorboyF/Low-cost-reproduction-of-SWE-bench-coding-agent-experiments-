@@ -1,0 +1,27 @@
+diff --git a/lib/matplotlib/legend.py b/lib/matplotlib/legend.py
+index 44ab024698..3dd6fe2451 100644
+--- a/lib/matplotlib/legend.py
++++ b/lib/matplotlib/legend.py
+@@ -1,3 +1,4 @@
++from matplotlib import FigureBase
+ """
+ The legend module defines the Legend class, which is responsible for
+ drawing legends associated with axes and/or figures.
+@@ -360,7 +361,7 @@ class Legend(Artist):
+         """
+         # local import only to avoid circularity
+         from matplotlib.axes import Axes
+-        from matplotlib.figure import Figure
++        from matplotlib.figure import Figure, FigureBase
+ 
+         super().__init__()
+ 
+@@ -434,7 +435,7 @@ class Legend(Artist):
+             self.isaxes = True
+             self.axes = parent
+             self.set_figure(parent.figure)
+-        elif isinstance(parent, Figure):
++        elif isinstance(parent, FigureBase):
+             self.isaxes = False
+             self.set_figure(parent)
+         else:

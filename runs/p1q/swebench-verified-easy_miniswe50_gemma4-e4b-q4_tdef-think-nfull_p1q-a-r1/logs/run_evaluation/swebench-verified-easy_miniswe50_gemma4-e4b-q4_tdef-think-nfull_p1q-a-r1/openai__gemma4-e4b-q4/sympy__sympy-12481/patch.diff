@@ -1,0 +1,43 @@
+diff --git a/sympy/combinatorics/permutations.py b/sympy/combinatorics/permutations.py
+index 136ed5a47..a41b4ab5c 100755
+--- a/sympy/combinatorics/permutations.py
++++ b/sympy/combinatorics/permutations.py
+@@ -427,14 +427,31 @@ def __init__(self, *args):
+ 
+         Examples
+         ========
++t	if is_cycle:
++			aform = list(range(len(aform)))
++			for cycle_args in args:
++				# Convert cycle_args (e.g., (0, 1)) to array form A_i
++				# A_i[c_j] = c_{j+1} (and last maps to first)
++				A_i = {} # Using dictionary to define mappings
++				for i in range(len(cycle_args)):
++					current = cycle_args[i]
++					next_val = cycle_args[(i + 1) % len(cycle_args)]
++					A_i[current] = next_val
++					
++				# Compose A_i onto aform: aform_new[j] = A_i[aform_old[j]] (L->R application)
++				new_aform = aform[:]
++				for j in range(len(aform)):
++					# If j is in cycle_args, it is moved by A_i.
++					if j in A_i:
++						new_aform[j] = A_i[j]
++					# Otherwise, it remains unchanged.
++					s		if j not in A_i:
++					s			new_aform[j] = aform[j]
++					aform = new_aform
++					
++			old	else:
++			aform = list(args)
+ 
+-        >>> from sympy.combinatorics.permutations import Cycle
+-        >>> Cycle(1, 2, 6)
+-        (1 2 6)
+-        """
+-
+-        if not args:
+-            return
+         if len(args) == 1:
+             if isinstance(args[0], Permutation):
+                 for c in args[0].cyclic_form:

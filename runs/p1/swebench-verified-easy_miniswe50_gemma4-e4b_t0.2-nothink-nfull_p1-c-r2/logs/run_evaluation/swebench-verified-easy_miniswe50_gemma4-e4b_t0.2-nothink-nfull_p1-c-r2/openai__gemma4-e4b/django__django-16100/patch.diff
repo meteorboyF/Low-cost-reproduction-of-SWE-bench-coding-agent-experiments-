@@ -1,0 +1,20 @@
+diff --git a/django/contrib/admin/options.py b/django/contrib/admin/options.py
+index 5f07a4208a..c797ebf9bd 100644
+--- a/django/contrib/admin/options.py
++++ b/django/contrib/admin/options.py
+@@ -17,6 +17,7 @@ from django.contrib.admin.decorators import display
+ from django.contrib.admin.exceptions import DisallowedModelAdminToField
+ from django.contrib.admin.templatetags.admin_urls import add_preserved_filters
+ from django.contrib.admin.utils import (
++from django.db import transaction
+     NestedObjects,
+     construct_change_message,
+     flatten_fieldsets,
+@@ -1912,6 +1913,7 @@ class ModelAdmin(BaseModelAdmin):
+ 
+     @csrf_protect_m
+     def changelist_view(self, request, extra_context=None):
++with transaction.atomic():
+         """
+         The 'change list' admin view for this model.
+         """

@@ -1,0 +1,14 @@
+diff --git a/django/db/models/options.py b/django/db/models/options.py
+index baa0c875b2..1f104805a4 100644
+--- a/django/db/models/options.py
++++ b/django/db/models/options.py
+@@ -83,6 +83,9 @@ class Options:
+         self.model_name = None
+         self.verbose_name = None
+         self.verbose_name_plural = None
++        for field in self.ordering:
++            if "__pk" in field and "__" in field:
++                raise ImproperlyConfigured("Meta.ordering cannot contain __pk lookups on related fields (models.E015).")
+         self.db_table = ''
+         self.ordering = []
+         self._ordering_clash = False

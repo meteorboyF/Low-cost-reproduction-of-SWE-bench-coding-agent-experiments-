@@ -1,0 +1,16 @@
+diff --git a/django/db/models/enums.py b/django/db/models/enums.py
+index f48143ddaf..1001c85352 100644
+--- a/django/db/models/enums.py
++++ b/django/db/models/enums.py
+@@ -6,6 +6,11 @@ __all__ = ['Choices', 'IntegerChoices', 'TextChoices']
+ 
+ 
+ class ChoicesMeta(enum.EnumMeta):
++    def __new__(mcs, name, bases, attrs):
++        cls = super().__new__(mcs, name, bases, attrs)
++        if name != "ChoicesMeta":
++            setattr(cls, "do_not_call_in_templates", True)
++        return cls
+     """A metaclass for creating a enum choices."""
+ 
+     def __new__(metacls, classname, bases, classdict):

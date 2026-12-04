@@ -1,0 +1,25 @@
+diff --git a/lib/matplotlib/backends/backend_macosx.py b/lib/matplotlib/backends/backend_macosx.py
+index 700d1d4c58..35bb781b25 100755
+--- a/lib/matplotlib/backends/backend_macosx.py
++++ b/lib/matplotlib/backends/backend_macosx.py
+@@ -18,6 +18,10 @@ class TimerMac(_macosx.Timer, TimerBase):
+ 
+ 
+ class FigureCanvasMac(FigureCanvasAgg, _macosx.FigureCanvas, FigureCanvasBase):
++  def __init__(self, figure):
++     if figure.dpi > 1000000.0: # Arbitrary large limit to catch overflow
++       self.figure.dpi = 300.0 # Reset to a safe default
++     super().__init__(figure=figure)
+     # docstring inherited
+ 
+     # Ideally this class would be `class FCMacAgg(FCAgg, FCMac)`
+@@ -36,6 +40,9 @@ class FigureCanvasMac(FigureCanvasAgg, _macosx.FigureCanvas, FigureCanvasBase):
+     manager_class = _api.classproperty(lambda cls: FigureManagerMac)
+ 
+     def __init__(self, figure):
++     if figure.dpi > 1000000.0: # Arbitrary large limit to catch overflow
++       self.figure.dpi = 300.0 # Reset to a safe default
++     super().__init__(figure=figure)
+         super().__init__(figure=figure)
+         self._draw_pending = False
+         self._is_drawing = False

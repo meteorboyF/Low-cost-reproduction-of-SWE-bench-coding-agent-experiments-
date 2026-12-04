@@ -1,0 +1,194 @@
+diff --git a/django/conf/global_settings.py b/django/conf/global_settings.py
+index acee9887d2..bdeec80610 100755
+--- a/django/conf/global_settings.py
++++ b/django/conf/global_settings.py
+@@ -304,7 +304,7 @@ FILE_UPLOAD_TEMP_DIR = None
+ 
+ # The numeric mode to set newly-uploaded files to. The value should be a mode
+ # you'd pass directly to os.chmod; see https://docs.python.org/library/os.html#files-and-directories.
+-FILE_UPLOAD_PERMISSIONS = None
++FILE_UPLOAD_PERMISSIONS = 0o644
+ 
+ # The numeric mode to assign to newly-created directories, when uploading files.
+ # The value should be a mode as you'd pass to os.chmod;
+diff --git a/django/core/files/storage.py b/django/core/files/storage.py
+index cbdab1de47..5edb6fb041 100755
+--- a/django/core/files/storage.py
++++ b/django/core/files/storage.py
+@@ -24,23 +24,28 @@ __all__ = (
+ 
+ class Storage:
+     """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+     A base storage class, providing some default behaviors that all other
+     storage systems can inherit or override, as necessary.
+     """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+ 
+     # The following methods represent a public interface to private methods.
+     # These shouldn't be overridden by subclasses unless absolutely necessary.
+ 
+     def open(self, name, mode='rb'):
+         """Retrieve the specified file from storage."""
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         return self._open(name, mode)
+ 
+     def save(self, name, content, max_length=None):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Save new content to the file specified by name. The content should be
+         a proper File object or any Python file-like object, ready to be read
+         from the beginning.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         # Get the proper name for the file, as it will actually be saved.
+         if name is None:
+             name = content.name
+@@ -55,16 +60,20 @@ class Storage:
+ 
+     def get_valid_name(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return a filename, based on the provided filename, that's suitable for
+         use in the target storage system.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         return get_valid_filename(name)
+ 
+     def get_available_name(self, name, max_length=None):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return a filename that's free on the target storage system and
+         available for new content to be written to.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         dir_name, file_name = os.path.split(name)
+         file_root, file_ext = os.path.splitext(file_name)
+         # If the filename already exists, add an underscore and a random 7
+@@ -93,19 +102,23 @@ class Storage:
+ 
+     def generate_filename(self, filename):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Validate the filename by calling get_valid_name() and return a filename
+         to be passed to the save() method.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         # `filename` may include a path as returned by FileField.upload_to.
+         dirname, filename = os.path.split(filename)
+         return os.path.normpath(os.path.join(dirname, self.get_valid_name(filename)))
+ 
+     def path(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return a local filesystem path where the file can be retrieved using
+         Python's built-in open() function. Storage systems that can't be
+         accessed using open() should *not* implement this method.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError("This backend doesn't support absolute paths.")
+ 
+     # The following methods form the public API for storage systems, but with
+@@ -113,64 +126,82 @@ class Storage:
+ 
+     def delete(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Delete the specified file from the storage system.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a delete() method')
+ 
+     def exists(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return True if a file referenced by the given name already exists in the
+         storage system, or False if the name is available for a new file.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide an exists() method')
+ 
+     def listdir(self, path):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         List the contents of the specified path. Return a 2-tuple of lists:
+         the first item being directories, the second item being files.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a listdir() method')
+ 
+     def size(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return the total size, in bytes, of the file specified by name.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a size() method')
+ 
+     def url(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return an absolute URL where the file's contents can be accessed
+         directly by a Web browser.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a url() method')
+ 
+     def get_accessed_time(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return the last accessed time (as a datetime) of the file specified by
+         name. The datetime will be timezone-aware if USE_TZ=True.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a get_accessed_time() method')
+ 
+     def get_created_time(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return the creation time (as a datetime) of the file specified by name.
+         The datetime will be timezone-aware if USE_TZ=True.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a get_created_time() method')
+ 
+     def get_modified_time(self, name):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         Return the last modified time (as a datetime) of the file specified by
+         name. The datetime will be timezone-aware if USE_TZ=True.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         raise NotImplementedError('subclasses of Storage must provide a get_modified_time() method')
+ 
+ 
+ @deconstructible
+ class FileSystemStorage(Storage):
+     """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+     Standard filesystem storage
+     """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+     # The combination of O_CREAT and O_EXCL makes os.open() raise OSError if
+     # the file already exists before it's opened.
+     OS_OPEN_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
+@@ -185,6 +216,7 @@ class FileSystemStorage(Storage):
+ 
+     def _clear_cached_properties(self, setting, **kwargs):
+         """Reset setting based property values."""
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         if setting == 'MEDIA_ROOT':
+             self.__dict__.pop('base_location', None)
+             self.__dict__.pop('location', None)
+@@ -329,9 +361,11 @@ class FileSystemStorage(Storage):
+ 
+     def _datetime_from_timestamp(self, ts):
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         If timezone support is enabled, make an aware datetime object in UTC;
+         otherwise make a naive one in the local timezone.
+         """
++File Uploader Warning: When FILE_UPLOAD_PERMISSIONS is not explicitly set, file permissions may vary between MemoryUploadedFile and TemporaryUploadedFile storage methods depending on the underlying operating system implementation (e.g., CentOS 7.4.1708). Set FILE_UPLOAD_PERMISSIONS in settings to ensure consistent permissions (e.g., 0o644).
+         if settings.USE_TZ:
+             # Safe to use .replace() because UTC doesn't have DST
+             return datetime.utcfromtimestamp(ts).replace(tzinfo=timezone.utc)

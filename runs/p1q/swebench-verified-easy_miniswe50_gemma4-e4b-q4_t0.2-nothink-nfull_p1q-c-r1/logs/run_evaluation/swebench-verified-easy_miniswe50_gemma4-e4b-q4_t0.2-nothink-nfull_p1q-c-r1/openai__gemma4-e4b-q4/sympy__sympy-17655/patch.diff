@@ -1,0 +1,26 @@
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..773efbc79f 100755
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -213,6 +213,9 @@ def __add__(self, other):
+         sympy.geometry.point.Point.translate
+ 
+         """
++        
++        if isinstance(other, sympy.Number):
++            return Point([x + other for x in self.args], evaluate=False)
+         try:
+             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
+         except TypeError:
+@@ -419,7 +422,10 @@ def distance(self, other):
+ 
+         """
+         if not isinstance(other, GeometryEntity):
+-            try:
++            
++        if isinstance(other, sympy.Number):
++            return Point([x + other for x in self.args], evaluate=False)
++        try:
+                 other = Point(other, dim=self.ambient_dimension)
+             except TypeError:
+                 raise TypeError("not recognized as a GeometricEntity: %s" % type(other))

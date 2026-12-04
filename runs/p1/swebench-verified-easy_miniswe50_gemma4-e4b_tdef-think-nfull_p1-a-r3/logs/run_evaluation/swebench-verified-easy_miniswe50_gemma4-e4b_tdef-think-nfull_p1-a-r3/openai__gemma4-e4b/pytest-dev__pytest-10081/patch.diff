@@ -1,0 +1,19 @@
+diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py
+index 851e4943b..8d297e32b 100644
+--- a/src/_pytest/unittest.py
++++ b/src/_pytest/unittest.py
+@@ -48,9 +48,11 @@ def pytest_pycollect_makeitem(
+     try:
+         ut = sys.modules["unittest"]
+         # Type ignored because `ut` is an opaque module.
+-        if not issubclass(obj, ut.TestCase):  # type: ignore
+-            return None
+-    except Exception:
++        if skipped:
++            return
++
++        self._inject_setup_teardown_fixtures(cls)
++        self._inject_setup_class_fixture()
+         return None
+     # Yes, so let's collect it.
+     item: UnitTestCase = UnitTestCase.from_parent(collector, name=name, obj=obj)

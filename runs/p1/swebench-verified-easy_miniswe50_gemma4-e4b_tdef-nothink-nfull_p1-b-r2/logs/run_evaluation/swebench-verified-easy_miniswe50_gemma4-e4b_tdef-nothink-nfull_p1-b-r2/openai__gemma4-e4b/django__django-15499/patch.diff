@@ -1,0 +1,286 @@
+diff --git a/django/db/migrations/autodetector.py b/django/db/migrations/autodetector.py
+index 04e651ec4a..d5c9a788b9 100644
+--- a/django/db/migrations/autodetector.py
++++ b/django/db/migrations/autodetector.py
+@@ -1455,7 +1455,6 @@ class MigrationAutodetector:
+             if old_options != new_options:
+                 self.add_operation(
+                     app_label,
+-                    operations.AlterModelOptions(
+                         name=model_name,
+                         options=new_options,
+                     ),
+@@ -1505,7 +1504,6 @@ class MigrationAutodetector:
+             if old_model_state.managers != new_model_state.managers:
+                 self.add_operation(
+                     app_label,
+-                    operations.AlterModelManagers(
+                         name=model_name,
+                         managers=new_model_state.managers,
+                     ),
+diff --git a/django/db/migrations/operations/__init__.py b/django/db/migrations/operations/__init__.py
+index 793969ed12..558e347753 100644
+--- a/django/db/migrations/operations/__init__.py
++++ b/django/db/migrations/operations/__init__.py
+@@ -3,8 +3,6 @@ from .models import (
+     AddConstraint,
+     AddIndex,
+     AlterIndexTogether,
+-    AlterModelManagers,
+-    AlterModelOptions,
+     AlterModelTable,
+     AlterOrderWithRespectTo,
+     AlterUniqueTogether,
+@@ -23,7 +21,6 @@ __all__ = [
+     "AlterUniqueTogether",
+     "RenameModel",
+     "AlterIndexTogether",
+-    "AlterModelOptions",
+     "AddIndex",
+     "RemoveIndex",
+     "AddField",
+@@ -36,5 +33,4 @@ __all__ = [
+     "RunSQL",
+     "RunPython",
+     "AlterOrderWithRespectTo",
+-    "AlterModelManagers",
+ ]
+diff --git a/django/db/migrations/operations/models.py b/django/db/migrations/operations/models.py
+index 90fc31bee5..cbd60b6368 100644
+--- a/django/db/migrations/operations/models.py
++++ b/django/db/migrations/operations/models.py
+@@ -674,15 +674,6 @@ class AlterOrderWithRespectTo(ModelOptionOperation):
+         return "alter_%s_order_with_respect_to" % self.name_lower
+ 
+ 
+-class AlterModelOptions(ModelOptionOperation):
+-    """
+-    Set new model options that don't directly affect the database schema
+-    (like verbose_name, permissions, ordering). Python code in migrations
+-    may still need them.
+-    """
+-
+-    # Model options we want to compare and preserve in an AlterModelOptions op
+-    ALTER_OPTION_KEYS = [
+         "base_manager_name",
+         "default_manager_name",
+         "default_related_name",
+@@ -729,218 +720,3 @@ class AlterModelOptions(ModelOptionOperation):
+         return "alter_%s_options" % self.name_lower
+ 
+ 
+-class AlterModelManagers(ModelOptionOperation):
+-    """Alter the model's managers."""
+-
+-    serialization_expand_args = ["managers"]
+-
+-    def __init__(self, name, managers):
+-        self.managers = managers
+-        super().__init__(name)
+-
+-    def deconstruct(self):
+-        return (self.__class__.__qualname__, [self.name, self.managers], {})
+-
+-    def state_forwards(self, app_label, state):
+-        state.alter_model_managers(app_label, self.name_lower, self.managers)
+-
+-    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+-        pass
+-
+-    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+-        pass
+-
+-    def describe(self):
+-        return "Change managers on %s" % self.name
+-
+-    @property
+-    def migration_name_fragment(self):
+-        return "alter_%s_managers" % self.name_lower
+-
+-
+-class IndexOperation(Operation):
+-    option_name = "indexes"
+-
+-    @cached_property
+-    def model_name_lower(self):
+-        return self.model_name.lower()
+-
+-
+-class AddIndex(IndexOperation):
+-    """Add an index on a model."""
+-
+-    def __init__(self, model_name, index):
+-        self.model_name = model_name
+-        if not index.name:
+-            raise ValueError(
+-                "Indexes passed to AddIndex operations require a name "
+-                "argument. %r doesn't have one." % index
+-            )
+-        self.index = index
+-
+-    def state_forwards(self, app_label, state):
+-        state.add_index(app_label, self.model_name_lower, self.index)
+-
+-    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            schema_editor.add_index(model, self.index)
+-
+-    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+-        model = from_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            schema_editor.remove_index(model, self.index)
+-
+-    def deconstruct(self):
+-        kwargs = {
+-            "model_name": self.model_name,
+-            "index": self.index,
+-        }
+-        return (
+-            self.__class__.__qualname__,
+-            [],
+-            kwargs,
+-        )
+-
+-    def describe(self):
+-        if self.index.expressions:
+-            return "Create index %s on %s on model %s" % (
+-                self.index.name,
+-                ", ".join([str(expression) for expression in self.index.expressions]),
+-                self.model_name,
+-            )
+-        return "Create index %s on field(s) %s of model %s" % (
+-            self.index.name,
+-            ", ".join(self.index.fields),
+-            self.model_name,
+-        )
+-
+-    @property
+-    def migration_name_fragment(self):
+-        return "%s_%s" % (self.model_name_lower, self.index.name.lower())
+-
+-
+-class RemoveIndex(IndexOperation):
+-    """Remove an index from a model."""
+-
+-    def __init__(self, model_name, name):
+-        self.model_name = model_name
+-        self.name = name
+-
+-    def state_forwards(self, app_label, state):
+-        state.remove_index(app_label, self.model_name_lower, self.name)
+-
+-    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+-        model = from_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            from_model_state = from_state.models[app_label, self.model_name_lower]
+-            index = from_model_state.get_index_by_name(self.name)
+-            schema_editor.remove_index(model, index)
+-
+-    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            to_model_state = to_state.models[app_label, self.model_name_lower]
+-            index = to_model_state.get_index_by_name(self.name)
+-            schema_editor.add_index(model, index)
+-
+-    def deconstruct(self):
+-        kwargs = {
+-            "model_name": self.model_name,
+-            "name": self.name,
+-        }
+-        return (
+-            self.__class__.__qualname__,
+-            [],
+-            kwargs,
+-        )
+-
+-    def describe(self):
+-        return "Remove index %s from %s" % (self.name, self.model_name)
+-
+-    @property
+-    def migration_name_fragment(self):
+-        return "remove_%s_%s" % (self.model_name_lower, self.name.lower())
+-
+-
+-class AddConstraint(IndexOperation):
+-    option_name = "constraints"
+-
+-    def __init__(self, model_name, constraint):
+-        self.model_name = model_name
+-        self.constraint = constraint
+-
+-    def state_forwards(self, app_label, state):
+-        state.add_constraint(app_label, self.model_name_lower, self.constraint)
+-
+-    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            schema_editor.add_constraint(model, self.constraint)
+-
+-    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            schema_editor.remove_constraint(model, self.constraint)
+-
+-    def deconstruct(self):
+-        return (
+-            self.__class__.__name__,
+-            [],
+-            {
+-                "model_name": self.model_name,
+-                "constraint": self.constraint,
+-            },
+-        )
+-
+-    def describe(self):
+-        return "Create constraint %s on model %s" % (
+-            self.constraint.name,
+-            self.model_name,
+-        )
+-
+-    @property
+-    def migration_name_fragment(self):
+-        return "%s_%s" % (self.model_name_lower, self.constraint.name.lower())
+-
+-
+-class RemoveConstraint(IndexOperation):
+-    option_name = "constraints"
+-
+-    def __init__(self, model_name, name):
+-        self.model_name = model_name
+-        self.name = name
+-
+-    def state_forwards(self, app_label, state):
+-        state.remove_constraint(app_label, self.model_name_lower, self.name)
+-
+-    def database_forwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            from_model_state = from_state.models[app_label, self.model_name_lower]
+-            constraint = from_model_state.get_constraint_by_name(self.name)
+-            schema_editor.remove_constraint(model, constraint)
+-
+-    def database_backwards(self, app_label, schema_editor, from_state, to_state):
+-        model = to_state.apps.get_model(app_label, self.model_name)
+-        if self.allow_migrate_model(schema_editor.connection.alias, model):
+-            to_model_state = to_state.models[app_label, self.model_name_lower]
+-            constraint = to_model_state.get_constraint_by_name(self.name)
+-            schema_editor.add_constraint(model, constraint)
+-
+-    def deconstruct(self):
+-        return (
+-            self.__class__.__name__,
+-            [],
+-            {
+-                "model_name": self.model_name,
+-                "name": self.name,
+-            },
+-        )
+-
+-    def describe(self):
+-        return "Remove constraint %s from model %s" % (self.name, self.model_name)
+-
+-    @property
+-    def migration_name_fragment(self):
+-        return "remove_%s_%s" % (self.model_name_lower, self.name.lower())

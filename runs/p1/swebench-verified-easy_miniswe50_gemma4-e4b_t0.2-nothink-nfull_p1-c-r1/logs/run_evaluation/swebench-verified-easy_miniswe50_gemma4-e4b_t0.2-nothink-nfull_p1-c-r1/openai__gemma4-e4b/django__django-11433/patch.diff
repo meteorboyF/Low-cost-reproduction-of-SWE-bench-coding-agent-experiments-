@@ -1,0 +1,31 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index a977256525..82a3fa55f5 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -221,7 +221,7 @@ class CharField(Field):
+     def to_python(self, value):
+         """Return a string."""
+         if value not in self.empty_values:
+-            value = str(value)
++            value = str(value) if value is not None and value not in self.empty_values
+             if self.strip:
+                 value = value.strip()
+         if value in self.empty_values:
+@@ -341,7 +341,7 @@ class DecimalField(IntegerField):
+             return None
+         if self.localize:
+             value = formats.sanitize_separators(value)
+-        value = str(value).strip()
++        value = str(value) if value is not None and value not in self.empty_values.strip()
+         try:
+             value = Decimal(value)
+         except DecimalException:
+@@ -805,7 +805,7 @@ class ChoiceField(Field):
+ 
+     def valid_value(self, value):
+         """Check to see if the provided value is a valid choice."""
+-        text_value = str(value)
++        text_value = str(value) if value is not None and value not in self.empty_values
+         for k, v in self.choices:
+             if isinstance(v, (list, tuple)):
+                 # This is an optgroup, so look inside the group for options

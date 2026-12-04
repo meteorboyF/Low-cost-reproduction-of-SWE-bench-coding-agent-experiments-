@@ -1,0 +1,40 @@
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index a977256525..03ff07a676 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -161,7 +161,7 @@ class Field:
+         """
+         if self.disabled:
+             return initial
+-        return data
++        return data if data is not None else initial
+ 
+     def widget_attrs(self, widget):
+         """
+@@ -563,7 +563,7 @@ class FileField(Field):
+         if not self.allow_empty_file and not file_size:
+             raise ValidationError(self.error_messages['empty'], code='empty')
+ 
+-        return data
++        return data if data is not None else initial
+ 
+     def clean(self, data, initial=None):
+         # If the widget got contradictory inputs, we raise a validation error
+@@ -587,7 +587,7 @@ class FileField(Field):
+     def bound_data(self, data, initial):
+         if data in (None, FILE_INPUT_CONTRADICTION):
+             return initial
+-        return data
++        return data if data is not None else initial
+ 
+     def has_changed(self, initial, data):
+         return not self.disabled and data is not None
+@@ -884,7 +884,7 @@ class MultipleChoiceField(ChoiceField):
+             return True
+         initial_set = {str(value) for value in initial}
+         data_set = {str(value) for value in data}
+-        return data_set != initial_set
++        return data if data is not None else initial_set != initial_set
+ 
+ 
+ class TypedMultipleChoiceField(MultipleChoiceField):

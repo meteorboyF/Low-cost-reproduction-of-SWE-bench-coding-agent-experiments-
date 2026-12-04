@@ -1,0 +1,20 @@
+diff --git a/sklearn/utils/_show_versions.py b/sklearn/utils/_show_versions.py
+index e5d3141bf..2e9d998f9 100644
+--- a/sklearn/utils/_show_versions.py
++++ b/sklearn/utils/_show_versions.py
+@@ -40,6 +40,15 @@ def _get_deps_info():
+ 
+     """
+     deps = [
++    # Check sklearn version to conditionally add joblib
++    try:
++        import sklearn
++        sklearn_version_str = sklearn.__version__
++        if sklearn_version_str:
++            version_tuple = tuple(map(int, sklearn_version_str.split(".\")))
++            if version_tuple > (0, 20):
++                if "joblib" not in deps:
++                    deps.append("joblib")
+         "pip",
+         "setuptools",
+         "sklearn",

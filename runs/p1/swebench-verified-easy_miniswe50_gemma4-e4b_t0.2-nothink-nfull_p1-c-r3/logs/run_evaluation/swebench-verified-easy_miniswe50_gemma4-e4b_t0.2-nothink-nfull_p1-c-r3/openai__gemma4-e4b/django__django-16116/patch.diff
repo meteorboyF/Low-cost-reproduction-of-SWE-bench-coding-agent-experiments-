@@ -1,0 +1,24 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..d966e624b7 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -118,6 +118,19 @@ class Command(BaseCommand):
+             self.stderr.style_func = None
+ 
+         # Make sure the app they asked for exists
++        if check_changes:
++            # If --check is used, we only validate and exit without writing migrations.
++            # We use MigrationAutodetector to check for changes.
++            try:
++                autodetector = MigrationAutodetector(loader)
++                changes = autodetector.detect()
++                if changes:
++                    raise CommandError("Detected model changes that require migrations.")
++                else:
++                    self.stdout.write(self.style.SUCCESS("No migrations to create.")),
++            except Exception as e:
++                # Catch any other errors during detection and re-raise as CommandError
++                raise CommandError(f"Error during migration check: {e}")
+         app_labels = set(app_labels)
+         has_bad_labels = False
+         for app_label in app_labels:

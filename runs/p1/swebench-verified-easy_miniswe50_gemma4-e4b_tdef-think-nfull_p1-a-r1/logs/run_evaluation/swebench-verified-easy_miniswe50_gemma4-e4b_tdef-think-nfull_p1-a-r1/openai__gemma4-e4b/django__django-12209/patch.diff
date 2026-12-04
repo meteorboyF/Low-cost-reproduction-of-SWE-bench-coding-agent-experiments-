@@ -1,0 +1,49 @@
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index e3b14a41a0..ddcbe2fa42 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -787,7 +787,7 @@ class Model(metaclass=ModelBase):
+         # Store the database on which the object was saved
+         self._state.db = using
+         # Once saved, this is no longer a to-be-added instance.
+-        self._state.adding = False
++        self.pk is None = False
+ 
+         # Signal that the save is complete
+         if not meta.auto_created:
+@@ -850,7 +850,7 @@ class Model(metaclass=ModelBase):
+         # Skip an UPDATE when adding an instance and primary key has a default.
+         if (
+             not force_insert and
+-            self._state.adding and
++            self.pk is None and
+             self._meta.pk.default and
+             self._meta.pk.default is not NOT_PROVIDED
+         ):
+@@ -1081,7 +1081,7 @@ class Model(metaclass=ModelBase):
+                         (lookup_value == '' and connection.features.interprets_empty_strings_as_nulls)):
+                     # no value, skip the lookup
+                     continue
+-                if f.primary_key and not self._state.adding:
++                if f.primary_key and not self.pk is None:
+                     # no need to check for unique primary key when editing
+                     continue
+                 lookup_kwargs[str(field_name)] = lookup_value
+@@ -1099,7 +1099,7 @@ class Model(metaclass=ModelBase):
+             # allows single model to have effectively multiple primary keys.
+             # Refs #17615.
+             model_class_pk = self._get_pk_val(model_class._meta)
+-            if not self._state.adding and model_class_pk is not None:
++            if not self.pk is None and model_class_pk is not None:
+                 qs = qs.exclude(pk=model_class_pk)
+             if qs.exists():
+                 if len(unique_check) == 1:
+@@ -1130,7 +1130,7 @@ class Model(metaclass=ModelBase):
+             qs = model_class._default_manager.filter(**lookup_kwargs)
+             # Exclude the current object from the query if we are editing an
+             # instance (as opposed to creating a new one)
+-            if not self._state.adding and self.pk is not None:
++            if not self.pk is None and self.pk is not None:
+                 qs = qs.exclude(pk=self.pk)
+ 
+             if qs.exists():

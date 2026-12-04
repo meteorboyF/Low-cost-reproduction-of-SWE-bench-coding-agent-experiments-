@@ -1,0 +1,14 @@
+diff --git a/sympy/utilities/codegen.py b/sympy/utilities/codegen.py
+index d09780164..08651d716 100755
+--- a/sympy/utilities/codegen.py
++++ b/sympy/utilities/codegen.py
+@@ -2209,3 +2209,9 @@ def make_routine(name, expr, argument_sequence=None,
+     code_gen = get_code_generator(language)
+ 
+     return code_gen.routine(name, expr, argument_sequence, global_vars)
++class MathematicaCodeGen(CodeGen):
++    def routine(self, name, expr, argument_sequence, global_vars=None):
++        if name == 'Max':
++            return 'Max[' + ', '.join(map(str, argument_sequence)) + ']'
++        return f'{name}(...)'
++

@@ -1,0 +1,427 @@
+diff --git a/xarray/core/dataarray.py b/xarray/core/dataarray.py
+index b0df8749..75367422 100755
+--- a/xarray/core/dataarray.py
++++ b/xarray/core/dataarray.py
+@@ -275,6 +275,7 @@ class DataArray(AbstractArray, DataWithCoords):
+     ):
+         """
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         data : array_like
+             Values for this array. Must be an ``numpy.ndarray``, ndarray like,
+@@ -484,6 +485,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Convert a DataArray to a Dataset.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable, optional
+             Name of the dimension on this array along which to split this array
+@@ -730,6 +732,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Given names of coordinates, reset them to become variables.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         names : hashable or iterable of hashables, optional
+             Name(s) of non-index coordinates in this dataset to reset into
+@@ -803,6 +806,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         working with many file objects on disk.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         **kwargs : dict
+             Additional keyword arguments passed on to ``dask.array.compute``.
+@@ -828,6 +832,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         working with many file objects on disk.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         **kwargs : dict
+             Additional keyword arguments passed on to ``dask.array.compute``.
+@@ -847,6 +852,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         When on a single machine consider using ``.compute()`` instead.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         **kwargs : dict
+             Additional keyword arguments passed on to ``dask.persist``.
+@@ -869,6 +875,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         original but entirely new data.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         deep : bool, optional
+             Whether the data array and its coordinates are loaded into memory
+@@ -978,6 +985,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         converted into dask arrays with a single block.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         chunks : int, tuple or mapping, optional
+             Chunk sizes along each dimension, e.g., ``5``, ``(5, 5)`` or
+@@ -1013,6 +1021,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         along the specified dimension(s).
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         indexers : dict, optional
+             A dict with keys matching dimensions and values given
+@@ -1102,6 +1111,7 @@ class DataArray(AbstractArray, DataWithCoords):
+           ``.isel`` fails silently.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         indexers : dict, optional
+             A dict with keys matching dimensions and values given
+@@ -1223,6 +1233,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         NaN filled.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         other : Dataset or DataArray
+             Object against which to broadcast this array.
+@@ -1282,6 +1293,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         missing values with ``fill_value``. The default fill value is NaN.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         other : Dataset or DataArray
+             Object with an 'indexes' attribute giving a mapping from dimension
+@@ -1343,6 +1355,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         missing values with ``fill_value``. The default fill value is NaN.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         indexers : dict, optional
+             Dictionary with keys given by dimension names and values given by
+@@ -1472,6 +1485,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         filling out of range values with NaN.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         other : Dataset or DataArray
+             Object with an 'indexes' attribute giving a mapping from dimension
+@@ -1524,6 +1538,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Returns a new DataArray with renamed coordinates or a new name.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         new_name_or_name_dict : str or dict-like, optional
+             If the argument is dict-like, it used as a mapping from old
+@@ -1559,6 +1574,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Returns a new DataArray with swapped dimensions.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dims_dict : dict-like
+             Dictionary whose keys are current dimension names and whose values
+@@ -1621,6 +1637,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         coordinate consisting of a single value.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable, sequence of hashable, dict, or None
+             Dimensions to include on the new variable.
+@@ -1670,6 +1687,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         coordinates.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         indexes : {dim: index, ...}
+             Mapping from names matching dimensions and values given
+@@ -1728,6 +1746,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Reset the specified index(es) or multi-index level(s).
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dims_or_levels : hashable or sequence of hashables
+             Name(s) of the dimension(s) and/or multi-index level(s) that will
+@@ -1761,6 +1780,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Rearrange index levels using input order.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim_order : optional
+             Mapping from names matching dimensions and values given
+@@ -1801,6 +1821,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         coordinate variables will be combined into a MultiIndex.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dimensions : Mapping of the form new_name=(dim1, dim2, ...)
+             Names of new dimensions, and the existing dimensions that they
+@@ -1856,6 +1877,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         New dimensions will be added at the end.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable or sequence of hashable, optional
+             Dimension(s) over which to unstack. By default unstacks all
+@@ -1898,13 +1920,14 @@ class DataArray(AbstractArray, DataWithCoords):
+         ds = self._to_temp_dataset().unstack(dim, fill_value, sparse)
+         return self._from_temp_dataset(ds)
+ 
+-    def to_unstacked_dataset(self, dim, level=0):
++    def to_unstacked_dataset(self, dim, level=0, compat=None):
+         """Unstack DataArray expanding to Dataset along a given level of a
+         stacked coordinate.
+ 
+         This is the inverse operation of Dataset.to_stacked_array.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : str
+             Name of existing dimension to unstack
+@@ -1964,12 +1987,13 @@ class DataArray(AbstractArray, DataWithCoords):
+             data_dict[k] = self.sel({variable_dim: k}).squeeze(drop=True)
+ 
+         # unstacked dataset
+-        return Dataset(data_dict)
++        return Dataset(data_dict, compat=compat)
+ 
+     def transpose(self, *dims: Hashable, transpose_coords: bool = True) -> "DataArray":
+         """Return a new DataArray object with transposed dimensions.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         *dims : hashable, optional
+             By default, reverse the dimensions. Otherwise, reorder the
+@@ -2015,6 +2039,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Drop variables from this DataArray.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         names : hashable or iterable of hashables
+             Name(s) of variables to drop.
+@@ -2061,6 +2086,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Drop index labels from this DataArray.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         labels : Mapping[Hashable, Any]
+             Index labels to drop
+@@ -2089,6 +2115,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         the provided dimension.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable
+             Dimension along which to drop missing values. Dropping along
+@@ -2115,6 +2142,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         index coordinates (``join='inner'``).
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         value : scalar, ndarray or DataArray
+             Used to fill all matching missing values in this array. If the
+@@ -2148,6 +2176,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Fill in NaNs by interpolating according to different methods.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : str
+             Specifies the dimension along which to interpolate.
+@@ -2233,6 +2262,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         *Requires bottleneck.*
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable
+             Specifies the dimension along which to propagate values when
+@@ -2257,6 +2287,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         *Requires bottleneck.*
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : str
+             Specifies the dimension along which to propagate values when
+@@ -2283,6 +2314,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         method.  Use np.nan to fill in vacant cells after alignment.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         other : DataArray
+             Used to fill all matching missing values in this array.
+@@ -2305,6 +2337,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Reduce this array by applying `func` along some dimension(s).
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         func : function
+             Function which can be called in the form
+@@ -2406,6 +2439,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Convert this array into a numpy.ma.MaskedArray
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         copy : bool
+             If True (default) make a copy of the array in the result. If False,
+@@ -2459,6 +2493,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         use decode_times=False kwarg in xarrray.open_dataset.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         data : bool, optional
+             Whether to include the actual data in the dictionary. When set to
+@@ -2494,6 +2529,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         and  x and t are lists, numpy.arrays, or pandas objects.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         d : dict, with a minimum structure of {'dims': [..], 'data': [..]}
+ 
+@@ -2737,6 +2773,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         we can show that info in the title
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         truncate : integer
+             maximum number of characters for title
+@@ -2764,6 +2801,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         """Calculate the n-th order discrete difference along given axis.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable
+             Dimension over which to calculate the finite difference.
+@@ -2820,6 +2858,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         behavior of ``shift`` in pandas.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         shifts : Mapping with the form of {dim: offset}
+             Integer offset to shift along each of the given dimensions.
+@@ -2869,6 +2908,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         :py:func:`numpy.roll`.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         shifts : Mapping with the form of {dim: offset}
+             Integer offset to rotate each of the given dimensions.
+@@ -2922,6 +2962,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         Equivalent to taking taking tensordot over all shared dims.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         other : DataArray
+             The other array with which the dot product is performed.
+@@ -2989,6 +3030,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         followed by the 2nd key, etc.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         variables: hashable, DataArray, or sequence of either
+             1D DataArray objects or name(s) of 1D variable(s) in
+@@ -3038,6 +3080,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         Returns the qth quantiles(s) of the array elements.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         q : float in range of [0,1] or array-like of floats
+             Quantile to compute, which must be between 0 and 1 inclusive.
+@@ -3132,6 +3175,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         The `bottleneck` library is required.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable
+             Dimension over which to compute rank.
+@@ -3171,6 +3215,7 @@ class DataArray(AbstractArray, DataWithCoords):
+             must be one dimensional.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         coord: hashable
+             The coordinate to be used to compute the gradient.
+@@ -3229,6 +3274,7 @@ class DataArray(AbstractArray, DataWithCoords):
+             must be one dimensional.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim: hashable, or a sequence of hashable
+             Coordinate(s) used for the integration.
+@@ -3301,6 +3347,7 @@ class DataArray(AbstractArray, DataWithCoords):
+             This method is experimental and its signature may change.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         func: callable
+             User-provided function that accepts a DataArray as its first
+@@ -3411,6 +3458,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         invalid values when `skipna = True`.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : hashable
+             Coordinate along which to fit the polynomials.
+@@ -3483,6 +3531,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         are padded using the "constant" mode with fill_value dtypes.NA.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         pad_width : Mapping with the form of {dim: (pad_before, pad_after)}
+             Number of values padded along each dimension.
+@@ -3642,6 +3691,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         coordinate label while :py:meth:`~DataArray.argmin` returns the index.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : str, optional
+             Dimension over which to apply `idxmin`.  This is optional for 1D
+@@ -3739,6 +3789,7 @@ class DataArray(AbstractArray, DataWithCoords):
+         coordinate label while :py:meth:`~DataArray.argmax` returns the index.
+ 
+         Parameters
++compat : callable or None, optional: Parameter to pass to the underlying merge operation (e.g. override to skip conflicts). Defaults to None.
+         ----------
+         dim : str, optional
+             Dimension over which to apply `idxmax`.  This is optional for 1D

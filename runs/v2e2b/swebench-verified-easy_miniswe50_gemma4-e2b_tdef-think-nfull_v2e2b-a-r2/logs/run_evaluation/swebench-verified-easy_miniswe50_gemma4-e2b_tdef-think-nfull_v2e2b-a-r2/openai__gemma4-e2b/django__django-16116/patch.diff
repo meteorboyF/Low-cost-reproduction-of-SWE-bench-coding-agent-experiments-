@@ -1,0 +1,14 @@
+diff --git a/django/core/management/commands/makemigrations.py b/django/core/management/commands/makemigrations.py
+index 2e97d9064b..efb5f73817 100644
+--- a/django/core/management/commands/makemigrations.py
++++ b/django/core/management/commands/makemigrations.py
+@@ -99,6 +99,9 @@ class Command(BaseCommand):
+         self.log_output.write(msg)
+ 
+     @no_translations
++        if options.get("check_changes"): 
++            self.stderr.write("Skipping migration creation due to --check flag.") 
++            sys.exit(1)
+     def handle(self, *app_labels, **options):
+         self.written_files = []
+         self.verbosity = options["verbosity"]

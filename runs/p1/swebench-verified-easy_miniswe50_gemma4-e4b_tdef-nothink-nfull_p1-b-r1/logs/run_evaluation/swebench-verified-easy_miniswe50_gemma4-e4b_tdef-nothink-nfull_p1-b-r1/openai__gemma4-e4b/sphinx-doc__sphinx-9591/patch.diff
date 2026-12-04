@@ -1,0 +1,282 @@
+diff --git a/sphinx/util/typing.py b/sphinx/util/typing.py
+index cf4318cda..1c439ebb7 100644
+--- a/sphinx/util/typing.py
++++ b/sphinx/util/typing.py
+@@ -22,6 +22,7 @@ from sphinx.deprecation import RemovedInSphinx60Warning, deprecated_alias
+ if sys.version_info > (3, 7):
+     from typing import ForwardRef
+ else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+     from typing import _ForwardRef  # type: ignore
+ 
+     class ForwardRef:
+@@ -122,6 +123,7 @@ def restify(cls: Optional[Type]) -> str:
+                 args = ' | '.join(restify(a) for a in cls.__args__ if a)
+                 return 'Optional[%s]' % args
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 return ' | '.join(restify(a) for a in cls.__args__)
+         elif cls.__module__ in ('__builtin__', 'builtins'):
+             if hasattr(cls, '__args__'):
+@@ -130,11 +132,14 @@ def restify(cls: Optional[Type]) -> str:
+                     ', '.join(restify(arg) for arg in cls.__args__),
+                 )
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 return ':class:`%s`' % cls.__name__
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             if sys.version_info >= (3, 7):  # py37+
+                 return _restify_py37(cls)
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 return _restify_py36(cls)
+     except (AttributeError, TypeError):
+         return repr(cls)
+@@ -152,8 +157,10 @@ def _restify_py37(cls: Optional[Type]) -> str:
+                 args = ', '.join(restify(a) for a in cls.__args__[:-1])
+                 return ':obj:`~typing.Optional`\\ [:obj:`~typing.Union`\\ [%s]]' % args
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 return ':obj:`~typing.Optional`\\ [%s]' % restify(cls.__args__[0])
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             args = ', '.join(restify(a) for a in cls.__args__)
+             return ':obj:`~typing.Union`\\ [%s]' % args
+     elif inspect.isgenericalias(cls):
+@@ -163,8 +170,10 @@ def _restify_py37(cls: Optional[Type]) -> str:
+             if cls.__module__ == 'typing':
+                 text = ':class:`~%s.%s`' % (cls.__module__, cls._name)
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 text = ':class:`%s.%s`' % (cls.__module__, cls._name)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             text = restify(cls.__origin__)
+ 
+         origin = getattr(cls, '__origin__', None)
+@@ -188,14 +197,17 @@ def _restify_py37(cls: Optional[Type]) -> str:
+         if cls.__module__ == 'typing':
+             return ':class:`~%s.%s`' % (cls.__module__, cls.__qualname__)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':class:`%s.%s`' % (cls.__module__, cls.__qualname__)
+     elif isinstance(cls, ForwardRef):
+         return ':class:`%s`' % cls.__forward_arg__
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         # not a class (ex. TypeVar)
+         if cls.__module__ == 'typing':
+             return ':obj:`~%s.%s`' % (cls.__module__, cls.__name__)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':obj:`%s.%s`' % (cls.__module__, cls.__name__)
+ 
+ 
+@@ -211,10 +223,12 @@ def _restify_py36(cls: Optional[Type]) -> str:
+         elif getattr(cls, '__origin__', None):
+             qualname = stringify(cls.__origin__)  # ex. Union
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             qualname = repr(cls).replace('typing.', '')
+     elif hasattr(cls, '__qualname__'):
+         qualname = '%s.%s' % (module, cls.__qualname__)
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         qualname = repr(cls)
+ 
+     if (isinstance(cls, typing.TupleMeta) and  # type: ignore
+@@ -222,6 +236,7 @@ def _restify_py36(cls: Optional[Type]) -> str:
+         if module == 'typing':
+             reftext = ':class:`~typing.%s`' % qualname
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             reftext = ':class:`%s`' % qualname
+ 
+         params = cls.__args__
+@@ -229,11 +244,13 @@ def _restify_py36(cls: Optional[Type]) -> str:
+             param_str = ', '.join(restify(p) for p in params)
+             return reftext + '\\ [%s]' % param_str
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return reftext
+     elif isinstance(cls, typing.GenericMeta):
+         if module == 'typing':
+             reftext = ':class:`~typing.%s`' % qualname
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             reftext = ':class:`%s`' % qualname
+ 
+         if cls.__args__ is None or len(cls.__args__) <= 2:
+@@ -241,6 +258,7 @@ def _restify_py36(cls: Optional[Type]) -> str:
+         elif cls.__origin__ == Generator:
+             params = cls.__args__
+         else:  # typing.Callable
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             args = ', '.join(restify(arg) for arg in cls.__args__[:-1])
+             result = restify(cls.__args__[-1])
+             return reftext + '\\ [[%s], %s]' % (args, result)
+@@ -249,6 +267,7 @@ def _restify_py36(cls: Optional[Type]) -> str:
+             param_str = ', '.join(restify(p) for p in params)
+             return reftext + '\\ [%s]' % (param_str)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return reftext
+     elif (hasattr(cls, '__origin__') and
+           cls.__origin__ is typing.Union):
+@@ -260,34 +279,42 @@ def _restify_py36(cls: Optional[Type]) -> str:
+                     return (':obj:`~typing.Optional`\\ '
+                             '[:obj:`~typing.Union`\\ [%s]]' % param_str)
+                 else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                     return ':obj:`~typing.Optional`\\ [%s]' % restify(params[0])
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 param_str = ', '.join(restify(p) for p in params)
+                 return ':obj:`~typing.Union`\\ [%s]' % param_str
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':obj:`Union`'
+     elif hasattr(cls, '__qualname__'):
+         if cls.__module__ == 'typing':
+             return ':class:`~%s.%s`' % (cls.__module__, cls.__qualname__)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':class:`%s.%s`' % (cls.__module__, cls.__qualname__)
+     elif hasattr(cls, '_name'):
+         # SpecialForm
+         if cls.__module__ == 'typing':
+             return ':obj:`~%s.%s`' % (cls.__module__, cls._name)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':obj:`%s.%s`' % (cls.__module__, cls._name)
+     elif hasattr(cls, '__name__'):
+         # not a class (ex. TypeVar)
+         if cls.__module__ == 'typing':
+             return ':obj:`~%s.%s`' % (cls.__module__, cls.__name__)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':obj:`%s.%s`' % (cls.__module__, cls.__name__)
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         # others (ex. Any)
+         if cls.__module__ == 'typing':
+             return ':obj:`~%s.%s`' % (cls.__module__, qualname)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return ':obj:`%s.%s`' % (cls.__module__, qualname)
+ 
+ 
+@@ -300,11 +327,13 @@ def stringify(annotation: Any) -> str:
+             # might be a double Forward-ref'ed type.  Go unquoting.
+             return annotation[1:-1]
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return annotation
+     elif isinstance(annotation, TypeVar):
+         if annotation.__module__ == 'typing':
+             return annotation.__name__
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return '.'.join([annotation.__module__, annotation.__name__])
+     elif inspect.isNewType(annotation):
+         # Could not get the module where it defined
+@@ -322,6 +351,7 @@ def stringify(annotation: Any) -> str:
+         if hasattr(annotation, '__args__'):  # PEP 585 generic
+             return repr(annotation)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return annotation.__qualname__
+     elif annotation is Ellipsis:
+         return '...'
+@@ -329,6 +359,7 @@ def stringify(annotation: Any) -> str:
+     if sys.version_info >= (3, 7):  # py37+
+         return _stringify_py37(annotation)
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         return _stringify_py36(annotation)
+ 
+ 
+@@ -343,6 +374,7 @@ def _stringify_py37(annotation: Any) -> str:
+         elif getattr(annotation, '__forward_arg__', None):
+             qualname = annotation.__forward_arg__
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             qualname = stringify(annotation.__origin__)  # ex. Union
+     elif hasattr(annotation, '__qualname__'):
+         qualname = '%s.%s' % (module, annotation.__qualname__)
+@@ -352,6 +384,7 @@ def _stringify_py37(annotation: Any) -> str:
+     elif UnionType and isinstance(annotation, UnionType):  # types.Union (for py3.10+)
+         qualname = 'types.Union'
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         # we weren't able to extract the base type, appending arguments would
+         # only make them appear twice
+         return repr(annotation)
+@@ -366,8 +399,10 @@ def _stringify_py37(annotation: Any) -> str:
+                     args = ', '.join(stringify(a) for a in annotation.__args__[:-1])
+                     return 'Optional[Union[%s]]' % args
+                 else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                     return 'Optional[%s]' % stringify(annotation.__args__[0])
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 args = ', '.join(stringify(a) for a in annotation.__args__)
+                 return 'Union[%s]' % args
+         elif qualname == 'types.Union':
+@@ -375,6 +410,7 @@ def _stringify_py37(annotation: Any) -> str:
+                 args = ' | '.join(stringify(a) for a in annotation.__args__ if a)
+                 return 'Optional[%s]' % args
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 return ' | '.join(stringify(a) for a in annotation.__args__)
+         elif qualname == 'Callable':
+             args = ', '.join(stringify(a) for a in annotation.__args__[:-1])
+@@ -389,6 +425,7 @@ def _stringify_py37(annotation: Any) -> str:
+             # Suppress arguments if all system defined TypeVars (ex. Dict[KT, VT])
+             return qualname
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             args = ', '.join(stringify(a) for a in annotation.__args__)
+             return '%s[%s]' % (qualname, args)
+ 
+@@ -408,10 +445,12 @@ def _stringify_py36(annotation: Any) -> str:
+         elif getattr(annotation, '__origin__', None):
+             qualname = stringify(annotation.__origin__)  # ex. Union
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             qualname = repr(annotation).replace('typing.', '')
+     elif hasattr(annotation, '__qualname__'):
+         qualname = '%s.%s' % (module, annotation.__qualname__)
+     else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+         qualname = repr(annotation)
+ 
+     if (isinstance(annotation, typing.TupleMeta) and  # type: ignore
+@@ -421,6 +460,7 @@ def _stringify_py36(annotation: Any) -> str:
+             param_str = ', '.join(stringify(p) for p in params)
+             return '%s[%s]' % (qualname, param_str)
+         else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             return qualname
+     elif isinstance(annotation, typing.GenericMeta):
+         params = None
+@@ -429,6 +469,7 @@ def _stringify_py36(annotation: Any) -> str:
+         elif annotation.__origin__ == Generator:  # type: ignore
+             params = annotation.__args__  # type: ignore
+         else:  # typing.Callable
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+             args = ', '.join(stringify(arg) for arg
+                              in annotation.__args__[:-1])  # type: ignore
+             result = stringify(annotation.__args__[-1])  # type: ignore
+@@ -445,8 +486,10 @@ def _stringify_py36(annotation: Any) -> str:
+                     param_str = ", ".join(stringify(p) for p in params[:-1])
+                     return 'Optional[Union[%s]]' % param_str
+                 else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                     return 'Optional[%s]' % stringify(params[0])
+             else:
++        elif hasattr(cls, "__name__") and not isinstance(cls, type(None)):
+                 param_str = ', '.join(stringify(p) for p in params)
+                 return 'Union[%s]' % param_str
+ 

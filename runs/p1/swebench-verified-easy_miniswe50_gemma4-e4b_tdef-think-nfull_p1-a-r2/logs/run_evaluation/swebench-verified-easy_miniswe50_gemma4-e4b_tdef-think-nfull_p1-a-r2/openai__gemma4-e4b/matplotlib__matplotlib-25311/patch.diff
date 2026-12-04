@@ -1,0 +1,60 @@
+diff --git a/lib/matplotlib/backend_bases.py b/lib/matplotlib/backend_bases.py
+index 4f5cd61dbe..c588ae1768 100755
+--- a/lib/matplotlib/backend_bases.py
++++ b/lib/matplotlib/backend_bases.py
+@@ -1644,6 +1644,55 @@ def _is_non_interactive_terminal_ipython(ip):
+ 
+ 
+ class FigureCanvasBase:
++    def __getstate__(self):
++	    state = self.__dict__.copy()
++	    # Filter out backend-specific, non-serializable references.
++	    non_serializable_attrs = [k for k in state if k.startswith("_qt") or k.startswith("_wx")]
++	    for k in non_serializable_attrs:
++	        del state[k]
++	    return state
++
++	    def __setstate__(self, state):
++	        self.__dict__.update(state)
++    def __getstate__(self):
++    state = self.__dict__.copy()
++    # Filter out backend-specific, non-serializable references.
++    non_serializable_attrs = [k for k in state if k.startswith("_qt") or k.startswith("_wx")]
++    for k in non_serializable_attrs:
++        del state[k]
++    return state
++
++    def __setstate__(self, state):
++        self.__dict__.update(state)
++    def __getstate__(self):
++		state = self.__dict__.copy()
++		# Filter out backend-specific, non-serializable references.
++		non_serializable_attrs = [k for k in state if k.startswith("_qt") or k.startswith("_wx")]
++		for k in non_serializable_attrs:
++			del state[k]
++		return state
++
++		def __setstate__(self, state):
++			self.__dict__.update(state)
++    def __getstate__(self):
++		state = self.__dict__.copy()
++		# Filter out backend-specific, non-serializable references.
++		non_serializable_attrs = [k for k in state if k.startswith("_qt") or k.startswith("_wx")]
++		for k in non_serializable_attrs:
++			del state[k]
++		return state
++
++		def __setstate__(self, state):
++			self.__dict__.update(state)
++  def __setstate__(self, state):
++       self.__dict__.update(state)
++  def __getstate__(self):
++       state = self.__dict__.copy()
++       # Filter out backend-specific, non-serializable references.
++       non_serializable_attrs = [k for k in state if k.startswith("_qt") or k.startswith("_wx")]
++       for k in non_serializable_attrs:
++           del state[k]
++       return state
+     """
+     The canvas the figure renders into.
+ 

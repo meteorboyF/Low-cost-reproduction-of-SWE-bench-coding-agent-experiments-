@@ -1,0 +1,19 @@
+diff --git a/src/_pytest/capture.py b/src/_pytest/capture.py
+index 3f9c60fb9..818b61af0 100644
+--- a/src/_pytest/capture.py
++++ b/src/_pytest/capture.py
+@@ -793,8 +793,10 @@ class CaptureFixture:
+         captured_out, captured_err = self._captured_out, self._captured_err
+         if self._capture is not None:
+             out, err = self._capture.readouterr()
+-            captured_out += out
+-            captured_err += err
++            captured_out += out.replace("
++", "
+")
++            captured_err += err.replace("
++", "
+")
+         self._captured_out = self.captureclass.EMPTY_BUFFER
+         self._captured_err = self.captureclass.EMPTY_BUFFER
+         return CaptureResult(captured_out, captured_err)

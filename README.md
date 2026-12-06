@@ -1,5 +1,7 @@
 # Low-cost reproduction of SWE-bench coding-agent experiments
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24908284.svg)](https://doi.org/10.5281/zenodo.24908284)
+
 Code, notebooks, pre-registration log and run records for the article
 
 > G. B. Fardeen, H. H. Sonet, F. A. Himu, K. B. Jahangir, M. M. Islam. *Low-cost reproduction of SWE-bench
@@ -106,4 +108,5 @@ used under their own licenses and are not redistributed here. Gemma 4 models are
 
 ## Citation
 
-See `CITATION.cff`. Please also cite Dente et al. (2026) for the original study.
+Version 1.0.0 of this repository is archived on Zenodo: https://doi.org/10.5281/zenodo.24908284. See `CITATION.cff`.
+Please also cite Dente et al. (2026) for the original study.

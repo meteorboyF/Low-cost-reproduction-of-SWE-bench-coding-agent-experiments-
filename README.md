@@ -10,8 +10,8 @@ Code, notebooks, pre-registration log and run records for the article
 The method reproduces the SWE-bench Verified agent experiments of Dente et al. (2026,
 [doi:10.1145/3843282.3844442](https://doi.org/10.1145/3843282.3844442)) on a free or low-cost GPU and a single laptop.
 The GPU only serves the model (vLLM) behind an authenticated tunnel with streamed replies. The laptop runs the agent
-containers and the official SWE-bench grader and processes one task image at a time, so the 180 tasks need 20–30 GB of
-disk instead of about 430 GB. An environment check, retry rules for infrastructure failures and a pre-registered
+containers and the official SWE-bench grader; each task image is pulled once, shared by all conditions and deleted after
+grading, so at most four images are on disk at once and the 180 tasks need 20–30 GB of disk instead of about 430 GB. An environment check, retry rules for infrastructure failures and a pre-registered
 analysis keep interruptions out of the scored data.
 
 ## Validation
